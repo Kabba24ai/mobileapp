@@ -44,6 +44,15 @@ enum AppReleaseCatalog {
 
     /// Every release, NEWEST FIRST (presentation order only).
     static let history: [AppRelease] = [
+        // 1.0.32 (1019) — priority maintenance release (owner-approved text, 2026-12-01): delivery
+        // instructions on the pickup Driver Checklist, the Queue Line Show filter (All | Today Only
+        // | + Tomorrow), and the Assembly Review "No Product Options Selected" wording, on top of
+        // 1.0.31 (1018) as released 2026-11-24. Nothing else.
+        AppRelease(version: "1.0.32", notes: [
+            "Improved pickup dispatch by displaying important delivery and property access instructions for drivers.",
+            "Enhanced Queue Line filtering to support advance rental preparation.",
+            "Improved Assembly Review messaging.",
+        ]),
         // 1.0.31 (1018) — Delivered By / Returned By on the equipment checklist (Rent 'n King
         // order #5657, fix/delivered-by-employee-2026-11-23), on top of 1.0.30 (1017) as
         // released 2026-11-20. Nothing else.

@@ -208,10 +208,9 @@ final class AppReleaseCatalogTests: XCTestCase {
                        "1.0.29 shipped without these; its notes must not claim them.")
     }
 
-    // 7d. 1.0.31 (1018): only the Delivered By / Returned By correction, newest first.
+    // 7d. 1.0.31 (1018): only the Delivered By / Returned By correction.
     //     1.0.30 shipped (App Store, 2026-11-20) without it.
-    func testThe1031NotesComeFirstAndCoverOnlyDeliveredBy() throws {
-        XCTAssertEqual(AppReleaseCatalog.history.first?.version, "1.0.31", "Newest first, for presentation.")
+    func testThe1031NotesCoverOnlyDeliveredBy() throws {
         let notes = AppReleaseCatalog.notes(for: "1.0.31")
         for scope in ["Delivered By and Returned By on the equipment checklist can always be changed",
                       "Delivered By starts with the assigned driver", "Every active employee in your company"] {
@@ -222,6 +221,21 @@ final class AppReleaseCatalogTests: XCTestCase {
         XCTAssertFalse(AppReleaseCatalog.notes(for: "1.0.30").contains { $0.contains("Delivered By") },
                        "1.0.30 shipped without it; its notes must not claim it.")
         let text = try XCTUnwrap(AppReleaseCatalog.appStoreWhatsNew(for: "1.0.31"))
+        XCTAssertLessThanOrEqual(text.count, AppReleaseCatalog.appStoreWhatsNewLimit)
+    }
+
+    // 7e. 1.0.32 (1019): the owner-approved text, exactly, newest first. 1.0.31 shipped
+    //     (App Store, 2026-11-24) without these three improvements.
+    func testThe1032NotesComeFirstAndAreTheApprovedText() throws {
+        XCTAssertEqual(AppReleaseCatalog.history.first?.version, "1.0.32", "Newest first, for presentation.")
+        XCTAssertEqual(AppReleaseCatalog.notes(for: "1.0.32"), [
+            "Improved pickup dispatch by displaying important delivery and property access instructions for drivers.",
+            "Enhanced Queue Line filtering to support advance rental preparation.",
+            "Improved Assembly Review messaging.",
+        ])
+        XCTAssertFalse(AppReleaseCatalog.notes(for: "1.0.31").contains { $0.contains("pickup") || $0.contains("Queue Line") },
+                       "1.0.31 shipped without them; its notes must not claim them.")
+        let text = try XCTUnwrap(AppReleaseCatalog.appStoreWhatsNew(for: "1.0.32"))
         XCTAssertLessThanOrEqual(text.count, AppReleaseCatalog.appStoreWhatsNewLimit)
     }
 
