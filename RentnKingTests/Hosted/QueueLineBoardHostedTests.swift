@@ -77,6 +77,81 @@ final class QueueLineBoardHostedTests: XCTestCase {
         return nil
     }
 
+    // MARK: - Show (1.0.32): the header names the APPLIED Delivery Store, Show and Type
+
+    private func label(_ screen: UIViewController, _ id: String) -> UILabel? { find(UILabel.self, id: id, in: screen.view) }
+
+    func testTheHeaderNamesDeliveryStoreShowAndTypeInThatOrder() throws {
+        let (_, screen) = board([item(1, payment: nil)])
+        let store = try XCTUnwrap(label(screen, "queueLineFilter.storeLine"))
+        let show = try XCTUnwrap(label(screen, "queueLineFilter.showLine"))
+        let type = try XCTUnwrap(label(screen, "queueLineFilter.typeLine"))
+        XCTAssertEqual(store.attributedText?.string, "Delivery Store: All")
+        XCTAssertEqual(show.attributedText?.string, "Show: + Tomorrow", "the default window")
+        XCTAssertEqual(type.attributedText?.string, "Type: All")
+
+        // A wide phone: one row, in order. Any phone: nothing is cut.
+        for width in [440.0, 390.0, 375.0, 320.0] {
+            screen.view.frame = CGRect(x: 0, y: 0, width: width, height: 700)
+            screen.view.setNeedsLayout()
+            screen.view.layoutIfNeeded()
+            screen.view.layoutIfNeeded()
+            let s = store.convert(store.bounds, to: screen.view), w = show.convert(show.bounds, to: screen.view), t = type.convert(type.bounds, to: screen.view)
+            XCTAssertLessThan(w.minX, t.minX, "Show before Type (\(width))")
+            XCTAssertTrue(s.minY < w.minY - 1 || s.maxX <= w.minX, "Delivery Store first (\(width))")
+            for l in [store, show, type] {
+                XCTAssertGreaterThanOrEqual(l.bounds.width, l.intrinsicContentSize.width - 0.5, "\(l.attributedText?.string ?? "") is not truncated at \(width) pt")
+            }
+            XCTAssertLessThanOrEqual(t.maxX, width, "inside the screen at \(width) pt")
+        }
+        screen.view.frame = CGRect(x: 0, y: 0, width: 440, height: 700)
+        screen.view.layoutIfNeeded(); screen.view.layoutIfNeeded()
+        let s = store.convert(store.bounds, to: screen.view), w = show.convert(show.bounds, to: screen.view)
+        XCTAssertEqual(s.midY, w.midY, accuracy: 1, "Delivery Store: All | Show: + Tomorrow | Type: All on one row where it fits")
+    }
+
+    func testApplyingAnotherShowWindowLoadsThatWindowAndTheHeaderFollowsOnlyAfterApply() throws {
+        let (_, screen) = board([item(1, payment: nil)])
+        var asked: [QueueLineShowFilter] = []
+        screen.queueLineRequest = { show, done in asked.append(show); done(false) }
+
+        screen.applyFilter(QueueLineFilter(show: .all), storeName: "All")
+        XCTAssertEqual(asked, [.all], "All is asked of Laravel (range=all), not computed on the phone")
+        XCTAssertTrue(screen.arrQueueLine.isEmpty, "the previous window's cards are cleared at once, never shown under the new heading")
+        XCTAssertEqual(label(screen, "queueLineFilter.showLine")?.attributedText?.string, "Show: All")
+
+        // The same window again (Store/Type only): no new server read, the lanes re-render.
+        screen.applyFilter(QueueLineFilter(type: .truck, show: .all), storeName: "All")
+        XCTAssertEqual(asked, [.all])
+        XCTAssertEqual(label(screen, "queueLineFilter.typeLine")?.attributedText?.string, "Type: Truck")
+
+        screen.applyFilter(QueueLineFilter(), storeName: "All")   // what Reset + Apply produces
+        XCTAssertEqual(asked, [.all, .plusTomorrow])
+        XCTAssertEqual(label(screen, "queueLineFilter.showLine")?.attributedText?.string, "Show: + Tomorrow")
+    }
+
+    func testAnOlderKabbaThatServedItsOriginalListForAllSaysSo() throws {
+        let key = "kQueueLineShowHonoured.all"
+        let saved = UserDefaults.standard.object(forKey: key)
+        defer { UserDefaults.standard.set(saved, forKey: key) }
+
+        let (_, screen) = board([item(1, payment: nil)])
+        screen.queueLineRequest = { _, done in done(false) }
+        UserDefaults.standard.set(false, forKey: key)
+        screen.applyFilter(QueueLineFilter(show: .all), storeName: "All")
+        let notice = try XCTUnwrap(label(screen, "queueLineFilter.showNotice"))
+        XCTAssertFalse(notice.isHidden)
+        XCTAssertEqual(notice.text, QueueLineShowFilter.all.notOfferedNotice)
+
+        UserDefaults.standard.set(true, forKey: key)
+        screen.applyFilter(QueueLineFilter(show: .all), storeName: "All")
+        screen.renderLanes()
+        XCTAssertTrue(notice.isHidden, "a Kabba that applies All shows no notice")
+
+        screen.applyFilter(QueueLineFilter(), storeName: "All")
+        XCTAssertTrue(notice.isHidden, "+ Tomorrow never needs one")
+    }
+
     // MARK: - Item 08
 
     func testEveryCardShowsExactlyPaidOrPendingBesideItsAvailability() throws {

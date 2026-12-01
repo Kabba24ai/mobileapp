@@ -9,6 +9,10 @@
 //  attribution is the feed's canonical `store` block (delivery_store_id) —
 //  the same column the web board's store filter and the API's `?store=` use.
 //
+//  Show (1.0.32, session only, default + Tomorrow) is the date window. It is the
+//  one filter the server applies: it chooses WHICH feed the board holds (one
+//  saved feed per window); Store and Type still narrow that feed on the phone.
+//
 
 import UIKit
 
@@ -37,12 +41,69 @@ enum QueueLineTypeFilter: String, CaseIterable, Equatable {
     }
 }
 
+/// Show (1.0.32): the web Queue Line's date window — All | Today Only | + Tomorrow on the
+/// phone. Unlike Store and Type it is NOT applied on the phone: Laravel applies it
+/// (GET queue-line?range=, the web board's own DispatchDateRangeMode and eligibility query),
+/// so overdue work, the installation's calendar and "tomorrow" are the server's, exactly as
+/// on the web board. Each window is its own feed with its own saved copy.
+enum QueueLineShowFilter: String, CaseIterable, Equatable {
+    // The approved order of the segmented control.
+    case all, today, plusTomorrow
+
+    /// The phone's original window, and the default on every visit (Show is not remembered,
+    /// like Type — and like the web board, which stopped remembering it).
+    static let standard: QueueLineShowFilter = .plusTomorrow
+
+    var title: String {
+        switch self {
+        case .all: return "All"
+        case .today: return "Today Only"
+        case .plusTomorrow: return "+ Tomorrow"
+        }
+    }
+
+    /// The `range` value Laravel applies (DispatchDateRangeMode).
+    var rangeValue: String {
+        switch self {
+        case .all: return "all"
+        case .today: return "today"
+        case .plusTomorrow: return "2_days"
+        }
+    }
+
+    /// Accessibility ids, the saved feed and its freshness: "" for the standard window, so it
+    /// keeps the keys the board has always used.
+    var identifier: String {
+        switch self {
+        case .all: return "all"
+        case .today: return "today"
+        case .plusTomorrow: return "tomorrow"
+        }
+    }
+
+    var storageScope: String { self == Self.standard ? "" : identifier }
+
+    /// Whether a board answer applied this window: Laravel echoes it in `meta.range_filter`.
+    /// A Kabba that predates the window answers without it and serves its original
+    /// through-tomorrow list — exactly + Tomorrow, but not All or Today Only.
+    func isHonoured(byEcho echo: String?) -> Bool {
+        self == Self.standard || echo == rangeValue
+    }
+
+    /// Said under the filters when this Kabba served its original list for another choice.
+    var notOfferedNotice: String {
+        "Show: \(title) needs a newer Kabba. This list shows overdue, today and tomorrow."
+    }
+}
+
 struct QueueLineFilter: Equatable {
     /// nil = every store.
     var storeUniqueId: String? = nil
     var type: QueueLineTypeFilter = .all
+    /// The server-applied date window (see QueueLineShowFilter).
+    var show: QueueLineShowFilter = .standard
 
-    var isActive: Bool { storeUniqueId != nil || type != .all }
+    var isActive: Bool { storeUniqueId != nil || type != .all || show != .standard }
 
     /// Store AND Type.
     func includes(storeUniqueId itemStore: String?, transportMode: String?) -> Bool {
@@ -54,16 +115,19 @@ struct QueueLineFilter: Equatable {
         items.filter { includes(storeUniqueId: $0.store?.unique_id, transportMode: $0.delivery?.transport_mode) }
     }
 
-    // Active-filter line under the header.
+    // Active-filter line under the header: Delivery Store · Show · Type.
     static func storeLine(name: String) -> String { "Delivery Store: \(name)" }
+    var showLine: String { "Show: \(show.title)" }
     var typeLine: String { "Type: \(type.title)" }
 
     /// Empty-lane wording while a filter hides everything; nil when no filter is active.
     func emptyMessage(lane: String, storeName: String) -> String? {
         guard isActive else { return nil }
         let scope = [storeUniqueId == nil ? "all stores" : storeName,
+                     show == .standard ? nil : show.title,
                      type == .all ? nil : type.title].compactMap { $0 }.joined(separator: " · ")
-        return "Nothing \(lane) for \(scope). Change the filter to see other stores or types."
+        let other = show == .standard ? "other stores or types" : "other stores, types or dates"
+        return "Nothing \(lane) for \(scope). Change the filter to see \(other)."
     }
 }
 
@@ -119,9 +183,9 @@ enum QueueLineStoreMemory {
 
 // MARK: - Filter sheet
 
-/// Compact modal: Delivery Store (All + every active store) and Type (All /
-/// Truck / In Store), Reset + Apply. Same dimmed-card presentation as the
-/// Dispatch store popup.
+/// Compact modal: Delivery Store (All + every active store), Type (All /
+/// Truck / In Store) and Show (All / Today Only / + Tomorrow), Reset + Apply.
+/// Same dimmed-card presentation as the Dispatch store popup.
 final class QueueLineFilterViewController: UIViewController, UITableViewDataSource, UITableViewDelegate {
 
     var filter = QueueLineFilter()
@@ -143,6 +207,7 @@ final class QueueLineFilterViewController: UIViewController, UITableViewDataSour
     private let table = UITableView()
     private var tableHeight: NSLayoutConstraint?
     private var typeButtons: [UIButton] = []
+    private var showButtons: [UIButton] = []
     private var draft = QueueLineFilter()
 
     private var rows: [QueueLineFilterStore] {
@@ -246,6 +311,29 @@ final class QueueLineFilterViewController: UIViewController, UITableViewDataSour
             types.addArrangedSubview(b)
         }
 
+        // Show — All / Today Only / + Tomorrow (1.0.32), the Type control's exact look.
+        let shows = UIStackView()
+        shows.axis = .horizontal
+        shows.distribution = .fillEqually
+        shows.spacing = 0
+        shows.layer.cornerRadius = 8
+        shows.layer.borderWidth = 1.5
+        shows.layer.borderColor = Palette.cyan.cgColor
+        shows.clipsToBounds = true
+        for option in QueueLineShowFilter.allCases {
+            let b = UIButton(type: .custom)
+            b.setTitle(option.title, for: .normal)
+            b.titleLabel?.font = font(GlobalMainConstants.APP_FONT_Roboto_Bold, 14)
+            b.titleLabel?.adjustsFontSizeToFitWidth = true
+            b.titleLabel?.minimumScaleFactor = 0.85
+            b.heightAnchor.constraint(equalToConstant: 38).isActive = true
+            b.accessibilityIdentifier = "queueLineFilter.show.\(option.identifier)"
+            b.tag = QueueLineShowFilter.allCases.firstIndex(of: option) ?? 0
+            b.addTarget(self, action: #selector(showTapped(_:)), for: .touchUpInside)
+            showButtons.append(b)
+            shows.addArrangedSubview(b)
+        }
+
         let reset = UIButton(type: .system)
         reset.setTitle("Reset", for: .normal)
         reset.titleLabel?.font = font(GlobalMainConstants.APP_FONT_Roboto_Bold, 15)
@@ -272,14 +360,18 @@ final class QueueLineFilterViewController: UIViewController, UITableViewDataSour
         buttons.spacing = 12
         buttons.distribution = .fillEqually
 
-        let content = UIStackView(arrangedSubviews: [header, sectionTitle("Delivery Store"), table, sectionTitle("Type"), types, buttons])
+        let showTitle = sectionTitle("Show")
+        let content = UIStackView(arrangedSubviews: [header, sectionTitle("Delivery Store"), table, sectionTitle("Type"), types,
+                                                     showTitle, shows, buttons])
         content.axis = .vertical
         content.spacing = 12
         content.setCustomSpacing(18, after: header)
         content.setCustomSpacing(6, after: content.arrangedSubviews[1])
         content.setCustomSpacing(18, after: table)
         content.setCustomSpacing(6, after: content.arrangedSubviews[3])
-        content.setCustomSpacing(22, after: types)
+        content.setCustomSpacing(18, after: types)
+        content.setCustomSpacing(6, after: showTitle)
+        content.setCustomSpacing(22, after: shows)
         content.isLayoutMarginsRelativeArrangement = true
         content.layoutMargins = UIEdgeInsets(top: 16, left: 18, bottom: 18, right: 18)
         content.translatesAutoresizingMaskIntoConstraints = false
@@ -337,6 +429,16 @@ final class QueueLineFilterViewController: UIViewController, UITableViewDataSour
             b.setTitleColor(on ? Palette.page : Palette.cyan, for: .normal)
             b.accessibilityTraits = on ? [.button, .selected] : [.button]
         }
+        refreshShow()
+    }
+
+    private func refreshShow() {
+        for (i, b) in showButtons.enumerated() {
+            let on = QueueLineShowFilter.allCases[i] == draft.show
+            b.backgroundColor = on ? Palette.cyan : .clear
+            b.setTitleColor(on ? Palette.page : Palette.cyan, for: .normal)
+            b.accessibilityTraits = on ? [.button, .selected] : [.button]
+        }
     }
 
     // MARK: Actions
@@ -346,6 +448,12 @@ final class QueueLineFilterViewController: UIViewController, UITableViewDataSour
         refreshType()
     }
 
+    @objc private func showTapped(_ sender: UIButton) {
+        draft.show = QueueLineShowFilter.allCases[sender.tag]
+        refreshShow()
+    }
+
+    /// Store → All, Type → All, Show → + Tomorrow (the defaults); nothing applies until Apply.
     @objc private func resetTapped() {
         draft = QueueLineFilter()
         refreshType()

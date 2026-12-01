@@ -310,10 +310,30 @@ struct QueueLineActions: Mappable {
 
 extension QueueLineViewController {
 
-    /// GET api/admin/v1/queue-line → maps the items, persists them locally
-    /// (like the Schedule list), and reports success.
-    func callQueueLineAPI(completion: @escaping (_ success: Bool) -> Void) {
-        let strURL = "\(Url.queueLine.absoluteString ?? "")"
+    /// The saved feed's key for a Show window: the standard window (+ Tomorrow) keeps the
+    /// original key, so a phone upgrading from 1.0.31 opens on its saved list.
+    static func queueLineStorageKey(_ show: QueueLineShowFilter) -> String {
+        let base = kFileStorageName.kQueueLineList.rawValue
+        return show.storageScope.isEmpty ? base : "\(base).\(show.storageScope)"
+    }
+
+    /// Per window: whether this Kabba's last answer applied it (nil = never asked).
+    private static func honouredKey(_ show: QueueLineShowFilter) -> String { "kQueueLineShowHonoured.\(show.identifier)" }
+
+    static func lastAnswerHonoured(_ show: QueueLineShowFilter) -> Bool? {
+        UserDefaults.standard.object(forKey: honouredKey(show)) as? Bool
+    }
+
+    /// GET api/admin/v1/queue-line?range=<Show> → maps the items, persists them locally under
+    /// that window (like the Schedule list), and reports success. Laravel applies the window
+    /// (the web board's own rule); a Kabba that predates it ignores `range` and serves its
+    /// original through-tomorrow list, which `meta.range_filter` tells apart.
+    static func queueLineURLString(_ show: QueueLineShowFilter) -> String {
+        "\(Url.queueLine.absoluteString ?? "")?range=\(show.rangeValue)"
+    }
+
+    func callQueueLineAPI(show: QueueLineShowFilter = .standard, completion: @escaping (_ success: Bool) -> Void) {
+        let strURL = Self.queueLineURLString(show)
 
         let webHelper = WebServiceHelper()
         webHelper.strMethodName = "queueLine"
@@ -332,11 +352,13 @@ extension QueueLineViewController {
                   let dataDic = data["data"] as? NSDictionary,
                   let itemsDic = dataDic["items"] as? NSDictionary else {
                 // Phase 4: remember that the cached list is now STALE — the board says so.
-                KabbaQueueLineSync.recordServerRefresh(succeeded: false)
+                KabbaQueueLineSync.recordServerRefresh(succeeded: false, scope: show.storageScope)
                 completion(false)
                 return
             }
-            KabbaQueueLineSync.recordServerRefresh(succeeded: true)
+            KabbaQueueLineSync.recordServerRefresh(succeeded: true, scope: show.storageScope)
+            let echo = (data["meta"] as? NSDictionary)?["range_filter"] as? String
+            UserDefaults.standard.set(show.isHonoured(byEcho: echo), forKey: Self.honouredKey(show))
 
             // "items" is now grouped: { pending: [...], staged: [...], completed: [...] }
             func mapGroup(_ key: String) -> [QueueLineModel] {
@@ -347,13 +369,13 @@ extension QueueLineViewController {
             list.append(contentsOf: mapGroup("staged"))
             list.append(contentsOf: mapGroup("completed"))
 
-            SDKUserDefault.saveMappableArray(list, for: kFileStorageName.kQueueLineList.rawValue)
+            SDKUserDefault.saveMappableArray(list, for: Self.queueLineStorageKey(show))
             completion(true)
         }
     }
 
-    /// Reads the locally persisted queue-line items.
-    func getQueueLineData() -> [QueueLineModel] {
-        return SDKUserDefault.getMappableArray(QueueLineModel.self, for: kFileStorageName.kQueueLineList.rawValue) ?? []
+    /// Reads the locally persisted queue-line items for a Show window.
+    func getQueueLineData(show: QueueLineShowFilter = .standard) -> [QueueLineModel] {
+        return SDKUserDefault.getMappableArray(QueueLineModel.self, for: Self.queueLineStorageKey(show)) ?? []
     }
 }
