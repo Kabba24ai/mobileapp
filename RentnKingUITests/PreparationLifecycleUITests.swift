@@ -1410,7 +1410,7 @@ final class PreparationLifecycleUITests: XCTestCase {
         // Only the tapped entity; the quiet header; every frozen option by its stored label.
         XCTAssertFalse(textElement(app, "Queue Assembly Customer").exists, "no repeated customer header")
         XCTAssertFalse(textElement(app, "Everything ordered has to be physically present before the assembly can be staged. Confirm each item, then open its checklist.").exists)
-        for text in ["Skid Steer", "Toothed Bucket", "Brush Cutter", "Goes with Skid Steer", "No Product Options on this line"] {
+        for text in ["Skid Steer", "Toothed Bucket", "Brush Cutter", "Goes with Skid Steer", "No Product Options Selected"] {
             XCTAssertTrue(reveal(app, textElement(app, text), tag: text), "Assembly Review must show '\(text)'")
         }
         XCTAssertFalse(element(app, id: "assembly.\(qlaBoom)").exists, "the independent Boom Lift is not part of this assembly")
@@ -1652,7 +1652,7 @@ final class PreparationLifecycleUITests: XCTestCase {
         usleep(2_500_000)
         XCTAssertTrue(element(app, id: "assembly.\(qlaPC)").waitForExistence(timeout: 10))
         XCTAssertTrue(reveal(app, textElement(app, "Plate Compactor"), tag: "compactor"))
-        XCTAssertEqual(reviewLabel(app, "assembly.\(qlaPC).options.none"), "No Product Options on this line")
+        XCTAssertEqual(reviewLabel(app, "assembly.\(qlaPC).options.none"), "No Product Options Selected")
         XCTAssertFalse(textElement(app, "Goes with").exists, "a single line depends on nothing")
         XCTAssertEqual(gateLabel(app), "STOP · 0 of 1 confirmed", "unconfirmed means STOP, options or not")
         XCTAssertTrue(continueIsBlocked(app, qlaPC))

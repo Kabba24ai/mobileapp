@@ -518,7 +518,7 @@ final class AssemblyReviewViewController: UIViewController, UIGestureRecognizerD
         stack.addArrangedSubview(optionsTitle)
         if member.productOptions.isEmpty {
             let none = UILabel()
-            none.attributedText = attr("No Product Options on this line", Palette.subtle, rFont(regular, 13))
+            none.attributedText = attr("No Product Options Selected", Palette.subtle, rFont(regular, 13))
             none.accessibilityIdentifier = "assembly.\(product).options.none"
             stack.addArrangedSubview(none)
         }
