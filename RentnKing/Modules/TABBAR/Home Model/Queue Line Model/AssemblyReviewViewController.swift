@@ -269,62 +269,7 @@ final class AssemblyReviewViewController: UIViewController, UIGestureRecognizerD
     /// collapsed; the page scrolls). None: one compact line. Not in the saved review: said
     /// so, never shown as "none".
     private func makeDeliveryInstructions(_ order: AssemblyReview.OrderHeader) -> UIView {
-        let medium = GlobalMainConstants.APP_FONT_Roboto_Medium
-        switch AssemblyPolicy.deliveryInstructions(order) {
-        case .notLoaded:
-            let label = makeNote(AssemblyPolicy.deliveryInstructionsNotLoaded, color: Palette.amber)
-            label.accessibilityIdentifier = "assemblyReview.instructions.notLoaded"
-            return label
-        case .none:
-            let label = makeNote(AssemblyPolicy.noDeliveryInstructions, color: Palette.subtle)
-            label.accessibilityIdentifier = "assemblyReview.instructions.none"
-            return label
-        case .instructions(let lines):
-            let card = UIView()
-            card.backgroundColor = Palette.card
-            card.layer.cornerRadius = 12
-            card.layer.borderWidth = 1.5
-            card.layer.borderColor = Palette.amber.cgColor
-            card.accessibilityIdentifier = "assemblyReview.instructions"
-
-            let stack = UIStackView()
-            stack.axis = .vertical
-            stack.spacing = 8
-            stack.isLayoutMarginsRelativeArrangement = true
-            stack.layoutMargins = UIEdgeInsets(top: 12, left: 14, bottom: 12, right: 14)
-            stack.translatesAutoresizingMaskIntoConstraints = false
-            card.addSubview(stack)
-            NSLayoutConstraint.activate([
-                stack.topAnchor.constraint(equalTo: card.topAnchor), stack.bottomAnchor.constraint(equalTo: card.bottomAnchor),
-                stack.leadingAnchor.constraint(equalTo: card.leadingAnchor), stack.trailingAnchor.constraint(equalTo: card.trailingAnchor),
-            ])
-
-            let heading = UILabel()
-            heading.numberOfLines = 0
-            heading.attributedText = attr(AssemblyPolicy.deliveryInstructionsHeading, Palette.amber, rFont(GlobalMainConstants.APP_FONT_Roboto_Bold, 15))
-            heading.accessibilityIdentifier = "assemblyReview.instructions.heading"
-            heading.accessibilityTraits = .header
-            stack.addArrangedSubview(heading)
-
-            for (index, line) in lines.enumerated() {
-                if index > 0 { stack.addArrangedSubview(makeDivider()) }
-                let text = UILabel()
-                text.numberOfLines = 0
-                text.lineBreakMode = .byWordWrapping
-                text.attributedText = attr(line.text, Palette.ink, rFont(medium, 16))
-                text.accessibilityIdentifier = "assemblyReview.instructions.\(index).text"
-                stack.addArrangedSubview(text)
-                if !line.byline.isEmpty {
-                    let by = UILabel()
-                    by.numberOfLines = 0
-                    by.attributedText = attr(line.byline, Palette.subtle, rFont(medium, 12))
-                    by.accessibilityIdentifier = "assemblyReview.instructions.\(index).byline"
-                    stack.addArrangedSubview(by)
-                    stack.setCustomSpacing(4, after: text)
-                }
-            }
-            return card
-        }
+        DeliveryInstructionsCard.make(AssemblyPolicy.deliveryInstructions(order), idPrefix: "assemblyReview.instructions")
     }
 
     /// True while the order's instructions are on screen: they are the first thing to
@@ -518,7 +463,7 @@ final class AssemblyReviewViewController: UIViewController, UIGestureRecognizerD
         stack.addArrangedSubview(optionsTitle)
         if member.productOptions.isEmpty {
             let none = UILabel()
-            none.attributedText = attr("No Product Options on this line", Palette.subtle, rFont(regular, 13))
+            none.attributedText = attr("No Product Options Selected", Palette.subtle, rFont(regular, 13))
             none.accessibilityIdentifier = "assembly.\(product).options.none"
             stack.addArrangedSubview(none)
         }
@@ -1295,6 +1240,106 @@ final class AssemblyHitPaddedButton: UIButton {
     var hitInsets = UIEdgeInsets.zero
     override func point(inside point: CGPoint, with event: UIEvent?) -> Bool {
         bounds.inset(by: hitInsets).contains(point)
+    }
+}
+
+// MARK: - Order / Delivery Instructions card (shared by both legs)
+
+/// The order's Order / Delivery Instructions as one view: the card at the top of Assembly
+/// Review on a delivery and, from 1.0.32, under Load Map & Go on the pickup Driver Checklist.
+/// One builder, so both legs show the same notes the same way — a prominent card with every
+/// line of every note (never clipped, never collapsed; the page scrolls), one compact line when
+/// the order has none, and an honest line when the notes are not on this phone yet.
+/// `idPrefix` names the screen ("assemblyReview.instructions", "driverChecklist.instructions").
+enum DeliveryInstructionsCard {
+
+    private enum Palette {
+        static let card   = UIColor(hex: 0x141C26)
+        static let border = UIColor(hex: 0x2A3542)
+        static let ink    = UIColor.primary
+        static let subtle = UIColor(hex: 0x9AA4B2)
+        static let amber  = UIColor.secondaryText
+    }
+
+    static func make(_ display: AssemblyPolicy.DeliveryInstructionsDisplay, idPrefix: String,
+                     notLoadedText: String = AssemblyPolicy.deliveryInstructionsNotLoaded) -> UIView {
+        let medium = GlobalMainConstants.APP_FONT_Roboto_Medium
+        switch display {
+        case .notLoaded:
+            return note(notLoadedText, color: Palette.amber, id: "\(idPrefix).notLoaded")
+        case .none:
+            return note(AssemblyPolicy.noDeliveryInstructions, color: Palette.subtle, id: "\(idPrefix).none")
+        case .instructions(let lines):
+            let card = UIView()
+            card.backgroundColor = Palette.card
+            card.layer.cornerRadius = 12
+            card.layer.borderWidth = 1.5
+            card.layer.borderColor = Palette.amber.cgColor
+            card.accessibilityIdentifier = idPrefix
+
+            let stack = UIStackView()
+            stack.axis = .vertical
+            stack.spacing = 8
+            stack.isLayoutMarginsRelativeArrangement = true
+            stack.layoutMargins = UIEdgeInsets(top: 12, left: 14, bottom: 12, right: 14)
+            stack.translatesAutoresizingMaskIntoConstraints = false
+            card.addSubview(stack)
+            NSLayoutConstraint.activate([
+                stack.topAnchor.constraint(equalTo: card.topAnchor), stack.bottomAnchor.constraint(equalTo: card.bottomAnchor),
+                stack.leadingAnchor.constraint(equalTo: card.leadingAnchor), stack.trailingAnchor.constraint(equalTo: card.trailingAnchor),
+            ])
+
+            let heading = UILabel()
+            heading.numberOfLines = 0
+            heading.attributedText = attr(AssemblyPolicy.deliveryInstructionsHeading, Palette.amber, font(GlobalMainConstants.APP_FONT_Roboto_Bold, 15))
+            heading.accessibilityIdentifier = "\(idPrefix).heading"
+            heading.accessibilityTraits = .header
+            stack.addArrangedSubview(heading)
+
+            for (index, line) in lines.enumerated() {
+                if index > 0 { stack.addArrangedSubview(divider()) }
+                let text = UILabel()
+                text.numberOfLines = 0
+                text.lineBreakMode = .byWordWrapping
+                text.attributedText = attr(line.text, Palette.ink, font(medium, 16))
+                text.accessibilityIdentifier = "\(idPrefix).\(index).text"
+                stack.addArrangedSubview(text)
+                if !line.byline.isEmpty {
+                    let by = UILabel()
+                    by.numberOfLines = 0
+                    by.attributedText = attr(line.byline, Palette.subtle, font(medium, 12))
+                    by.accessibilityIdentifier = "\(idPrefix).\(index).byline"
+                    stack.addArrangedSubview(by)
+                    stack.setCustomSpacing(4, after: text)
+                }
+            }
+            return card
+        }
+    }
+
+    /// A one-line state ("No delivery instructions", loading, not loaded) in the screen's note style.
+    static func note(_ text: String, color: UIColor, id: String) -> UILabel {
+        let label = UILabel()
+        label.numberOfLines = 0
+        label.attributedText = attr(text, color, font(GlobalMainConstants.APP_FONT_Roboto_Medium, 13))
+        label.accessibilityIdentifier = id
+        return label
+    }
+
+    static var subtleColor: UIColor { Palette.subtle }
+    static var amberColor: UIColor { Palette.amber }
+
+    private static func font(_ name: String, _ size: Double) -> UIFont { SetTheFont(fontName: name, size: size) }
+
+    private static func attr(_ text: String, _ color: UIColor, _ font: UIFont) -> NSAttributedString {
+        NSAttributedString(string: text, attributes: [.foregroundColor: color, .font: font])
+    }
+
+    private static func divider() -> UIView {
+        let v = UIView()
+        v.backgroundColor = Palette.border
+        v.heightAnchor.constraint(equalToConstant: 1).isActive = true
+        return v
     }
 }
 

@@ -836,4 +836,61 @@ final class AssemblyReviewTests: XCTestCase {
             XCTAssertNotNil(order["delivery_instructions"] as? [Any], "every packaged review says what its order's instructions are")
         }
     }
+
+    // MARK: Pickup Driver Checklist (1.0.32) — the delivery leg's instructions, before leaving
+
+    func testThePickupShowsTheSameInstructionsTheDeliveryLegShows() throws {
+        let order = try reviewWithInstructions([
+            ["unique_id": "N2", "text": "Gate code 4471 — use the side gate.\nDo NOT drive on the septic field (left of the barn).", "author": "Amber Sanders", "created_at": "2026-11-18T15:30:00-06:00"],
+            ["unique_id": "N1", "text": "Dog in the yard.", "author": "Customer", "from_customer": true],
+        ]).data.order
+        let pickup = AssemblyPolicy.pickupDeliveryInstructions(order, forOrder: order.uniqueId, read: .answered, timeZone: chicago)
+        XCTAssertEqual(pickup, .shown(AssemblyPolicy.deliveryInstructions(order, timeZone: chicago)),
+                       "one source, one formatting: exactly what Assembly Review shows on delivery")
+        guard case .shown(.instructions(let lines)) = pickup else { return XCTFail("the instructions are shown") }
+        XCTAssertEqual(lines[0].text, "Gate code 4471 — use the side gate.\nDo NOT drive on the septic field (left of the barn).",
+                       "complete and verbatim: line breaks and punctuation kept, nothing truncated")
+    }
+
+    func testAPickupForAnOrderWithoutInstructionsFollowsTheDeliveryScreen() throws {
+        let order = try reviewWithInstructions([]).data.order
+        XCTAssertEqual(AssemblyPolicy.pickupDeliveryInstructions(order, forOrder: order.uniqueId, read: .answered),
+                       .shown(AssemblyPolicy.DeliveryInstructionsDisplay.none), "the same compact No delivery instructions line")
+    }
+
+    func testThePhonesSavedCopyShowsWhileTheRefreshIsOutAndWhenItFails() throws {
+        let saved = try reviewWithInstructions([["unique_id": "N1", "text": "Leave at the red barn."]]).data.order
+        for read in [AssemblyPolicy.PickupInstructionsRead.inFlight, .failed] {
+            guard case .shown(.instructions(let lines)) = AssemblyPolicy.pickupDeliveryInstructions(saved, forOrder: saved.uniqueId, read: read) else {
+                return XCTFail("a saved review's instructions are shown (\(read))")
+            }
+            XCTAssertEqual(lines.map(\.text), ["Leave at the red barn."])
+        }
+    }
+
+    func testNothingSavedSaysLoadingThenNotLoadedNeverNone() throws {
+        XCTAssertEqual(AssemblyPolicy.pickupDeliveryInstructions(nil, forOrder: "ORD-1", read: .inFlight), .loading)
+        XCTAssertEqual(AssemblyPolicy.pickupDeliveryInstructions(nil, forOrder: "ORD-1", read: .failed), .notLoaded,
+                       "offline with nothing saved must not read as an order without instructions")
+        let old = try reviewWithInstructions(nil).data.order
+        XCTAssertEqual(AssemblyPolicy.pickupDeliveryInstructions(old, forOrder: old.uniqueId, read: .inFlight), .loading,
+                       "a review saved before the field existed is not an answer yet")
+    }
+
+    func testAKabbaThatDoesNotSendInstructionsShowsNothingOnThePickup() throws {
+        let old = try reviewWithInstructions(nil).data.order
+        XCTAssertEqual(AssemblyPolicy.pickupDeliveryInstructions(old, forOrder: old.uniqueId, read: .answered), .hidden,
+                       "an older Kabba answered without the field: no line that could never clear")
+    }
+
+    func testAnotherOrdersInstructionsNeverReachThisPickup() throws {
+        let other = try reviewWithInstructions([["unique_id": "N9", "text": "Another customer's gate code."]]).data.order
+        XCTAssertNotEqual(other.uniqueId, "ORD-THIS-PICKUP")
+        for read in [AssemblyPolicy.PickupInstructionsRead.inFlight, .answered, .failed] {
+            let shown = AssemblyPolicy.pickupDeliveryInstructions(other, forOrder: "ORD-THIS-PICKUP", read: read)
+            if case .shown = shown { XCTFail("another order's instructions were shown (\(read))") }
+        }
+        XCTAssertEqual(AssemblyPolicy.pickupDeliveryInstructions(other, forOrder: "", read: .failed), .notLoaded,
+                       "a screen that does not know its order shows no instructions")
+    }
 }

@@ -135,6 +135,21 @@ class DriverChecklistViewController: UIViewController, UIGestureRecognizerDelega
     let reviewAssemblyButton = UIButton(type: .system)
     let gateBlockerLabel = UILabel()
 
+    // Pickup (1.0.32): the order's Order / Delivery Instructions under Load Map & Go — the
+    // same notes, and the same card, the delivery leg's Assembly Review shows (gate codes,
+    // access, where not to drive), read for THIS row's order only. Delivery is unchanged:
+    // its driver reads them on Review Assembly.
+    let pickupInstructionsRow = UIStackView()
+    private var pickupInstructionsRead: AssemblyPolicy.PickupInstructionsRead = .inFlight
+    /// The server's answer for this order, once it arrived on this visit.
+    private var pickupInstructionsLive: AssemblyReview.OrderHeader?
+    /// The newest request, and the newest request whose ANSWER is on screen (see refreshPickupInstructions).
+    private var pickupInstructionsSerial = 0
+    private var pickupInstructionsAnsweredSerial = 0
+    private var pickupInstructionsShown: AssemblyPolicy.PickupDeliveryInstructionsDisplay?
+    /// The row's height, always the notes' FULL height (see fitPickupInstructionsRow).
+    private var pickupInstructionsHeight: NSLayoutConstraint?
+
     /// Seams (hosted tests inject; production reads the shared engine, the cached
     /// review, the network and Apple Maps).
     var operationsSnapshot: () -> [SyncOperation] = { KabbaSync.engine?.snapshot() ?? [] }
@@ -145,6 +160,11 @@ class DriverChecklistViewController: UIViewController, UIGestureRecognizerDelega
     /// The warmed equipment list — the fleet the review offers offline, and where a unit this
     /// phone switched to is looked up for its fuel / key predicates.
     var warmedEquipment: () -> [MachineModel] = { getEquipmentData() }
+    /// Pickup: the live read of the order's Assembly Review (the read Assembly Review itself
+    /// makes, saved the same way); delivers the decoded answer, or nil when it failed.
+    var assemblyReviewRequest: (String, @escaping (AssemblyReviewEnvelope?) -> Void) -> Void = { orderUniqueId, deliver in
+        DriverChecklistViewController.fetchAssemblyReview(orderUniqueId: orderUniqueId, deliver: deliver)
+    }
 
     // Whether each toggle is shown — the EFFECTIVE unit's fuel / key predicates
     // (`effectiveUnitApplicability`); the columns are rebuilt whenever they change.
@@ -305,6 +325,13 @@ class DriverChecklistViewController: UIViewController, UIGestureRecognizerDelega
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
             guard let vw_Table = self.tblView.tableHeaderView else { return }
 
+            // Pickup: the instructions take their full height at the final width before the
+            // checklist below Load Map & Go is measured.
+            if self.pickupInstructionsRow.superview != nil {
+                self.fitPickupInstructionsRow()
+                vw_Table.layoutIfNeeded()
+            }
+
             var getHeight: CGFloat = self.lblReturnAddress!.frame.origin.y + self.lblReturnAddress!.frame.size.height
 
             // The rows built in code sit in the same vertical stack as the checklist
@@ -325,6 +352,10 @@ class DriverChecklistViewController: UIViewController, UIGestureRecognizerDelega
                 else {
                     getHeight = getHeight + self.viewReadytoGo!.frame.origin.y + self.viewReadytoGo!.frame.size.height
                 }
+                // Pickup: the delivery instructions hang under Load Map & Go inside the checklist
+                // view, counted at their full height (they leave with the checklist on departure).
+                let instructionsHeight = self.fitPickupInstructionsRow()
+                getHeight += instructionsHeight > 0 ? instructionsHeight + Self.pickupInstructionsGap : 0
                 getHeight += self.gateBlockerLabel.isHidden ? 0 : self.gateBlockerLabel.frame.size.height + spacing
             }
             
@@ -362,6 +393,8 @@ class DriverChecklistViewController: UIViewController, UIGestureRecognizerDelega
         // wizard or anywhere else: the unit header and the gate reflect the engine now.
         self.isOpeningCallWizard = false
         self.refreshDerivedState()
+        // Pickup: the delivery instructions as the office has them now (every visit).
+        self.refreshPickupInstructions()
         if self.callWizardWasOpen {
             // The status line under the three controls changed while the wizard was up.
             // The flag is cleared only once this screen has really come back
@@ -1490,7 +1523,169 @@ extension DriverChecklistViewController {
         } else {
             stack.addArrangedSubview(gateBlockerLabel)
         }
+        if !isDeliveryLeg { self.setupPickupInstructions() }
         self.updateUnitHeader()
+    }
+
+    /// Pickup: the instructions are anchored to Load Map & Go itself — 12 pt under the button,
+    /// inside the checklist view, so they sit directly beneath it and above the gate sentence
+    /// (the checklist view's spare space, which the hand-sized header adds, falls below them).
+    /// They belong to the checklist stage like every control around them: after Load Map & Go
+    /// the On My Way view replaces the checklist.
+    private func setupPickupInstructions() {
+        guard pickupInstructionsRow.superview == nil, let checklist = self.viewDriverCheckList, let button = self.viewReadytoGo,
+              button.isDescendant(of: checklist) else { return }
+        pickupInstructionsRow.axis = .vertical
+        pickupInstructionsRow.isLayoutMarginsRelativeArrangement = true
+        pickupInstructionsRow.layoutMargins = UIEdgeInsets(top: 0, left: 16, bottom: 0, right: 16)
+        pickupInstructionsRow.accessibilityIdentifier = "driverChecklist.instructionsRow"
+        pickupInstructionsRow.translatesAutoresizingMaskIntoConstraints = false
+        checklist.addSubview(pickupInstructionsRow)
+        NSLayoutConstraint.activate([
+            pickupInstructionsRow.topAnchor.constraint(equalTo: button.bottomAnchor, constant: Self.pickupInstructionsGap),
+            pickupInstructionsRow.leadingAnchor.constraint(equalTo: checklist.leadingAnchor),
+            pickupInstructionsRow.trailingAnchor.constraint(equalTo: checklist.trailingAnchor),
+            // The same 30 pt floor the storyboard keeps under the button, now under the notes.
+            checklist.bottomAnchor.constraint(greaterThanOrEqualTo: pickupInstructionsRow.bottomAnchor, constant: 30),
+        ])
+        self.renderPickupInstructions(remeasure: false)   // viewDidLoad measures the header next
+    }
+
+    private static let pickupInstructionsGap: CGFloat = 12
+
+    // MARK: - Pickup: the order's delivery instructions (1.0.32)
+
+    /// Shows what this phone has for the order now, then asks the server the same question
+    /// Assembly Review asks; the answer replaces it and is saved for the next visit offline.
+    func refreshPickupInstructions() {
+        guard !isDeliveryLeg, pickupInstructionsRow.superview != nil else { return }
+        // Past the checklist stage the notes (inside the checklist view) are not on screen.
+        guard !passedChecklistStage, !alreadyArrived else { return }
+        pickupInstructionsSerial += 1
+        let serial = pickupInstructionsSerial
+        let orderUniqueId = self.strOrderUniqueId
+        guard !orderUniqueId.isEmpty else {
+            pickupInstructionsRead = .failed
+            renderPickupInstructions()
+            return
+        }
+        // The visit's first request starts "in flight" (Loading… when nothing is saved); a later
+        // refresh keeps what is on screen until its own answer arrives — no flicker back.
+        renderPickupInstructions()
+        assemblyReviewRequest(orderUniqueId) { [weak self] envelope in
+            DispatchQueue.main.async {
+                guard let self else { return }
+                if let order = envelope?.data.order, order.uniqueId == orderUniqueId {
+                    // The newest ANSWER wins: a slow earlier success still beats a later failure,
+                    // and never overwrites a newer answer.
+                    guard serial > self.pickupInstructionsAnsweredSerial else { return }
+                    self.pickupInstructionsAnsweredSerial = serial
+                    self.pickupInstructionsLive = order
+                    self.pickupInstructionsRead = .answered
+                } else {
+                    // Offline, an error, or an answer for another order: never shown here. A failure
+                    // speaks only for the newest request and never hides an answer already shown.
+                    guard serial == self.pickupInstructionsSerial, self.pickupInstructionsLive == nil else { return }
+                    self.pickupInstructionsRead = .failed
+                }
+                self.renderPickupInstructions()
+            }
+        }
+    }
+
+    /// Rebuilds the instructions under Load Map & Go from the newest copy for THIS order (this
+    /// visit's answer, else the saved review), then re-measures the header (it is sized by hand).
+    func renderPickupInstructions(remeasure: Bool = true) {
+        guard !isDeliveryLeg, pickupInstructionsRow.superview != nil else { return }
+        let orderUniqueId = self.strOrderUniqueId
+        let order = pickupInstructionsLive ?? self.cachedAssemblyReview(orderUniqueId)?.data.order
+        let display = AssemblyPolicy.pickupDeliveryInstructions(order, forOrder: orderUniqueId, read: pickupInstructionsRead)
+        guard display != pickupInstructionsShown else { return }
+        pickupInstructionsShown = display
+
+        let prefix = "driverChecklist.instructions"
+        let content: UIView?
+        switch display {
+        case .hidden:
+            content = nil
+        case .loading:
+            content = DeliveryInstructionsCard.note(AssemblyPolicy.pickupDeliveryInstructionsLoading,
+                                                    color: DeliveryInstructionsCard.subtleColor, id: "\(prefix).loading")
+        case .notLoaded:
+            content = DeliveryInstructionsCard.make(.notLoaded, idPrefix: prefix,
+                                                    notLoadedText: AssemblyPolicy.pickupDeliveryInstructionsNotLoaded)
+        case .shown(let shown):
+            content = DeliveryInstructionsCard.make(shown, idPrefix: prefix)
+        }
+        pickupInstructionsRow.removeAllArrangedSubviews()
+        if let content { pickupInstructionsRow.addArrangedSubview(content) }
+        pickupInstructionsRow.isHidden = content == nil
+        self.fitPickupInstructionsRow()
+        if remeasure { self.setupHeader(arrived: passedChecklistStage || alreadyArrived) }
+    }
+
+    /// Pins the row to the notes' full height at its current width and returns it. Never read
+    /// from the frame: this screen sizes its table header by hand, and until it is re-measured the
+    /// header can squeeze the stack — a squeezed (cut-off) note must never be what sizes it. The
+    /// fixed height also keeps the card from being stretched by the header's spare space.
+    @discardableResult
+    func fitPickupInstructionsRow() -> CGFloat {
+        guard pickupInstructionsRow.superview != nil else { return 0 }
+        guard !pickupInstructionsRow.isHidden, let content = pickupInstructionsRow.arrangedSubviews.first else {
+            pickupInstructionsHeight?.constant = 0
+            return 0
+        }
+        let margins = pickupInstructionsRow.layoutMargins
+        let rowWidth = pickupInstructionsRow.superview?.bounds.width ?? self.view.bounds.width
+        let fitted = content.systemLayoutSizeFitting(
+            CGSize(width: max(rowWidth - margins.left - margins.right, 1), height: UIView.layoutFittingCompressedSize.height),
+            withHorizontalFittingPriority: .required, verticalFittingPriority: .fittingSizeLevel).height
+        let height = ceil(fitted + margins.top + margins.bottom)
+        let previous = pickupInstructionsHeight?.constant ?? 0
+        if let constraint = pickupInstructionsHeight {
+            constraint.constant = height
+        } else {
+            let constraint = pickupInstructionsRow.heightAnchor.constraint(equalToConstant: height)
+            constraint.isActive = true
+            pickupInstructionsHeight = constraint
+        }
+        // Grow the hand-sized header NOW by any increase (notes arriving after the header was
+        // measured, or the office having added some): the measurement that follows must never run
+        // in a header too small for them — it would read squeezed frames and size it short.
+        if height > previous, let table = self.tblView, let header = table.tableHeaderView, header.frame.height > 0 {
+            header.frame.size.height += height - previous
+            table.tableHeaderView = header
+        }
+        return height
+    }
+
+    /// GET queue-line/orders/{order}/assembly — the read Assembly Review makes, saved the same way
+    /// (never over a newer copy, for the signed-in company only), so the delivery and pickup legs
+    /// read one copy of the order's notes.
+    static func fetchAssemblyReview(orderUniqueId: String, deliver: @escaping (AssemblyReviewEnvelope?) -> Void) {
+        let askedAt = Date(), tenant = KabbaTenantScope.currentKey
+        let webHelper = WebServiceHelper()
+        webHelper.strMethodName = "queueLineAssembly"
+        webHelper.methodType = "get"
+        webHelper.strURL = Url.queueLineAssembly(orderUniqueId).absoluteString ?? ""
+        webHelper.dictType = [:]
+        webHelper.dictHeader = NSDictionary()
+        webHelper.showLogForCallingAPI = true
+        webHelper.serviceWithAlert = false
+        webHelper.indicatorShowOrHide = false
+        webHelper.callAPIwithCompletation { data, _, _, error in
+            DispatchQueue.main.async {
+                guard error == nil, let data = data, data.getStringForID(key: "success") == "1",
+                      let raw = try? JSONSerialization.data(withJSONObject: data, options: []),
+                      let envelope = try? AssemblyReviewEnvelope.decode(raw),
+                      envelope.data.order.uniqueId == orderUniqueId else {
+                    deliver(nil)
+                    return
+                }
+                KabbaAssemblySync.saveLive(raw, orderUniqueId: orderUniqueId, askedAt: askedAt, tenantKey: tenant)
+                deliver(envelope)
+            }
+        }
     }
 
     func updateUnitHeader() {

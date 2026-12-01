@@ -26,21 +26,32 @@ enum KabbaQueueLineSync {
     }
 
     // MARK: Board freshness (server-confirmed vs cached vs pending)
+    //
+    // Per Show window (1.0.32): each window is its own server list with its own saved copy, so
+    // "Updated" / "Offline · showing the list saved at …" always describes the list on screen.
+    // `scope` "" is the default window (+ Tomorrow) and keeps the original keys.
 
-    static func recordServerRefresh(succeeded: Bool, now: Date = Date()) {
+    private static func key(_ base: String, scope: String) -> String { scope.isEmpty ? base : "\(base).\(scope)" }
+
+    static func recordServerRefresh(succeeded: Bool, now: Date = Date(), scope: String = "") {
         let defaults = UserDefaults.standard
-        if succeeded { defaults.set(now.timeIntervalSince1970, forKey: lastServerSyncKey) }
-        defaults.set(!succeeded, forKey: lastRefreshFailedKey)
+        if succeeded { defaults.set(now.timeIntervalSince1970, forKey: key(lastServerSyncKey, scope: scope)) }
+        defaults.set(!succeeded, forKey: key(lastRefreshFailedKey, scope: scope))
     }
 
-    static var lastServerSyncAt: Date? {
-        let raw = UserDefaults.standard.double(forKey: lastServerSyncKey)
+    static func lastServerSyncAt(scope: String = "") -> Date? {
+        let raw = UserDefaults.standard.double(forKey: key(lastServerSyncKey, scope: scope))
         return raw > 0 ? Date(timeIntervalSince1970: raw) : nil
     }
 
-    static var lastRefreshFailed: Bool { UserDefaults.standard.bool(forKey: lastRefreshFailedKey) }
+    static var lastServerSyncAt: Date? { lastServerSyncAt() }
 
-    static func freshnessLine(pendingCount: Int) -> String {
-        QueueLineFreshness.line(lastServerSyncAt: lastServerSyncAt, lastRefreshFailed: lastRefreshFailed, pendingCount: pendingCount)
+    static func lastRefreshFailed(scope: String = "") -> Bool { UserDefaults.standard.bool(forKey: key(lastRefreshFailedKey, scope: scope)) }
+
+    static var lastRefreshFailed: Bool { lastRefreshFailed() }
+
+    static func freshnessLine(pendingCount: Int, scope: String = "") -> String {
+        QueueLineFreshness.line(lastServerSyncAt: lastServerSyncAt(scope: scope), lastRefreshFailed: lastRefreshFailed(scope: scope),
+                                pendingCount: pendingCount)
     }
 }

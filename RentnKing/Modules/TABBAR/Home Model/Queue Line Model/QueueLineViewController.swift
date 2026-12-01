@@ -76,7 +76,18 @@ final class QueueLineViewController: UIViewController, UIGestureRecognizerDelega
     private var storeCatalog: [QueueLineFilterStore] = []
     private var didLoadStoreCatalog = false
     private let storeFilterLabel = UILabel()
+    private let showFilterLabel = UILabel()
     private let typeFilterLabel = UILabel()
+    // The three filters on one row where they fit, else Store on the first line and
+    // Show | Type on the second (decided from the labels' own widths in viewDidLayoutSubviews).
+    private let filterRow = UIStackView()
+    private let filterRowFirstSeparator = UILabel()
+    /// Shown only when this Kabba served its original list for All or Today Only.
+    private let showNoticeLabel = UILabel()
+    /// Only the newest load renders (Show switches start a new one).
+    private var loadSerial = 0
+    /// The board's server read for a Show window (hosted tests inject; production calls the API).
+    var queueLineRequest: ((QueueLineShowFilter, @escaping (Bool) -> Void) -> Void)?
 
     // MARK: - Lifecycle
     override func viewDidLoad() {
@@ -119,19 +130,31 @@ final class QueueLineViewController: UIViewController, UIGestureRecognizerDelega
 
     private func updateFreshnessLine() {
         // Pending changes = staging Saves still syncing + availability / grouping decisions still syncing.
-        freshnessLabel.text = KabbaQueueLineSync.freshnessLine(pendingCount: syncOverlay.pendingStage.count + assemblyOverlay.pendingCount)
-        freshnessLabel.textColor = KabbaQueueLineSync.lastRefreshFailed ? Palette.amber : Palette.subtle
+        // Freshness is the shown window's own (each Show window is its own server list).
+        let scope = filter.show.storageScope
+        freshnessLabel.text = KabbaQueueLineSync.freshnessLine(pendingCount: syncOverlay.pendingStage.count + assemblyOverlay.pendingCount,
+                                                               scope: scope)
+        freshnessLabel.textColor = KabbaQueueLineSync.lastRefreshFailed(scope: scope) ? Palette.amber : Palette.subtle
+        refreshShowNotice()
     }
 
     // MARK: - Data
     private func loadQueueLine() {
+        // Show (1.0.32): the window chosen NOW decides which saved list and which server list
+        // this load reads. A load started for another window (the employee switched Show while
+        // it was out) never renders: its cards would sit under the wrong heading.
+        let show = filter.show
+        loadSerial += 1
+        let serial = loadSerial
+
         // Parse the cached list OFF the main thread, then render on main — but only if it has
         // content, so an empty cache doesn't replace the shimmer skeleton with an empty state
         // before the API returns.
         DispatchQueue.global(qos: .userInitiated).async { [weak self] in
             guard let self = self else { return }
-            let cached = self.getQueueLineData()
+            let cached = self.getQueueLineData(show: show)
             DispatchQueue.main.async {
+                guard serial == self.loadSerial else { return }
                 self.arrQueueLine = cached
                 if !cached.isEmpty {
                     self.restoreRememberedStore()
@@ -142,11 +165,13 @@ final class QueueLineViewController: UIViewController, UIGestureRecognizerDelega
 
         // On API completion (success or failure) render the latest persisted data. This hides
         // the skeleton and shows the genuine empty state only once we've actually heard back.
-        callQueueLineAPI { [weak self] _ in
+        let request = queueLineRequest ?? { [weak self] show, done in self?.callQueueLineAPI(show: show, completion: done) }
+        request(show) { [weak self] _ in
             guard let self = self else { return }
             DispatchQueue.global(qos: .userInitiated).async {
-                let fresh = self.getQueueLineData()
+                let fresh = self.getQueueLineData(show: show)
                 DispatchQueue.main.async {
+                    guard serial == self.loadSerial else { return }
                     self.arrQueueLine = fresh
                     self.restoreRememberedStore()
                     self.renderLanes()
@@ -378,15 +403,26 @@ final class QueueLineViewController: UIViewController, UIGestureRecognizerDelega
         present(sheet, animated: false) { sheet.showPopup() }
     }
 
-    /// Applies a choice from the sheet: the Store is remembered (All included), the
-    /// Type is not; the line, the icon badge and the lanes all follow at once.
-    private func applyFilter(_ chosen: QueueLineFilter, storeName: String) {
+    /// Applies a choice from the sheet: the Store is remembered (All included), Type and
+    /// Show are not; the line, the icon badge and the lanes all follow at once.
+    func applyFilter(_ chosen: QueueLineFilter, storeName: String) {
+        let windowChanged = chosen.show != filter.show
         filter = chosen
         filterStoreName = chosen.storeUniqueId == nil ? QueueLineStoreMemory.allName : storeName
         QueueLineStoreMemory.remember(storeUniqueId: chosen.storeUniqueId, name: filterStoreName)
         refreshFilterLine()
         configureNavigationBar()
-        renderLanes()
+        if windowChanged {
+            // Another Show window is another server list: load it (its saved copy first), and
+            // never leave the previous window's cards under the new heading meanwhile.
+            arrQueueLine = []
+            scrollToRestore = nil
+            updateFreshnessLine()
+            showSkeletonLoading()
+            loadQueueLine()
+        } else {
+            renderLanes()
+        }
     }
 
     /// Re-reads the remembered store against the best store list known right now:
@@ -441,29 +477,95 @@ final class QueueLineViewController: UIViewController, UIGestureRecognizerDelega
         }
     }
 
-    /// "Delivery Store: Bon Aqua" (left) · "Type: All" (right), always visible under the header.
+    /// "Delivery Store: All | Show: + Tomorrow | Type: All", always visible under the header —
+    /// the APPLIED filters (a choice in the sheet shows here only after Apply). One row where it
+    /// fits; on a narrower phone the store takes the first line and Show | Type the second,
+    /// so nothing is cut.
     private func buildFilterLine() -> UIView {
-        for label in [storeFilterLabel, typeFilterLabel] {
+        for label in [storeFilterLabel, showFilterLabel, typeFilterLabel] {
             label.numberOfLines = 1
             label.lineBreakMode = .byTruncatingTail
         }
         storeFilterLabel.accessibilityIdentifier = "queueLineFilter.storeLine"
+        showFilterLabel.accessibilityIdentifier = "queueLineFilter.showLine"
         typeFilterLabel.accessibilityIdentifier = "queueLineFilter.typeLine"
-        typeFilterLabel.setContentHuggingPriority(.required, for: .horizontal)
-        typeFilterLabel.setContentCompressionResistancePriority(.required, for: .horizontal)
+        for label in [showFilterLabel, typeFilterLabel] {
+            label.setContentHuggingPriority(.required, for: .horizontal)
+            label.setContentCompressionResistancePriority(.required, for: .horizontal)
+        }
         storeFilterLabel.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
 
-        let row = UIStackView(arrangedSubviews: [storeFilterLabel, UIView(), typeFilterLabel])
-        row.axis = .horizontal
-        row.spacing = 12
-        row.alignment = .center
+        func separator(_ label: UILabel) -> UILabel {
+            label.attributedText = attr("|", Palette.subtle, rFont(GlobalMainConstants.APP_FONT_Roboto_Medium, 14))
+            label.setContentHuggingPriority(.required, for: .horizontal)
+            label.isAccessibilityElement = false
+            return label
+        }
+        let showAndType = UIStackView(arrangedSubviews: [showFilterLabel, separator(UILabel()), typeFilterLabel])
+        showAndType.axis = .horizontal
+        showAndType.spacing = 8
+        showAndType.alignment = .center
+
+        filterRow.addArrangedSubview(storeFilterLabel)
+        filterRow.addArrangedSubview(separator(filterRowFirstSeparator))
+        filterRow.addArrangedSubview(showAndType)
+        filterRow.axis = .horizontal
+        filterRow.spacing = 8
+        filterRow.alignment = .center
+
+        showNoticeLabel.numberOfLines = 0
+        showNoticeLabel.font = .systemFont(ofSize: 12, weight: .medium)
+        showNoticeLabel.textColor = Palette.amber
+        showNoticeLabel.accessibilityIdentifier = "queueLineFilter.showNotice"
+        showNoticeLabel.isHidden = true
+
+        let container = UIStackView(arrangedSubviews: [filterRow, showNoticeLabel])
+        container.axis = .vertical
+        container.alignment = .leading
+        container.spacing = 4
         refreshFilterLine()
-        return row
+        return container
     }
 
     private func refreshFilterLine() {
         storeFilterLabel.attributedText = filterLineText(QueueLineFilter.storeLine(name: filterStoreName))
+        showFilterLabel.attributedText = filterLineText(filter.showLine)
         typeFilterLabel.attributedText = filterLineText(filter.typeLine)
+        refreshShowNotice()
+        view.setNeedsLayout()   // the store name's width may change the one-row / two-row choice
+    }
+
+    /// The one honest line when this Kabba answered All / Today Only with its original list.
+    private func refreshShowNotice() {
+        let show = filter.show
+        let offered = show == .standard || QueueLineViewController.lastAnswerHonoured(show) != false
+        showNoticeLabel.text = offered ? nil : show.notOfferedNotice
+        showNoticeLabel.isHidden = offered
+    }
+
+    override func viewDidLayoutSubviews() {
+        super.viewDidLayoutSubviews()
+        layoutFilterRow()
+    }
+
+    /// One row when the three filters fit the header's width, two otherwise — measured from the
+    /// labels' own widths, so the choice never depends on the layout it changes.
+    private func layoutFilterRow() {
+        // The header stack is pinned to the view, so its width is already current here; the
+        // filter line spans it (its own frame is only set later, in the stack's layout pass).
+        let available = headerStack.bounds.width
+        guard available > 0 else { return }
+        let oneRowSpacing: CGFloat = 8
+        let store = storeFilterLabel.intrinsicContentSize.width
+        let separator = filterRowFirstSeparator.intrinsicContentSize.width
+        let rest = (filterRow.arrangedSubviews.last?.systemLayoutSizeFitting(UIView.layoutFittingCompressedSize).width) ?? 0
+        let fitsOneRow = store + separator + rest + 2 * oneRowSpacing <= available
+        let axis: NSLayoutConstraint.Axis = fitsOneRow ? .horizontal : .vertical
+        guard filterRow.axis != axis else { return }
+        filterRow.axis = axis
+        filterRow.alignment = fitsOneRow ? .center : .leading
+        filterRow.spacing = fitsOneRow ? oneRowSpacing : 4
+        filterRowFirstSeparator.isHidden = !fitsOneRow
     }
 
     /// "Key: " in cyan, the value in ink — the same key/value styling the card's store row uses.

@@ -151,6 +151,7 @@ final class AssemblyReviewPresentationTests: XCTestCase {
         XCTAssertEqual(label(vc, "assembly.OP-EXC.option.POPT-NOBKT.title"), "No Bucket", "No Bucket is shown explicitly — intentional fulfillment")
         XCTAssertEqual(label(vc, "assembly.OP-EXC.option.POPT-24.title"), "24 Inch - Bucket")
         XCTAssertNotNil(view(vc, "assembly.OP-RAKE.options.none"), "a line without options says so instead of inventing one")
+        XCTAssertEqual(label(vc, "assembly.OP-RAKE.options.none"), "No Product Options Selected", "the approved wording, exactly")
         XCTAssertNotNil(view(vc, "assembly.OP-EXC.option.POPT-NOBKT.available"), "No Bucket has its own confirmation like any other option")
 
         // Nothing from the rental/setup structure appears as an option row.
