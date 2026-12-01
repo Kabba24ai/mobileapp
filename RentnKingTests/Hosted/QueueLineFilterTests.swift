@@ -240,6 +240,14 @@ final class QueueLineFilterTests: XCTestCase {
         XCTAssertEqual(control(vc, "queueLineFilter.type.all")?.accessibilityTraits.contains(.selected), true, "Reset → Type All, as before")
         XCTAssertTrue(applied.isEmpty, "Reset applies nothing by itself")
 
+        // A choice closed without Apply applies nothing (the header keeps the applied filters).
+        let closed = sheet(QueueLineFilter())
+        var closedApplied = 0
+        closed.onApply = { _, _ in closedApplied += 1 }
+        tap(closed, "queueLineFilter.show.all")
+        tap(closed, "queueLineFilter.close")
+        XCTAssertEqual(closedApplied, 0, "dismissing the window without Apply changes nothing")
+
         tap(vc, "queueLineFilter.show.all")
         tap(vc, "queueLineFilter.type.store")
         vc.tableView(UITableView(), didSelectRowAt: IndexPath(row: 2, section: 0))   // Waverly

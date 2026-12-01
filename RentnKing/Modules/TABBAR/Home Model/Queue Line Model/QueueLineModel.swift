@@ -324,14 +324,19 @@ extension QueueLineViewController {
         UserDefaults.standard.object(forKey: honouredKey(show)) as? Bool
     }
 
-    /// GET api/admin/v1/queue-line?range=<Show> → maps the items, persists them locally under
-    /// that window (like the Schedule list), and reports success. Laravel applies the window
-    /// (the web board's own rule); a Kabba that predates it ignores `range` and serves its
-    /// original through-tomorrow list, which `meta.range_filter` tells apart.
     static func queueLineURLString(_ show: QueueLineShowFilter) -> String {
         "\(Url.queueLine.absoluteString ?? "")?range=\(show.rangeValue)"
     }
 
+    /// The window the server says it applied (`meta.range_filter`); nil from a Kabba that predates it.
+    static func rangeEcho(in response: NSDictionary) -> String? {
+        (response["meta"] as? NSDictionary)?["range_filter"] as? String
+    }
+
+    /// GET api/admin/v1/queue-line?range=<Show> → maps the items, persists them locally under
+    /// that window (like the Schedule list), and reports success. Laravel applies the window
+    /// (the web board's own rule); a Kabba that predates it ignores `range` and serves its
+    /// original through-tomorrow list, which `meta.range_filter` tells apart.
     func callQueueLineAPI(show: QueueLineShowFilter = .standard, completion: @escaping (_ success: Bool) -> Void) {
         let strURL = Self.queueLineURLString(show)
 
@@ -357,8 +362,7 @@ extension QueueLineViewController {
                 return
             }
             KabbaQueueLineSync.recordServerRefresh(succeeded: true, scope: show.storageScope)
-            let echo = (data["meta"] as? NSDictionary)?["range_filter"] as? String
-            UserDefaults.standard.set(show.isHonoured(byEcho: echo), forKey: Self.honouredKey(show))
+            UserDefaults.standard.set(show.isHonoured(byEcho: Self.rangeEcho(in: data)), forKey: Self.honouredKey(show))
 
             // "items" is now grouped: { pending: [...], staged: [...], completed: [...] }
             func mapGroup(_ key: String) -> [QueueLineModel] {

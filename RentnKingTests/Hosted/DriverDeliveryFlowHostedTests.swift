@@ -631,6 +631,82 @@ final class DriverDeliveryFlowHostedTests: XCTestCase {
         XCTAssertTrue(vc.pickupInstructionsRow.arrangedSubviews.isEmpty)
     }
 
+    func testLongNotesArrivingAfterTheHeaderWasMeasuredAreNeverSqueezedOrCut() throws {
+        // A driver who did not do the delivery: nothing saved, so the screen opens on "Loading…"
+        // and its header is measured for that one line before the (slow) answer arrives.
+        let vc = try screen2(try row(evidence: false, pickup: true), review: nil)
+        var deliver: ((AssemblyReviewEnvelope?) -> Void)?
+        vc.assemblyReviewRequest = { _, d in deliver = d }
+        vc.refreshPickupInstructions()
+        settleHeader(vc)
+        XCTAssertNotNil(find(vc.view, "driverChecklist.instructions.loading"))
+
+        let long = (1...8).map { "Line \($0): the gate code changed; stay on the gravel and off the septic field." }.joined(separator: "\n")
+        deliver?(try pickupReview([instruction("N2", long), instruction("N1", gateNote)]))
+        settle()
+        settleHeader(vc)
+        snapshotHeader(vc, "pickup-driver-checklist-late-long-instructions-390pt")
+
+        let header = try XCTUnwrap(vc.tblView.tableHeaderView)
+        for id in ["driverChecklist.instructions.0.text", "driverChecklist.instructions.1.text"] {
+            let label = try XCTUnwrap(find(vc.view, id) as? UILabel)
+            let needed = label.sizeThatFits(CGSize(width: label.bounds.width, height: .greatestFiniteMagnitude)).height
+            XCTAssertGreaterThanOrEqual(label.bounds.height, needed - 1, "\(id) is laid out whole")
+        }
+        let gate = vc.gateBlockerLabel
+        XCTAssertFalse(gate.isHidden)
+        let gateNeeded = gate.sizeThatFits(CGSize(width: gate.bounds.width, height: .greatestFiniteMagnitude)).height
+        XCTAssertGreaterThanOrEqual(gate.bounds.height, gateNeeded - 1, "the gate sentence is not squeezed")
+        XCTAssertLessThanOrEqual(gate.convert(gate.bounds, to: header).maxY, header.bounds.height, "the header holds everything")
+        let notes = vc.pickupInstructionsRow.convert(vc.pickupInstructionsRow.bounds, to: header)
+        XCTAssertLessThanOrEqual(notes.maxY, header.bounds.height)
+        let unit = vc.unitIdentityLabel
+        XCTAssertGreaterThanOrEqual(unit.bounds.height, unit.font.lineHeight - 1, "labels above the notes are not squeezed")
+    }
+
+    func testALateSuccessBeatsANewerFailureAndAnOlderAnswerNeverOverwritesANewerOne() throws {
+        let vc = try screen2(try row(evidence: false, pickup: true), review: nil)
+        var pending: [(AssemblyReviewEnvelope?) -> Void] = []
+        vc.assemblyReviewRequest = { _, d in pending.append(d) }
+
+        // Visit 1's request is slow; the driver comes back (visit 2) and that request fails offline.
+        vc.refreshPickupInstructions()
+        vc.refreshPickupInstructions()
+        XCTAssertEqual(pending.count, 2)
+        pending[1](nil)
+        settle()
+        XCTAssertNotNil(find(vc.view, "driverChecklist.instructions.notLoaded"))
+        pending[0](try pickupReview([instruction("N1", "Slow but true: gate code 2468.")]))
+        settle()
+        XCTAssertEqual(text(vc, "driverChecklist.instructions.0.text"), "Slow but true: gate code 2468.", "the answer is shown, not dropped")
+
+        // A newer answer is never replaced by an older one arriving after it.
+        vc.refreshPickupInstructions()   // 3
+        vc.refreshPickupInstructions()   // 4
+        pending[3](try pickupReview([instruction("N4", "Newest: use the north gate.")]))
+        settle()
+        pending[2](try pickupReview([instruction("N3", "Older: use the south gate.")]))
+        settle()
+        XCTAssertEqual(text(vc, "driverChecklist.instructions.0.text"), "Newest: use the north gate.")
+
+        // And a later failure never hides what is on screen.
+        vc.refreshPickupInstructions()   // 5
+        XCTAssertEqual(text(vc, "driverChecklist.instructions.0.text"), "Newest: use the north gate.", "no flicker back to Loading")
+        pending[4](nil)
+        settle()
+        XCTAssertEqual(text(vc, "driverChecklist.instructions.0.text"), "Newest: use the north gate.")
+    }
+
+    func testNoRequestOnceTheChecklistHasGivenWayToOnMyWay() throws {
+        let onMyWay = [driverOp(status: "On My Way", leg: "pickup")]
+        let vc = try screen2(try row(evidence: false, pickup: true), ops: onMyWay, review: nil)
+        XCTAssertTrue(vc.viewDriverCheckList.isHidden, "precondition: the screen opened On My Way")
+        var asked = false
+        vc.assemblyReviewRequest = { _, _ in asked = true }
+        vc.refreshPickupInstructions()
+        XCTAssertFalse(asked, "the notes are not on screen after departure: nothing is fetched or saved")
+    }
+
     func testThePickupGateAndLoadMapAndGoAreUnchanged() throws {
         let engine = try XCTUnwrap(KabbaSync.engine, "the hosted app bootstraps the Sync Engine")
         let vc = try screen2(try row(evidence: false, pickup: true), review: try pickupReview([instruction("N1", gateNote)]))

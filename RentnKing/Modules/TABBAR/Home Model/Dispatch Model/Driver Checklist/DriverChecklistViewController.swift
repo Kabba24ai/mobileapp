@@ -143,8 +143,9 @@ class DriverChecklistViewController: UIViewController, UIGestureRecognizerDelega
     private var pickupInstructionsRead: AssemblyPolicy.PickupInstructionsRead = .inFlight
     /// The server's answer for this order, once it arrived on this visit.
     private var pickupInstructionsLive: AssemblyReview.OrderHeader?
-    /// Only the newest request may change the card (a slow earlier answer never overwrites it).
+    /// The newest request, and the newest request whose ANSWER is on screen (see refreshPickupInstructions).
     private var pickupInstructionsSerial = 0
+    private var pickupInstructionsAnsweredSerial = 0
     private var pickupInstructionsShown: AssemblyPolicy.PickupDeliveryInstructionsDisplay?
     /// The row's height, always the notes' FULL height (see fitPickupInstructionsRow).
     private var pickupInstructionsHeight: NSLayoutConstraint?
@@ -1558,6 +1559,8 @@ extension DriverChecklistViewController {
     /// Assembly Review asks; the answer replaces it and is saved for the next visit offline.
     func refreshPickupInstructions() {
         guard !isDeliveryLeg, pickupInstructionsRow.superview != nil else { return }
+        // Past the checklist stage the notes (inside the checklist view) are not on screen.
+        guard !passedChecklistStage, !alreadyArrived else { return }
         pickupInstructionsSerial += 1
         let serial = pickupInstructionsSerial
         let orderUniqueId = self.strOrderUniqueId
@@ -1566,16 +1569,23 @@ extension DriverChecklistViewController {
             renderPickupInstructions()
             return
         }
-        pickupInstructionsRead = .inFlight
+        // The visit's first request starts "in flight" (Loading… when nothing is saved); a later
+        // refresh keeps what is on screen until its own answer arrives — no flicker back.
         renderPickupInstructions()
         assemblyReviewRequest(orderUniqueId) { [weak self] envelope in
             DispatchQueue.main.async {
-                guard let self, serial == self.pickupInstructionsSerial else { return }
+                guard let self else { return }
                 if let order = envelope?.data.order, order.uniqueId == orderUniqueId {
+                    // The newest ANSWER wins: a slow earlier success still beats a later failure,
+                    // and never overwrites a newer answer.
+                    guard serial > self.pickupInstructionsAnsweredSerial else { return }
+                    self.pickupInstructionsAnsweredSerial = serial
                     self.pickupInstructionsLive = order
                     self.pickupInstructionsRead = .answered
                 } else {
-                    // Offline, an error, or an answer for another order: never shown here.
+                    // Offline, an error, or an answer for another order: never shown here. A failure
+                    // speaks only for the newest request and never hides an answer already shown.
+                    guard serial == self.pickupInstructionsSerial, self.pickupInstructionsLive == nil else { return }
                     self.pickupInstructionsRead = .failed
                 }
                 self.renderPickupInstructions()
@@ -1631,12 +1641,20 @@ extension DriverChecklistViewController {
             CGSize(width: max(rowWidth - margins.left - margins.right, 1), height: UIView.layoutFittingCompressedSize.height),
             withHorizontalFittingPriority: .required, verticalFittingPriority: .fittingSizeLevel).height
         let height = ceil(fitted + margins.top + margins.bottom)
+        let previous = pickupInstructionsHeight?.constant ?? 0
         if let constraint = pickupInstructionsHeight {
             constraint.constant = height
         } else {
             let constraint = pickupInstructionsRow.heightAnchor.constraint(equalToConstant: height)
             constraint.isActive = true
             pickupInstructionsHeight = constraint
+        }
+        // Grow the hand-sized header NOW by any increase (notes arriving after the header was
+        // measured, or the office having added some): the measurement that follows must never run
+        // in a header too small for them — it would read squeezed frames and size it short.
+        if height > previous, let table = self.tblView, let header = table.tableHeaderView, header.frame.height > 0 {
+            header.frame.size.height += height - previous
+            table.tableHeaderView = header
         }
         return height
     }

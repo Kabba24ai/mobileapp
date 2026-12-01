@@ -130,6 +130,41 @@ final class QueueLineBoardHostedTests: XCTestCase {
         XCTAssertEqual(label(screen, "queueLineFilter.showLine")?.attributedText?.string, "Show: + Tomorrow")
     }
 
+    func testALoadStartedForAnotherWindowNeverRendersItsCards() throws {
+        // Each window's saved list on this phone (restored afterwards).
+        let keys = QueueLineShowFilter.allCases.map { QueueLineViewController.queueLineStorageKey($0) }
+        let saved = keys.map { SDKUserDefault.getMappableArray(QueueLineModel.self, for: $0) }
+        defer {
+            for (key, list) in zip(keys, saved) {
+                if let list { SDKUserDefault.saveMappableArray(list, for: key) } else { SDKUserDefault.remove(for: key) }
+            }
+        }
+        SDKUserDefault.saveMappableArray([item(1, payment: nil)], for: QueueLineViewController.queueLineStorageKey(.all))
+        SDKUserDefault.saveMappableArray([item(2, payment: nil)], for: QueueLineViewController.queueLineStorageKey(.today))
+
+        let (_, screen) = board([])
+        var pending: [QueueLineShowFilter: (Bool) -> Void] = [:]
+        screen.queueLineRequest = { show, done in pending[show] = done }
+        screen.applyFilter(QueueLineFilter(show: .all), storeName: "All")
+        screen.applyFilter(QueueLineFilter(show: .today), storeName: "All")   // switched before All answered
+        pending[.all]?(true)
+        RunLoop.main.run(until: Date().addingTimeInterval(0.6))
+        XCTAssertEqual(screen.arrQueueLine.map(\.itemOrderProductUniqueId), ["ORD-SCH-MQ01-2"],
+                       "All's late answer never puts its cards under Today Only")
+        pending[.today]?(true)
+        RunLoop.main.run(until: Date().addingTimeInterval(0.6))
+        XCTAssertEqual(screen.arrQueueLine.map(\.itemOrderProductUniqueId), ["ORD-SCH-MQ01-2"])
+    }
+
+    func testTheServersEchoIsReadFromTheEnvelopesMeta() {
+        let honoured: NSDictionary = ["success": true, "data": ["items": [:]], "meta": ["range_filter": "all", "store_filter": NSNull()]]
+        let older: NSDictionary = ["success": true, "data": ["items": [:]], "meta": ["store_filter": NSNull()]]
+        XCTAssertEqual(QueueLineViewController.rangeEcho(in: honoured), "all")
+        XCTAssertNil(QueueLineViewController.rangeEcho(in: older), "a Kabba that predates the window says nothing")
+        XCTAssertTrue(QueueLineShowFilter.all.isHonoured(byEcho: QueueLineViewController.rangeEcho(in: honoured)))
+        XCTAssertFalse(QueueLineShowFilter.all.isHonoured(byEcho: QueueLineViewController.rangeEcho(in: older)))
+    }
+
     func testAnOlderKabbaThatServedItsOriginalListForAllSaysSo() throws {
         let key = "kQueueLineShowHonoured.all"
         let saved = UserDefaults.standard.object(forKey: key)
