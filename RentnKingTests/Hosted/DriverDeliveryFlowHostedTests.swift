@@ -456,6 +456,216 @@ final class DriverDeliveryFlowHostedTests: XCTestCase {
         XCTAssertTrue(vc.btnReadytoGo.isEnabled)
     }
 
+    // MARK: - Pickup: the order's delivery instructions under Load Map & Go (1.0.32)
+
+    private let gateNote = "Gate code #4471 — use the side gate (left of the mailbox).\nDo NOT drive across the septic field & leach lines.\n“Beware of dog” — call first. 50% grade on the driveway; trailers park at the road."
+
+    /// The fixture's Assembly Review with the order's `delivery_instructions` set (nil removes the
+    /// field, as an older Kabba answers) and, optionally, another order's identity.
+    private func pickupReview(_ instructions: [JSONValue]?, order: String? = nil) throws -> AssemblyReviewEnvelope {
+        var envelope = try XCTUnwrap(package["assembly"])
+        envelope = setting(envelope, ["success"], .bool(true))
+        envelope = setting(envelope, ["data", "order", "delivery_instructions"], instructions.map { .array($0) } ?? .null)
+        if let order { envelope = setting(envelope, ["data", "order", "unique_id"], .string(order)) }
+        return try AssemblyReviewEnvelope.decode(try envelope.serialized())
+    }
+
+    private func instruction(_ id: String, _ text: String, author: String = "Amber Sanders") -> JSONValue {
+        .object(["unique_id": .string(id), "text": .string(text), "author": .string(author), "from_customer": .bool(false),
+                 "created_at": .string("2026-11-18T15:30:00-06:00")])
+    }
+
+    private func find(_ root: UIView, _ id: String) -> UIView? {
+        if root.accessibilityIdentifier == id { return root }
+        for sub in root.subviews { if let hit = find(sub, id) { return hit } }
+        return nil
+    }
+
+    private func text(_ vc: UIViewController, _ id: String) -> String? {
+        (find(vc.view, id) as? UILabel).flatMap { $0.attributedText?.string ?? $0.text }
+    }
+
+    /// Lets the screen's main-queue hop after an answer run.
+    private func settle() { RunLoop.main.run(until: Date().addingTimeInterval(0.05)) }
+
+    func testThePickupShowsTheOrdersDeliveryInstructionsDirectlyUnderLoadMapAndGo() throws {
+        let saved = try pickupReview([instruction("N1", gateNote)])
+        let vc = try screen2(try row(evidence: false, pickup: true), review: saved)
+
+        XCTAssertNotNil(find(vc.view, "driverChecklist.instructions"), "the saved instructions show before any request")
+        XCTAssertEqual(text(vc, "driverChecklist.instructions.heading"), AssemblyPolicy.deliveryInstructionsHeading, "the delivery screen's own card")
+        XCTAssertEqual(text(vc, "driverChecklist.instructions.0.text"), gateNote, "complete, verbatim, special characters intact")
+        XCTAssertEqual(text(vc, "driverChecklist.instructions.0.byline")?.hasPrefix("Amber Sanders · Nov 18"), true)
+
+        // Placement: anchored to Load Map & Go (inside the checklist), above the gate sentence.
+        XCTAssertTrue(vc.pickupInstructionsRow.superview === vc.viewDriverCheckList, "part of the checklist, under its button")
+        settleHeader(vc)
+        snapshotHeader(vc, "pickup-driver-checklist-instructions-390pt")
+        let button = vc.viewReadytoGo.convert(vc.viewReadytoGo.bounds, to: vc.view)
+        let notes = vc.pickupInstructionsRow.convert(vc.pickupInstructionsRow.bounds, to: vc.view)
+        let gate = vc.gateBlockerLabel.convert(vc.gateBlockerLabel.bounds, to: vc.view)
+        XCTAssertGreaterThanOrEqual(notes.minY, button.maxY - 0.5, "below the Load Map & Go button")
+        XCTAssertLessThan(notes.minY - button.maxY, 40, "immediately below it")
+        XCTAssertFalse(vc.gateBlockerLabel.isHidden, "fixture precondition: the gate sentence is showing")
+        XCTAssertLessThanOrEqual(notes.maxY, gate.minY + 0.5, "above the gate sentence")
+    }
+
+    /// Waits for the screen's own header measurement (it runs 0.5 s after a change) and lays out.
+    private func settleHeader(_ vc: DriverChecklistViewController) {
+        RunLoop.main.run(until: Date().addingTimeInterval(0.8))
+        vc.view.layoutIfNeeded()
+        vc.tblView.tableHeaderView?.layoutIfNeeded()
+    }
+
+    /// With TEST_RUNNER_KABBA_SNAPSHOT_DIR set, saves the whole table header as a PNG (evidence).
+    private func snapshotHeader(_ vc: DriverChecklistViewController, _ name: String) {
+        guard let dir = ProcessInfo.processInfo.environment["KABBA_SNAPSHOT_DIR"], !dir.isEmpty,
+              let header = vc.tblView.tableHeaderView else { return }
+        let image = UIGraphicsImageRenderer(bounds: header.bounds).image { context in header.layer.render(in: context.cgContext) }
+        try? image.pngData()?.write(to: URL(fileURLWithPath: dir).appendingPathComponent("\(name).png"))
+    }
+
+    func testLongMultilineInstructionsAreNeverTruncated() throws {
+        let long = (1...12).map { "Line \($0): stay on the gravel; the lawn is soft after rain and the owner asked twice." }.joined(separator: "\n")
+        let vc = try screen2(try row(evidence: false, pickup: true), review: try pickupReview([instruction("N2", long), instruction("N1", gateNote)]))
+        vc.view.layoutIfNeeded()
+        for index in 0...1 {
+            let label = try XCTUnwrap(find(vc.view, "driverChecklist.instructions.\(index).text") as? UILabel)
+            XCTAssertEqual(label.numberOfLines, 0, "never clipped to a line count")
+            let needed = label.sizeThatFits(CGSize(width: label.bounds.width, height: .greatestFiniteMagnitude)).height
+            XCTAssertGreaterThanOrEqual(label.bounds.height, needed - 1, "the whole note is laid out, even before the header is re-measured (\(index))")
+        }
+        XCTAssertEqual(text(vc, "driverChecklist.instructions.0.text"), long, "every line, newest first")
+
+        // After the screen's own measurement the hand-sized header holds all of it.
+        settleHeader(vc)
+        snapshotHeader(vc, "pickup-driver-checklist-long-instructions-390pt")
+        let header = try XCTUnwrap(vc.tblView.tableHeaderView)
+        for index in 0...1 {
+            let label = try XCTUnwrap(find(vc.view, "driverChecklist.instructions.\(index).text") as? UILabel)
+            let needed = label.sizeThatFits(CGSize(width: label.bounds.width, height: .greatestFiniteMagnitude)).height
+            XCTAssertGreaterThanOrEqual(label.bounds.height, needed - 1, "still whole after the header is sized (\(index))")
+        }
+        let notes = vc.pickupInstructionsRow.convert(vc.pickupInstructionsRow.bounds, to: header)
+        let gate = vc.gateBlockerLabel.convert(vc.gateBlockerLabel.bounds, to: header)
+        let button = vc.viewReadytoGo.convert(vc.viewReadytoGo.bounds, to: header)
+        XCTAssertLessThanOrEqual(notes.maxY, header.bounds.height, "the header contains every line of the notes")
+        XCTAssertLessThanOrEqual(gate.maxY, header.bounds.height, "and the gate sentence under them")
+        XCTAssertGreaterThanOrEqual(notes.minY, button.maxY - 0.5)
+        XCTAssertLessThan(notes.minY - button.maxY, 40, "the notes sit right under Load Map & Go")
+    }
+
+    func testShortInstructionsSitRightUnderLoadMapAndGoOnASmallPhone() throws {
+        let vc = try screen2(try row(evidence: false, pickup: true), review: try pickupReview([instruction("N1", gateNote)]))
+        vc.view.frame = CGRect(x: 0, y: 0, width: 375, height: 667)   // iPhone SE (3rd generation)
+        vc.view.layoutIfNeeded()
+        vc.setupHeader()
+        settleHeader(vc)
+        snapshotHeader(vc, "pickup-driver-checklist-instructions-375pt")
+        let header = try XCTUnwrap(vc.tblView.tableHeaderView)
+        let label = try XCTUnwrap(find(vc.view, "driverChecklist.instructions.0.text") as? UILabel)
+        let needed = label.sizeThatFits(CGSize(width: label.bounds.width, height: .greatestFiniteMagnitude)).height
+        XCTAssertGreaterThanOrEqual(label.bounds.height, needed - 1)
+        let notes = vc.pickupInstructionsRow.convert(vc.pickupInstructionsRow.bounds, to: header)
+        let button = vc.viewReadytoGo.convert(vc.viewReadytoGo.bounds, to: header)
+        XCTAssertGreaterThanOrEqual(notes.minY, button.maxY - 0.5)
+        XCTAssertLessThan(notes.minY - button.maxY, 40, "right under Load Map & Go")
+        XCTAssertLessThanOrEqual(notes.maxY, header.bounds.height)
+    }
+
+    func testTheLiveAnswerReplacesTheSavedCopyAndIsReadForThisOrderOnly() throws {
+        let vc = try screen2(try row(evidence: false, pickup: true), review: try pickupReview([instruction("N1", "Old note.")]))
+        var asked: [String] = []
+        let updated = try pickupReview([instruction("N2", "Updated by the office: gate code changed to 9012."), instruction("N1", "Old note.")])
+        vc.assemblyReviewRequest = { order, deliver in asked.append(order); deliver(updated) }
+        vc.refreshPickupInstructions()
+        settle()
+        XCTAssertEqual(asked, [orderUid], "the read is for this row's order")
+        XCTAssertEqual(text(vc, "driverChecklist.instructions.0.text"), "Updated by the office: gate code changed to 9012.")
+        XCTAssertEqual(text(vc, "driverChecklist.instructions.1.text"), "Old note.")
+
+        // An answer for any other order is never shown here; the saved copy for THIS order stays.
+        let other = try pickupReview([instruction("N9", "Another customer's gate code.")], order: "ORD-SOMEONE-ELSE")
+        let guarded = try screen2(try row(evidence: false, pickup: true), review: try pickupReview([instruction("N1", "This order's note.")]))
+        guarded.assemblyReviewRequest = { _, deliver in deliver(other) }
+        guarded.refreshPickupInstructions()
+        settle()
+        XCTAssertEqual(text(guarded, "driverChecklist.instructions.0.text"), "This order's note.")
+        XCTAssertFalse((guarded.view.allLabelTexts).contains { $0.contains("Another customer") }, "another order's notes never appear")
+
+        // A saved review for another order is ignored too.
+        let wrongCache = try screen2(try row(evidence: false, pickup: true), review: other)
+        XCTAssertNil(find(wrongCache.view, "driverChecklist.instructions"))
+        XCTAssertFalse((wrongCache.view.allLabelTexts).contains { $0.contains("Another customer") })
+    }
+
+    func testNothingSavedSaysLoadingThenNotLoadedOfflineNeverNone() throws {
+        let vc = try screen2(try row(evidence: false, pickup: true), review: nil)
+        var pending: ((AssemblyReviewEnvelope?) -> Void)?
+        vc.assemblyReviewRequest = { _, deliver in pending = deliver }
+        vc.refreshPickupInstructions()
+        XCTAssertEqual(text(vc, "driverChecklist.instructions.loading"), AssemblyPolicy.pickupDeliveryInstructionsLoading)
+        pending?(nil)
+        settle()
+        XCTAssertEqual(text(vc, "driverChecklist.instructions.notLoaded"), AssemblyPolicy.pickupDeliveryInstructionsNotLoaded)
+        XCTAssertNil(find(vc.view, "driverChecklist.instructions.none"), "offline is never shown as an order without instructions")
+    }
+
+    func testAnOrderWithoutInstructionsShowsTheDeliveryScreensNoneLine() throws {
+        let vc = try screen2(try row(evidence: false, pickup: true), review: nil)
+        let none = try pickupReview([])
+        vc.assemblyReviewRequest = { _, deliver in deliver(none) }
+        vc.refreshPickupInstructions()
+        settle()
+        XCTAssertEqual(text(vc, "driverChecklist.instructions.none"), AssemblyPolicy.noDeliveryInstructions)
+        XCTAssertFalse(vc.pickupInstructionsRow.isHidden)
+    }
+
+    func testAKabbaThatDoesNotSendInstructionsShowsNothingOnThePickup() throws {
+        let vc = try screen2(try row(evidence: false, pickup: true), review: nil)
+        let older = try pickupReview(nil)
+        vc.assemblyReviewRequest = { _, deliver in deliver(older) }
+        vc.refreshPickupInstructions()
+        settle()
+        XCTAssertTrue(vc.pickupInstructionsRow.isHidden, "no line that could never clear on an older Kabba")
+        XCTAssertTrue(vc.pickupInstructionsRow.arrangedSubviews.isEmpty)
+    }
+
+    func testThePickupGateAndLoadMapAndGoAreUnchanged() throws {
+        let engine = try XCTUnwrap(KabbaSync.engine, "the hosted app bootstraps the Sync Engine")
+        let vc = try screen2(try row(evidence: false, pickup: true), review: try pickupReview([instruction("N1", gateNote)]))
+        vc.operationsSnapshot = { engine.snapshot() }
+        XCTAssertFalse(vc.btnReadytoGo.isEnabled, "no acknowledgement or extra step is added: the call still decides")
+        XCTAssertEqual(vc.gateBlockerLabel.text, DriverChecklistGate.blockerCall)
+        select(vc.callCustomerSegment, 1)
+        XCTAssertTrue(vc.btnReadytoGo.isEnabled)
+
+        var openedMaps: [String] = []
+        vc.isReachable = { false }
+        vc.openMaps = { address, _ in openedMaps.append(address) }
+        vc.presentNoticeOverride = { _ in }
+        vc.btnReadytoGo_Action(UIButton())
+
+        let departure = try XCTUnwrap(engine.snapshot().first {
+            $0.payload["order_product_unique_id"]?.stringValue == productId
+                && $0.payload["equipment_driver_status"]?.stringValue == "On My Way"
+        }, "Load Map & Go still records the departure")
+        XCTAssertEqual(departure.payload["checklist_type"]?.stringValue, "pickup")
+        XCTAssertTrue(vc.viewDriverCheckList.isHidden, "the checklist (its button and the notes under it) gives way to On My Way, as before")
+        XCTAssertFalse(vc.viewArrivedMain.isHidden, "On My Way")
+        XCTAssertTrue(openedMaps.isEmpty, "no service in this test: Maps is not opened")
+    }
+
+    func testTheDeliveryLegIsUnchanged() throws {
+        let vc = try screen2(try row(evidence: false), review: try review(go: true))
+        var asked = false
+        vc.assemblyReviewRequest = { _, _ in asked = true }
+        vc.refreshPickupInstructions()
+        XCTAssertNil(vc.pickupInstructionsRow.superview, "Delivery shows the instructions on Review Assembly, as before")
+        XCTAssertFalse(asked, "and makes no extra request")
+        XCTAssertNotNil(vc.reviewAssemblyButton.superview)
+    }
+
     // MARK: - The unit header and Review Assembly (§6)
 
     func testTheHeaderShowsTheEffectiveUnitIncludingAPendingLocalSwitch() throws {
@@ -1888,5 +2098,15 @@ final class DriverDeliveryFlowHostedTests: XCTestCase {
         XCTAssertEqual(stored?.equipmentUniqueId, unitA)
         XCTAssertEqual(stored?.fuel, "")
         XCTAssertFalse((stored?.assignmentEpisode ?? "").isEmpty, "the record is bound to the episode the last switch started")
+    }
+}
+
+private extension UIView {
+    /// Every label's text under this view (attributed text first), for "never shown" checks.
+    var allLabelTexts: [String] {
+        var texts: [String] = []
+        if let label = self as? UILabel, let text = label.attributedText?.string ?? label.text { texts.append(text) }
+        for sub in subviews { texts += sub.allLabelTexts }
+        return texts
     }
 }

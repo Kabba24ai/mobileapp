@@ -836,6 +836,55 @@ enum AssemblyPolicy {
         return parts.joined(separator: " · ")
     }
 
+    // MARK: Pickup Driver Checklist (1.0.32) — the same instructions, before the driver leaves
+
+    static let pickupDeliveryInstructionsLoading = "Loading delivery instructions…"
+    static let pickupDeliveryInstructionsNotLoaded = "Delivery instructions could not be loaded. Check the connection and open this checklist again."
+
+    /// Where the pickup screen's live read of the order's review stands.
+    enum PickupInstructionsRead: Equatable {
+        /// Asked; no answer yet.
+        case inFlight
+        /// The server answered (its order header is the one passed in).
+        case answered
+        /// No usable answer (offline, an error, or a review for a different order).
+        case failed
+    }
+
+    /// What the pickup Driver Checklist shows under Load Map & Go.
+    enum PickupDeliveryInstructionsDisplay: Equatable {
+        /// The server answered without the field: this Kabba does not send instructions yet.
+        /// Nothing is shown rather than a "not loaded" line that could never clear.
+        case hidden
+        /// Nothing saved on this phone yet and the request is still out.
+        case loading
+        /// Nothing saved on this phone and the request failed: said so, never shown as "none".
+        case notLoaded
+        /// The delivery screen's own states, from the same notes: `.none` or `.instructions`.
+        case shown(DeliveryInstructionsDisplay)
+    }
+
+    /// The pickup screen reads the SAME source the delivery leg's Assembly Review shows — the
+    /// review's order header (the order's own notes, `delivery_instructions`) — and only for the
+    /// order the screen was opened for: a header for any other order is ignored, so one order's
+    /// instructions can never appear on another's pickup. `order` is the newest header this phone
+    /// has for that order (the live answer once it arrived, otherwise the saved review).
+    static func pickupDeliveryInstructions(_ order: AssemblyReview.OrderHeader?, forOrder orderUniqueId: String,
+                                           read: PickupInstructionsRead, timeZone: TimeZone = .current,
+                                           locale: Locale = Locale(identifier: "en_US")) -> PickupDeliveryInstructionsDisplay {
+        if let order, !orderUniqueId.isEmpty, order.uniqueId == orderUniqueId, order.deliveryInstructions != nil {
+            return .shown(deliveryInstructions(order, timeZone: timeZone, locale: locale))
+        }
+        switch read {
+        case .inFlight: return .loading
+        case .failed: return .notLoaded
+        case .answered:
+            // Answered for THIS order but without the field (an older Kabba). An answer for a
+            // different order never reaches here as .answered (the screen reports it .failed).
+            return .hidden
+        }
+    }
+
     /// The assembly's stage is its least-advanced member (QueueLineAssembly::stageFor).
     static func stage(forMemberStages stages: [AssemblyStage]) -> AssemblyStage {
         stages.min(by: { $0.rank < $1.rank }) ?? .pending
