@@ -1,0 +1,633 @@
+{
+    "success": true,
+    "data": {
+        "audit": {
+            "unique_id": "EAU-NRM5-UCUF",
+            "reference": "EA-00005",
+            "title": "Skid Steer Audit",
+            "category": {
+                "id": 5,
+                "title": "Skid Steer"
+            },
+            "status": "active",
+            "started_at": "2026-12-07T21:29:17+00:00",
+            "lead": {
+                "id": 14,
+                "name": "Yard Walker"
+            },
+            "summary": {
+                "total": 7,
+                "verified": 1,
+                "needs_verification": 5,
+                "unresolved": 1,
+                "discrepancies": 0,
+                "percentage": 14.29
+            },
+            "completion": {
+                "ready": false,
+                "needs_verification": 5,
+                "unresolved": 1,
+                "can_complete": false,
+                "can_close_incomplete": false,
+                "blocked_by_unresolved": true,
+                "blocked_reason": "Audit Closure Blocked — there is 1 unresolved equipment investigation that must be resolved before this audit can be completed or closed incomplete.",
+                "complete_on": "web"
+            }
+        },
+        "me": {
+            "id": 15,
+            "unique_id": "PER-RALN-XZIB",
+            "name": "John Yard",
+            "is_employee": true
+        },
+        "can": {
+            "view": true,
+            "start": true,
+            "verify": true,
+            "complete": true,
+            "history": true,
+            "assign_lead": true,
+            "assign_work": true,
+            "correct_location": false
+        },
+        "capabilities": {
+            "contract": 2
+        },
+        "options": {
+            "unresolved_reasons": [
+                {
+                    "value": "customer_unconfirmed",
+                    "label": "Customer location could not be confirmed"
+                },
+                {
+                    "value": "identity_uncertain",
+                    "label": "Equipment ID / identity cannot be confirmed"
+                },
+                {
+                    "value": "not_found_anywhere",
+                    "label": "Not found at any location checked"
+                },
+                {
+                    "value": "not_at_expected_location",
+                    "label": "Not found where Kabba expects it"
+                },
+                {
+                    "value": "off_site_unconfirmed",
+                    "label": "Off-Site location could not be confirmed"
+                },
+                {
+                    "value": "other",
+                    "label": "Other"
+                }
+            ],
+            "verification_methods": [
+                {
+                    "value": "customer_confirmed",
+                    "label": "Confirmed with the customer"
+                },
+                {
+                    "value": "employee_report",
+                    "label": "Employee / driver report"
+                },
+                {
+                    "value": "gps_telematics",
+                    "label": "GPS / telematics"
+                },
+                {
+                    "value": "documentation",
+                    "label": "Order, delivery or supplier documentation"
+                },
+                {
+                    "value": "photo_video",
+                    "label": "Photo or video evidence"
+                },
+                {
+                    "value": "physical_inspection",
+                    "label": "Physically inspected"
+                },
+                {
+                    "value": "other",
+                    "label": "Other (explain in notes)"
+                }
+            ],
+            "location_types": [
+                {
+                    "value": "store",
+                    "label": "Store"
+                },
+                {
+                    "value": "customer",
+                    "label": "Customer Location"
+                },
+                {
+                    "value": "off_site",
+                    "label": "Off-Site"
+                }
+            ]
+        },
+        "my_section_keys": [
+            "store:9",
+            "unresolved"
+        ],
+        "sections": [
+            {
+                "key": "store:9",
+                "label": "Bon Aqua",
+                "kind": "store",
+                "store_id": 9,
+                "auditor": {
+                    "id": 15,
+                    "name": "John Yard"
+                },
+                "assigned_to_me": true,
+                "counts": {
+                    "total": 4,
+                    "verified": 1,
+                    "needs_verification": 3,
+                    "unresolved": 0,
+                    "discrepancies": 0,
+                    "percentage": 25
+                },
+                "unresolved_elsewhere": 0,
+                "rows": [
+                    {
+                        "equipment": {
+                            "unique_id": "EQP-ADKV-XIRF",
+                            "equipment_id": "SS-1",
+                            "name": "Bobcat S70",
+                            "status": {
+                                "value": "available",
+                                "label": "Available"
+                            }
+                        },
+                        "expected_key": "store:9",
+                        "section_key": "store:9",
+                        "system": {
+                            "kind": "store",
+                            "label": "Bon Aqua",
+                            "store_id": 9,
+                            "section_key": "store:9"
+                        },
+                        "state": "verified",
+                        "state_label": "Verified — Bon Aqua",
+                        "indicator": "verified",
+                        "verification": {
+                            "type": "physical",
+                            "observed_label": "Bon Aqua",
+                            "by": {
+                                "id": 15,
+                                "name": "John Yard"
+                            },
+                            "entered_by": {
+                                "id": 13,
+                                "name": "Terminal Account"
+                            },
+                            "at": "2026-12-07T21:29:17+00:00",
+                            "location_corrected": false,
+                            "discrepancy": false,
+                            "method": null,
+                            "method_label": null,
+                            "location_type": "store",
+                            "expected_label": "Bon Aqua",
+                            "investigation_resolved": false,
+                            "notes": null
+                        },
+                        "unresolved": null,
+                        "path": null,
+                        "discrepancy": null,
+                        "verified_by_default": {
+                            "id": 15,
+                            "name": "John Yard"
+                        },
+                        "verifier_override": false,
+                        "rental": null,
+                        "actions": {
+                            "verify": false,
+                            "verify_type": "physical",
+                            "found_at_store": false,
+                            "correct_location": false,
+                            "move_off_site": false,
+                            "mark_unresolved": false,
+                            "observe": false,
+                            "move_to_unresolved": true,
+                            "open_investigation": false,
+                            "view_investigation": false,
+                            "change_verifier": false
+                        }
+                    },
+                    {
+                        "equipment": {
+                            "unique_id": "EQP-QGIU-1XOX",
+                            "equipment_id": "TAK-SS-14",
+                            "name": "Cab - Tak TL8",
+                            "status": {
+                                "value": "available",
+                                "label": "Available"
+                            }
+                        },
+                        "expected_key": "store:9",
+                        "section_key": "store:9",
+                        "system": {
+                            "kind": "store",
+                            "label": "Bon Aqua",
+                            "store_id": 9,
+                            "section_key": "store:9"
+                        },
+                        "state": "needs_verification",
+                        "state_label": "Needs Verification",
+                        "indicator": "needs_verification",
+                        "verification": null,
+                        "unresolved": null,
+                        "path": null,
+                        "discrepancy": null,
+                        "verified_by_default": {
+                            "id": 15,
+                            "name": "John Yard"
+                        },
+                        "verifier_override": false,
+                        "rental": null,
+                        "actions": {
+                            "verify": true,
+                            "verify_type": "physical",
+                            "found_at_store": false,
+                            "correct_location": false,
+                            "move_off_site": false,
+                            "mark_unresolved": false,
+                            "observe": true,
+                            "move_to_unresolved": true,
+                            "open_investigation": false,
+                            "view_investigation": false,
+                            "change_verifier": true
+                        }
+                    },
+                    {
+                        "equipment": {
+                            "unique_id": "EQP-FLTW-YNZX",
+                            "equipment_id": "TAK-SS-16",
+                            "name": "Cab - Tak TL8",
+                            "status": {
+                                "value": "available",
+                                "label": "Available"
+                            }
+                        },
+                        "expected_key": "store:9",
+                        "section_key": "store:9",
+                        "system": {
+                            "kind": "store",
+                            "label": "Bon Aqua",
+                            "store_id": 9,
+                            "section_key": "store:9"
+                        },
+                        "state": "needs_verification",
+                        "state_label": "Needs Verification",
+                        "indicator": "needs_verification",
+                        "verification": null,
+                        "unresolved": null,
+                        "path": null,
+                        "discrepancy": null,
+                        "verified_by_default": {
+                            "id": 15,
+                            "name": "John Yard"
+                        },
+                        "verifier_override": false,
+                        "rental": null,
+                        "actions": {
+                            "verify": true,
+                            "verify_type": "physical",
+                            "found_at_store": false,
+                            "correct_location": false,
+                            "move_off_site": false,
+                            "mark_unresolved": false,
+                            "observe": true,
+                            "move_to_unresolved": true,
+                            "open_investigation": false,
+                            "view_investigation": false,
+                            "change_verifier": true
+                        }
+                    },
+                    {
+                        "equipment": {
+                            "unique_id": "EQP-W2WH-K3VL",
+                            "equipment_id": "SS-9",
+                            "name": "Kubota SVL75",
+                            "status": {
+                                "value": "available",
+                                "label": "Available"
+                            }
+                        },
+                        "expected_key": "store:9",
+                        "section_key": "store:9",
+                        "system": {
+                            "kind": "store",
+                            "label": "Bon Aqua",
+                            "store_id": 9,
+                            "section_key": "store:9"
+                        },
+                        "state": "needs_verification",
+                        "state_label": "Needs Verification",
+                        "indicator": "needs_verification",
+                        "verification": null,
+                        "unresolved": null,
+                        "path": null,
+                        "discrepancy": null,
+                        "verified_by_default": {
+                            "id": 15,
+                            "name": "John Yard"
+                        },
+                        "verifier_override": false,
+                        "rental": null,
+                        "actions": {
+                            "verify": true,
+                            "verify_type": "physical",
+                            "found_at_store": false,
+                            "correct_location": false,
+                            "move_off_site": false,
+                            "mark_unresolved": false,
+                            "observe": true,
+                            "move_to_unresolved": true,
+                            "open_investigation": false,
+                            "view_investigation": false,
+                            "change_verifier": true
+                        }
+                    }
+                ]
+            },
+            {
+                "key": "store:10",
+                "label": "Waverly",
+                "kind": "store",
+                "store_id": 10,
+                "auditor": null,
+                "assigned_to_me": false,
+                "counts": {
+                    "total": 0,
+                    "verified": 0,
+                    "needs_verification": 0,
+                    "unresolved": 0,
+                    "discrepancies": 0,
+                    "percentage": 0
+                },
+                "unresolved_elsewhere": 0,
+                "rows": []
+            },
+            {
+                "key": "customer_rentals",
+                "label": "Customer Rentals",
+                "kind": "customer_rentals",
+                "store_id": null,
+                "auditor": null,
+                "assigned_to_me": false,
+                "counts": {
+                    "total": 1,
+                    "verified": 0,
+                    "needs_verification": 1,
+                    "unresolved": 0,
+                    "discrepancies": 0,
+                    "percentage": 0
+                },
+                "unresolved_elsewhere": 0,
+                "rows": [
+                    {
+                        "equipment": {
+                            "unique_id": "EQP-1CLT-8RD3",
+                            "equipment_id": "SS-110",
+                            "name": "Cat 259D3",
+                            "status": {
+                                "value": "rented",
+                                "label": "Rented"
+                            }
+                        },
+                        "expected_key": "rental:op:5",
+                        "section_key": "customer_rentals",
+                        "system": {
+                            "kind": "customer_rentals",
+                            "label": "With Customer — Jane Renter",
+                            "store_id": null,
+                            "section_key": "customer_rentals"
+                        },
+                        "state": "needs_verification",
+                        "state_label": "Needs Verification",
+                        "indicator": "needs_verification",
+                        "verification": null,
+                        "unresolved": null,
+                        "path": null,
+                        "discrepancy": null,
+                        "verified_by_default": null,
+                        "verifier_override": false,
+                        "rental": {
+                            "order_number": "77005",
+                            "customer_name": "Jane Renter",
+                            "due_back": "2026-12-10",
+                            "overdue": false
+                        },
+                        "actions": {
+                            "verify": true,
+                            "verify_type": "customer_rental",
+                            "found_at_store": false,
+                            "correct_location": false,
+                            "move_off_site": false,
+                            "mark_unresolved": false,
+                            "observe": true,
+                            "move_to_unresolved": true,
+                            "open_investigation": false,
+                            "view_investigation": false,
+                            "change_verifier": true
+                        }
+                    }
+                ]
+            },
+            {
+                "key": "off_site",
+                "label": "Off-Site",
+                "kind": "off_site",
+                "store_id": null,
+                "auditor": null,
+                "assigned_to_me": false,
+                "counts": {
+                    "total": 1,
+                    "verified": 0,
+                    "needs_verification": 1,
+                    "unresolved": 0,
+                    "discrepancies": 0,
+                    "percentage": 0
+                },
+                "unresolved_elsewhere": 1,
+                "rows": [
+                    {
+                        "equipment": {
+                            "unique_id": "EQP-KHTY-ZL83",
+                            "equipment_id": "SS-4",
+                            "name": "Bobcat T66",
+                            "status": {
+                                "value": "damaged",
+                                "label": "Damaged"
+                            }
+                        },
+                        "expected_key": "off_site:5",
+                        "section_key": "off_site",
+                        "system": {
+                            "kind": "off_site",
+                            "label": "Off-Site — Humphreys County Fair",
+                            "store_id": null,
+                            "section_key": "off_site"
+                        },
+                        "state": "needs_verification",
+                        "state_label": "Needs Verification",
+                        "indicator": "needs_verification",
+                        "verification": null,
+                        "unresolved": null,
+                        "path": null,
+                        "discrepancy": null,
+                        "verified_by_default": null,
+                        "verifier_override": false,
+                        "rental": null,
+                        "actions": {
+                            "verify": true,
+                            "verify_type": "off_site",
+                            "found_at_store": false,
+                            "correct_location": false,
+                            "move_off_site": false,
+                            "mark_unresolved": false,
+                            "observe": true,
+                            "move_to_unresolved": true,
+                            "open_investigation": false,
+                            "view_investigation": false,
+                            "change_verifier": true
+                        }
+                    }
+                ]
+            },
+            {
+                "key": "unresolved",
+                "label": "Unresolved",
+                "kind": "unresolved",
+                "store_id": null,
+                "auditor": {
+                    "id": 15,
+                    "name": "John Yard"
+                },
+                "assigned_to_me": true,
+                "counts": {
+                    "total": 1,
+                    "verified": 0,
+                    "needs_verification": 0,
+                    "unresolved": 1,
+                    "discrepancies": 0,
+                    "percentage": 0
+                },
+                "unresolved_elsewhere": 0,
+                "rows": [
+                    {
+                        "equipment": {
+                            "unique_id": "EQP-XXAI-B7SL",
+                            "equipment_id": "SS-8",
+                            "name": "Bobcat E35",
+                            "status": {
+                                "value": "damaged",
+                                "label": "Damaged"
+                            }
+                        },
+                        "expected_key": "off_site:6",
+                        "section_key": "unresolved",
+                        "system": {
+                            "kind": "off_site",
+                            "label": "Lost / Stolen",
+                            "store_id": null,
+                            "section_key": "off_site"
+                        },
+                        "state": "unresolved",
+                        "state_label": "Unresolved — Investigation Required",
+                        "indicator": "attention",
+                        "verification": null,
+                        "unresolved": {
+                            "note": "Unable to establish actual location.",
+                            "by": {
+                                "id": 15,
+                                "name": "John Yard"
+                            },
+                            "at": "2026-12-07T21:29:17+00:00",
+                            "legacy": false,
+                            "departed_reason": "Designated Lost / Stolen in Equipment since it was moved to Unresolved",
+                            "investigation": {
+                                "id": 5,
+                                "reference": "INV-00005",
+                                "status": "open",
+                                "audit": {
+                                    "unique_id": "EAU-NRM5-UCUF",
+                                    "reference": "EA-00005",
+                                    "title": "Skid Steer Audit",
+                                    "active": true
+                                },
+                                "equipment": {
+                                    "unique_id": "EQP-XXAI-B7SL",
+                                    "equipment_id": "SS-8",
+                                    "name": "Bobcat E35"
+                                },
+                                "reason": {
+                                    "value": "not_at_expected_location",
+                                    "label": "Not found where Kabba expects it"
+                                },
+                                "follow_up_actions": "Call the last renter; check the Waverly yard.",
+                                "responsible": {
+                                    "id": 14,
+                                    "name": "Yard Walker"
+                                },
+                                "due_date": "2026-12-08",
+                                "overdue": false,
+                                "task_id": 5,
+                                "task_open": true
+                            }
+                        },
+                        "path": "Waverly → Unresolved",
+                        "discrepancy": null,
+                        "verified_by_default": {
+                            "id": 15,
+                            "name": "John Yard"
+                        },
+                        "verifier_override": false,
+                        "rental": null,
+                        "actions": {
+                            "verify": false,
+                            "verify_type": "off_site",
+                            "found_at_store": false,
+                            "correct_location": false,
+                            "move_off_site": false,
+                            "mark_unresolved": false,
+                            "observe": false,
+                            "move_to_unresolved": false,
+                            "open_investigation": false,
+                            "view_investigation": true,
+                            "change_verifier": false
+                        }
+                    }
+                ]
+            }
+        ],
+        "stores": [
+            {
+                "id": 9,
+                "name": "Bon Aqua"
+            },
+            {
+                "id": 10,
+                "name": "Waverly"
+            }
+        ],
+        "employees": [
+            {
+                "id": 15,
+                "name": "John Yard"
+            },
+            {
+                "id": 13,
+                "name": "Terminal Account"
+            },
+            {
+                "id": 14,
+                "name": "Yard Walker"
+            }
+        ],
+        "generated_at": "2026-12-07T21:29:17+00:00"
+    },
+    "request_id": "b0ce2d67-0219-4b6f-9240-eb009e5e9874"
+}

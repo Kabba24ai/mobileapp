@@ -5,7 +5,7 @@
         "event_id": 16,
         "replayed": false,
         "audit": {
-            "unique_id": "EAU-LXUU-MOFJ",
+            "unique_id": "EAU-RDXF-TOPR",
             "reference": "EA-00003",
             "title": "Skid Steer Audit",
             "category": {
@@ -13,7 +13,7 @@
                 "title": "Skid Steer"
             },
             "status": "active",
-            "started_at": "2026-12-07T19:41:38+00:00",
+            "started_at": "2026-12-07T21:29:17+00:00",
             "lead": {
                 "id": 8,
                 "name": "Yard Walker"
@@ -39,7 +39,7 @@
         },
         "unit": {
             "equipment": {
-                "unique_id": "EQP-H9HK-YZDB",
+                "unique_id": "EQP-MCUL-RQ35",
                 "equipment_id": "TAK-SS-14",
                 "name": "Cab - Tak TL8",
                 "status": {
@@ -66,7 +66,7 @@
                     "name": "John Yard"
                 },
                 "entered_by": null,
-                "at": "2026-12-07T19:41:38+00:00",
+                "at": "2026-12-07T21:29:17+00:00",
                 "location_corrected": false,
                 "discrepancy": false,
                 "method": null,
@@ -101,5 +101,5 @@
         },
         "investigation": null
     },
-    "request_id": "48690c11-aec9-403a-a8ac-ea222bfa4a1d"
+    "request_id": "6576183b-ad49-4de2-9757-bd7cebd0dfa4"
 }

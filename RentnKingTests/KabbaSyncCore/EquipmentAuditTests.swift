@@ -550,6 +550,39 @@ final class EquipmentAuditTests: XCTestCase {
     }
 }
 
+extension EquipmentAuditTests {
+
+    // MARK: Lost / Stolen (server-only addition, 2026-12-07) — what the uploaded 1.0.33 (1021) does with it
+
+    func testALostStolenUnitWithAnOpenInvestigationStaysUnresolvedAndOpensItsInvestigation() throws {
+        let b = try EquipmentAuditDecoding.decode(EquipmentAuditBoard.self, envelope: fixtureData("equipment_audit_board_lost_stolen"))
+        let row = try XCTUnwrap(b.sections.flatMap(\.rows).first { $0.equipment.equipmentId == "SS-8" })
+        XCTAssertEqual(row.state, .unresolved, "a location change never clears an investigation")
+        XCTAssertEqual(EquipmentAuditPresentation.indicator(row), .unresolved)
+        XCTAssertEqual(row.system.kind, "off_site")
+        XCTAssertEqual(row.system.label, "Lost / Stolen")
+        XCTAssertEqual(row.unresolved?.departedReason, "Designated Lost / Stolen in Equipment since it was moved to Unresolved")
+        guard case .investigation = EquipmentAuditRouting.primaryTap(row, workingStoreId: 3, board: b) else {
+            return XCTFail("the row opens its investigation")
+        }
+    }
+
+    func testAnInvestigationResolvedAsLostStolenIsNeverShownAsVerified() throws {
+        let i = try EquipmentAuditDecoding.decode(EquipmentAuditInvestigation.self, envelope: fixtureData("equipment_audit_investigation_lost_stolen"))
+        XCTAssertFalse(i.isOpen)
+        XCTAssertNil(i.resolution, "1.0.33 renders any resolution as Verified; a loss determination never arrives there")
+        XCTAssertEqual(i.history.last?.label, "Resolved — Determined Lost / Stolen")
+        XCTAssertEqual(i.history.last?.detail, "Designated Lost / Stolen — not physically verified")
+        XCTAssertEqual(i.can, EquipmentAuditInvestigation.Can(addEntry: false, reassign: false, resolve: false, replaceTask: false))
+    }
+
+    fileprivate func fixtureData(_ name: String) throws -> Data {
+        let url = URL(fileURLWithPath: #filePath).deletingLastPathComponent().appendingPathComponent("Fixtures/\(name).json")
+        guard FileManager.default.fileExists(atPath: url.path) else { throw XCTSkip("Fixture \(name).json not synced") }
+        return try Data(contentsOf: url)
+    }
+}
+
 private extension JSONEncoder {
     static var snake: JSONEncoder {
         let e = JSONEncoder()

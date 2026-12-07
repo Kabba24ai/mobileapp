@@ -5,7 +5,7 @@
         "event_id": 24,
         "replayed": false,
         "audit": {
-            "unique_id": "EAU-SJFD-CHUL",
+            "unique_id": "EAU-OGCY-RAHN",
             "reference": "EA-00004",
             "title": "Skid Steer Audit",
             "category": {
@@ -13,7 +13,7 @@
                 "title": "Skid Steer"
             },
             "status": "active",
-            "started_at": "2026-12-07T19:41:39+00:00",
+            "started_at": "2026-12-07T21:29:17+00:00",
             "lead": {
                 "id": 11,
                 "name": "Yard Walker"
@@ -39,7 +39,7 @@
         },
         "unit": {
             "equipment": {
-                "unique_id": "EQP-O5SX-32LY",
+                "unique_id": "EQP-LD1W-P4UP",
                 "equipment_id": "SS-8",
                 "name": "Bobcat E35",
                 "status": {
@@ -65,7 +65,7 @@
                     "id": 12,
                     "name": "John Yard"
                 },
-                "at": "2026-12-07T19:41:39+00:00",
+                "at": "2026-12-07T21:29:17+00:00",
                 "legacy": false,
                 "departed_reason": null,
                 "investigation": {
@@ -73,13 +73,13 @@
                     "reference": "INV-00004",
                     "status": "open",
                     "audit": {
-                        "unique_id": "EAU-SJFD-CHUL",
+                        "unique_id": "EAU-OGCY-RAHN",
                         "reference": "EA-00004",
                         "title": "Skid Steer Audit",
                         "active": true
                     },
                     "equipment": {
-                        "unique_id": "EQP-O5SX-32LY",
+                        "unique_id": "EQP-LD1W-P4UP",
                         "equipment_id": "SS-8",
                         "name": "Bobcat E35"
                     },
@@ -125,13 +125,13 @@
             "reference": "INV-00004",
             "status": "open",
             "audit": {
-                "unique_id": "EAU-SJFD-CHUL",
+                "unique_id": "EAU-OGCY-RAHN",
                 "reference": "EA-00004",
                 "title": "Skid Steer Audit",
                 "active": true
             },
             "equipment": {
-                "unique_id": "EQP-O5SX-32LY",
+                "unique_id": "EQP-LD1W-P4UP",
                 "equipment_id": "SS-8",
                 "name": "Bobcat E35"
             },
@@ -150,7 +150,7 @@
             "task_open": true,
             "circumstances": "Unable to establish actual location.",
             "attempted": "Walked the Bon Aqua lot and the wash bay.",
-            "opened_at": "2026-12-07T19:41:39+00:00",
+            "opened_at": "2026-12-07T21:29:17+00:00",
             "opened_by": {
                 "id": 12,
                 "name": "John Yard"
@@ -182,6 +182,7 @@
                 }
             },
             "task_unavailable": false,
+            "loss_determination": null,
             "resolution": null,
             "history": [
                 {
@@ -190,7 +191,7 @@
                     "label": "Moved to Unresolved",
                     "detail": "Original expected location: Waverly",
                     "notes": "Unable to establish actual location.",
-                    "at": "2026-12-07T19:41:39+00:00",
+                    "at": "2026-12-07T21:29:17+00:00",
                     "by": {
                         "id": 12,
                         "name": "John Yard"
@@ -206,7 +207,7 @@
                     "label": "Investigation Task Linked",
                     "detail": "Task #4",
                     "notes": "Task #4 created: \"Locate Equipment — SS-8\", assigned to Yard Walker, due Dec 8, 2026.",
-                    "at": "2026-12-07T19:41:39+00:00",
+                    "at": "2026-12-07T21:29:17+00:00",
                     "by": {
                         "id": 12,
                         "name": "John Yard"
@@ -222,7 +223,7 @@
                     "label": "Investigation Note",
                     "detail": null,
                     "notes": "Called the driver.",
-                    "at": "2026-12-07T19:41:39+00:00",
+                    "at": "2026-12-07T21:29:17+00:00",
                     "by": {
                         "id": 12,
                         "name": "John Yard"
@@ -234,7 +235,8 @@
                 "add_entry": true,
                 "reassign": false,
                 "resolve": true,
-                "replace_task": false
+                "replace_task": false,
+                "resolve_lost_stolen": false
             },
             "entry_kinds": [
                 {
@@ -348,5 +350,5 @@
             ]
         }
     },
-    "request_id": "3d0a4acd-9024-49ec-a0bd-4e1dc41abdd8"
+    "request_id": "47792191-4d56-46f0-9dbf-d31ddb73729c"
 }

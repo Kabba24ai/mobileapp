@@ -1,0 +1,246 @@
+{
+    "success": true,
+    "data": {
+        "id": 5,
+        "reference": "INV-00005",
+        "status": "resolved",
+        "audit": {
+            "unique_id": "EAU-NRM5-UCUF",
+            "reference": "EA-00005",
+            "title": "Skid Steer Audit",
+            "active": true
+        },
+        "equipment": {
+            "unique_id": "EQP-XXAI-B7SL",
+            "equipment_id": "SS-8",
+            "name": "Bobcat E35"
+        },
+        "reason": {
+            "value": "not_at_expected_location",
+            "label": "Not found where Kabba expects it"
+        },
+        "follow_up_actions": "Call the last renter; check the Waverly yard.",
+        "responsible": {
+            "id": 14,
+            "name": "Yard Walker"
+        },
+        "due_date": "2026-12-08",
+        "overdue": false,
+        "task_id": 5,
+        "task_open": false,
+        "circumstances": "Unable to establish actual location.",
+        "attempted": "Walked the Bon Aqua lot and the wash bay.",
+        "opened_at": "2026-12-07T21:29:17+00:00",
+        "opened_by": {
+            "id": 15,
+            "name": "John Yard"
+        },
+        "adopted_legacy": false,
+        "original": {
+            "location_label": "Waverly",
+            "status_label": "Available",
+            "order_number": null,
+            "customer_name": null,
+            "seen_at": null
+        },
+        "current": {
+            "location_label": "Lost / Stolen",
+            "kind": "off_site",
+            "store_id": null,
+            "status_label": "Damaged",
+            "expected_key": "off_site:6"
+        },
+        "departed_reason": null,
+        "task": {
+            "id": 5,
+            "title": "Locate Equipment — SS-8",
+            "status": "completed",
+            "status_label": "Completed",
+            "assigned_to": {
+                "id": 14,
+                "name": "Yard Walker"
+            }
+        },
+        "task_unavailable": false,
+        "loss_determination": {
+            "result": "lost_stolen",
+            "label": "Determined Lost / Stolen — not physically verified",
+            "explanation": "Taken from the Waverly lot; police report filed.",
+            "determined_by": "John Yard",
+            "at": "2026-12-07T21:29:17+00:00"
+        },
+        "resolution": null,
+        "history": [
+            {
+                "id": 28,
+                "type": "unresolved",
+                "label": "Moved to Unresolved",
+                "detail": "Original expected location: Waverly",
+                "notes": "Unable to establish actual location.",
+                "at": "2026-12-07T21:29:17+00:00",
+                "by": {
+                    "id": 15,
+                    "name": "John Yard"
+                },
+                "entered_by": {
+                    "id": 13,
+                    "name": "Terminal Account"
+                }
+            },
+            {
+                "id": 29,
+                "type": "investigation_task_linked",
+                "label": "Investigation Task Linked",
+                "detail": "Task #5",
+                "notes": "Task #5 created: \"Locate Equipment — SS-8\", assigned to Yard Walker, due Dec 8, 2026.",
+                "at": "2026-12-07T21:29:17+00:00",
+                "by": {
+                    "id": 15,
+                    "name": "John Yard"
+                },
+                "entered_by": {
+                    "id": 13,
+                    "name": "Terminal Account"
+                }
+            },
+            {
+                "id": 30,
+                "type": "loss_determination",
+                "label": "Resolved — Determined Lost / Stolen",
+                "detail": "Designated Lost / Stolen — not physically verified",
+                "notes": "Taken from the Waverly lot; police report filed.",
+                "at": "2026-12-07T21:29:17+00:00",
+                "by": {
+                    "id": 15,
+                    "name": "John Yard"
+                },
+                "entered_by": {
+                    "id": 16,
+                    "name": "Manny Ager"
+                }
+            }
+        ],
+        "can": {
+            "add_entry": false,
+            "reassign": false,
+            "resolve": false,
+            "replace_task": false,
+            "resolve_lost_stolen": false
+        },
+        "entry_kinds": [
+            {
+                "value": "investigation_action",
+                "label": "Action Taken"
+            },
+            {
+                "value": "investigation_finding",
+                "label": "Finding"
+            },
+            {
+                "value": "investigation_note",
+                "label": "Investigation Note"
+            }
+        ],
+        "options": {
+            "unresolved_reasons": [
+                {
+                    "value": "customer_unconfirmed",
+                    "label": "Customer location could not be confirmed"
+                },
+                {
+                    "value": "identity_uncertain",
+                    "label": "Equipment ID / identity cannot be confirmed"
+                },
+                {
+                    "value": "not_found_anywhere",
+                    "label": "Not found at any location checked"
+                },
+                {
+                    "value": "not_at_expected_location",
+                    "label": "Not found where Kabba expects it"
+                },
+                {
+                    "value": "off_site_unconfirmed",
+                    "label": "Off-Site location could not be confirmed"
+                },
+                {
+                    "value": "other",
+                    "label": "Other"
+                }
+            ],
+            "verification_methods": [
+                {
+                    "value": "customer_confirmed",
+                    "label": "Confirmed with the customer"
+                },
+                {
+                    "value": "employee_report",
+                    "label": "Employee / driver report"
+                },
+                {
+                    "value": "gps_telematics",
+                    "label": "GPS / telematics"
+                },
+                {
+                    "value": "documentation",
+                    "label": "Order, delivery or supplier documentation"
+                },
+                {
+                    "value": "photo_video",
+                    "label": "Photo or video evidence"
+                },
+                {
+                    "value": "physical_inspection",
+                    "label": "Physically inspected"
+                },
+                {
+                    "value": "other",
+                    "label": "Other (explain in notes)"
+                }
+            ],
+            "location_types": [
+                {
+                    "value": "store",
+                    "label": "Store"
+                },
+                {
+                    "value": "customer",
+                    "label": "Customer Location"
+                },
+                {
+                    "value": "off_site",
+                    "label": "Off-Site"
+                }
+            ]
+        },
+        "stores": [
+            {
+                "id": 9,
+                "name": "Bon Aqua"
+            },
+            {
+                "id": 10,
+                "name": "Waverly"
+            }
+        ],
+        "employees": [
+            {
+                "id": 15,
+                "name": "John Yard"
+            },
+            {
+                "id": 16,
+                "name": "Manny Ager"
+            },
+            {
+                "id": 13,
+                "name": "Terminal Account"
+            },
+            {
+                "id": 14,
+                "name": "Yard Walker"
+            }
+        ]
+    },
+    "request_id": "5ad59679-29d9-4bc4-96d7-112b3c83a706"
+}
