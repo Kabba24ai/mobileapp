@@ -31,9 +31,14 @@ struct EquipmentAuditFailure: Error {
     var isForbidden: Bool { statusCode == 403 }
     /// An Unresolved investigation blocks closing the audit (contract 2).
     var isClosureBlocked: Bool { code == "AUDIT_HAS_UNRESOLVED" }
-    /// The server no longer offers this action (an older build's retired flow).
-    var isRetired: Bool { code == "ACTION_RETIRED" || statusCode == 410 }
+    /// The server does not have this Equipment Audit yet: the feature waits for its update.
+    var isServerUpdateRequired: Bool { code == EquipmentAuditFailure.serverUpdateRequiredCode }
     var isValidation: Bool { statusCode == 422 && !validationErrors.isEmpty }
+
+    static let serverUpdateRequiredCode = "SERVER_UPDATE_REQUIRED"
+
+    static let serverUpdateRequired = EquipmentAuditFailure(message: EquipmentAuditCapability.updateRequiredMessage, code: serverUpdateRequiredCode,
+                                                            statusCode: nil, isOffline: false, validationErrors: [:], context: nil)
 
     static let offline = EquipmentAuditFailure(message: EquipmentAuditPresentation.offlineMessage, code: nil, statusCode: nil,
                                                isOffline: true, validationErrors: [:], context: nil)
@@ -69,12 +74,13 @@ final class EquipmentAuditAPI {
 
     // MARK: Reads
 
+    /// The active audits — or `serverUpdateRequired` when this server does not have this Equipment Audit.
     func loadIndex(_ completion: @escaping (Result<EquipmentAuditIndex, EquipmentAuditFailure>) -> Void) {
-        get(EquipmentAuditCommands.indexPath, as: EquipmentAuditIndex.self, completion)
+        get(EquipmentAuditCommands.indexPath, as: EquipmentAuditIndex.self, requiresCapability: true, completion)
     }
 
     func loadBoard(audit: String, _ completion: @escaping (Result<EquipmentAuditBoard, EquipmentAuditFailure>) -> Void) {
-        get(EquipmentAuditCommands.boardPath(audit), as: EquipmentAuditBoard.self, completion)
+        get(EquipmentAuditCommands.boardPath(audit), as: EquipmentAuditBoard.self, requiresCapability: true, completion)
     }
 
     /// Contract 2: one Unresolved unit's investigation.
@@ -136,7 +142,8 @@ final class EquipmentAuditAPI {
 
     // MARK: Plumbing
 
-    private func get<T: Decodable>(_ path: String, as type: T.Type, _ completion: @escaping (Result<T, EquipmentAuditFailure>) -> Void) {
+    private func get<T: Decodable>(_ path: String, as type: T.Type, requiresCapability: Bool = false,
+                                   _ completion: @escaping (Result<T, EquipmentAuditFailure>) -> Void) {
         guard let client = clientProvider() else { return finish(completion, .failure(.offline)) }
 
         client.send(method: "GET", path: path) { [weak self] result in
@@ -146,11 +153,22 @@ final class EquipmentAuditAPI {
             case .success(let response):
                 guard response.isSuccessStatus else {
                     let error = APIErrorClassifier.classify(statusCode: response.statusCode, body: response.body, headers: response.headers)
+                    // A server from before the phone audit has no such route at all.
+                    if requiresCapability, response.statusCode == 404, error.code != "AUDIT_NOT_FOUND" {
+                        self?.finish(completion, .failure(.serverUpdateRequired))
+                        return
+                    }
                     self?.finish(completion, .failure(.from(error)))
                     return
                 }
+                let body = response.body ?? Data()
+                // One capability check: no second, legacy Equipment Audit for an older server.
+                if requiresCapability, !EquipmentAuditCapability.isSupported(envelope: body) {
+                    self?.finish(completion, .failure(.serverUpdateRequired))
+                    return
+                }
                 do {
-                    self?.finish(completion, .success(try EquipmentAuditDecoding.decode(type, envelope: response.body ?? Data())))
+                    self?.finish(completion, .success(try EquipmentAuditDecoding.decode(type, envelope: body)))
                 } catch {
                     self?.finish(completion, .failure(.decoding(error.localizedDescription)))
                 }

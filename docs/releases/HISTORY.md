@@ -17,11 +17,11 @@ One row per build uploaded to App Store Connect. `Scripts/release-preflight.sh` 
 | 1.0.30 | 1017 | 431b96b90d87 | feature/manual-dispatch-combined-items-2026-11-18 | 2026-11-19 | Released (live on the App Store 2026-11-20 per Apple's lookup API) |
 | 1.0.31 | 1018 | f96e02354b91 | release/1.0.31-1018 | 2026-11-23 | Released (live on the App Store 2026-11-24 per Apple's lookup API) |
 | 1.0.32 | 1019 | 22d2ab50f036 | release/1.0.32-1019 | 2026-12-01 | Released (live on the App Store 2026-12-02 per Apple's lookup API) |
-| 1.0.33 | 1020 | 589259b7fb29 | feature/equipment-audit-investigations-1.0.33 | 2026-12-07 | Uploaded 13:13 CST (App Store Connect buildUploads d9ee3220-0d26-4413-a391-7678eec8d132, PROCESSING, no errors; warning 90725 = iOS 27 SDK required from April 2027); submit for review in App Store Connect with **manual release**; What's New text awaits the owner's approval |
+| 1.0.33 | 1020 | 589259b7fb29 | feature/equipment-audit-investigations-1.0.33 | 2026-12-07 | Uploaded 13:13 CST (buildUploads d9ee3220-0d26-4413-a391-7678eec8d132, no errors); **superseded by 1021, not to be submitted** — it still carried the older-server Equipment Audit workflows the owner retired the same day |
 
 **1.0.28 is ONE combined release** (owner decision 2026-10-21): build 1015 from `release/1.0.28-combined` carries the route events of 1014 plus every MOBILE-QUALITY-01 improvement (prepared as 1.0.29, which was never uploaded). When Apple approves 1.0.28, change its status to Approved (the preflight then treats 1.0.28 as closed); the next build is then **1016 or higher** under a higher version.
 
-**1.0.32 is closed.** The App Store has served 1.0.32 since 2026-12-02 (checked with Apple's lookup API on 2026-12-07), so the next release is **1.0.33 with build 1020 or higher**: 1.0.32 (1019) plus the Equipment Audit investigations work (`feature/equipment-audit-investigations-1.0.33`, Laravel PR #396).
+**1.0.32 is closed.** The App Store has served 1.0.32 since 2026-12-02 (checked with Apple's lookup API on 2026-12-07), so the next release is **1.0.33 with build 1021 or higher** (1020 was uploaded and superseded): 1.0.32 (1019) plus the Equipment Audit investigations work (`feature/equipment-audit-investigations-1.0.33`, Laravel PR #396).
 
 **1.0.31 is closed.** The App Store has served 1.0.31 since 2026-11-24 (checked with Apple's lookup API on 2026-12-01), so the next release is **1.0.32 with build 1019 or higher**: 1.0.31 (1018) plus the three approved improvements of the December 1 priority maintenance release (`release/1.0.32-1019`). The What's New text Apple shows for 1.0.31 was rewritten in App Store Connect and differs from the 1.0.31 catalog entry; the entry is left as it shipped in the binary.
 

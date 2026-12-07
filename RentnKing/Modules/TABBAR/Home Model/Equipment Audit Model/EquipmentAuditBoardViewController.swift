@@ -18,13 +18,13 @@
 //  (stale screen, permission, validation) is shown as Kabba worded it and the
 //  board refreshes so the employee decides again on current truth.
 //
-//  1.0.33 (server contract 2): where a unit was actually found is RECORDED
-//  (Verified — Discrepancy, yellow) — the audit never moves equipment; Move
-//  to Unresolved opens an investigation with its Task Manager task; an
-//  Unresolved unit opens its investigation; Complete Audit / Close Incomplete
-//  follow the server's closure rules and say why when they are blocked. On an
-//  older server (no `capabilities`) the board keeps that server's own flows
-//  minus the removed record-changing ones, and closure stays on the web.
+//  1.0.33: where a unit was actually found is RECORDED (Verified —
+//  Discrepancy, yellow) — the audit never moves equipment; Move to Unresolved
+//  opens an investigation with its Task Manager task; an Unresolved unit opens
+//  its investigation; Complete Audit / Close Incomplete follow the server's
+//  closure rules and say why when they are blocked. A server without this
+//  Equipment Audit gets the "system update" message instead (one capability
+//  check in EquipmentAuditAPI).
 //
 
 import UIKit
@@ -350,7 +350,7 @@ final class EquipmentAuditBoardViewController: UIViewController, UITableViewData
                 self.lastLoadFailure = nil
             case .failure(let failure):
                 self.lastLoadFailure = failure
-                if failure.isAuditClosed {
+                if failure.isAuditClosed || failure.isServerUpdateRequired {
                     self.alert(failure.message) { self.navigationController?.popViewController(animated: true) }
                     return
                 }
@@ -385,27 +385,21 @@ final class EquipmentAuditBoardViewController: UIViewController, UITableViewData
             return
         }
 
-        let contract2 = EquipmentAuditPresentation.supportsContract2(board.capabilities)
         let summary = board.audit.summary
         titleLabel.text = EquipmentAuditPresentation.auditTitle(board.audit)
         progressLabel.text = EquipmentAuditPresentation.overallProgress(summary)
         progressDetailLabel.text = EquipmentAuditPresentation.percentageLabel(summary)
         progressBar.progress = summary.total > 0 ? Float(summary.verified) / Float(summary.total) : 0
         for tile in EquipmentAuditPresentation.tiles(summary) {
-            let key = ["Total Units": "total", "Verified": "verified", "Needs Verification": "needs_verification",
-                       "Unresolved": "unresolved", "Discrepancies": "discrepancies"][tile.label] ?? ""
-            tileValues[key]?.text = String(tile.value)
-            tileViews[key]?.accessibilityLabel = "\(tile.label): \(tile.value)"
-            tileViews[key]?.isAccessibilityElement = true
+            tileValues[tile.key]?.text = String(tile.value)
+            tileViews[tile.key]?.accessibilityLabel = "\(tile.label): \(tile.value)"
+            tileViews[tile.key]?.isAccessibilityElement = true
         }
-        // An older server does not count discrepancies.
-        tileViews["discrepancies"]?.isHidden = summary.discrepancies == nil
         let completion = board.audit.completion
-        completionLabel.text = EquipmentAuditPresentation.completionLine(completion, contract2: contract2)
-        completionLabel.textColor = completion.canComplete == true || completion.ready ? Palette.greenText
-            : (contract2 && EquipmentAuditPresentation.isClosureBlocked(completion) ? Palette.red : Palette.amber)
-        // Closure from the phone needs a server that offers it and the Complete permission.
-        closureRow.isHidden = !(EquipmentAuditPresentation.supportsClosure(board.capabilities) && board.can.complete)
+        completionLabel.text = EquipmentAuditPresentation.completionLine(completion)
+        completionLabel.textColor = completion.canComplete ? Palette.greenText : (completion.blockedByUnresolved ? Palette.red : Palette.amber)
+        // Closure needs the Complete permission; the server decides whether it is allowed now.
+        closureRow.isHidden = !board.can.complete
 
         let working = board.store(workingStoreId)
         workingButton.setTitle("📍 Working at: \(working?.name ?? "Not set") ▾", for: .normal)
@@ -666,7 +660,7 @@ final class EquipmentAuditBoardViewController: UIViewController, UITableViewData
         case .investigation(let id):
             openInvestigation(id)
         case .openInvestigation:
-            moveToUnresolved(row, seenAt: nil, adopting: true)
+            moveToUnresolved(row, adopting: true)
         case .none:
             break
         }
@@ -738,32 +732,16 @@ final class EquipmentAuditBoardViewController: UIViewController, UITableViewData
                 }
             })
             present(alert, animated: true)
-        case .rentalFoundInYard(let storeId, let store):
-            promptNote(title: "Rental Found at \(store)",
-                       message: "Kabba shows \(row.equipment.equipmentId) with a customer (\(row.system.label)). It will be marked Unresolved, seen at \(store), for the office to reconcile — the rental and order are not changed.") { [weak self] note in
-                self?.withVerifier(for: row, foundAt: storeId) { person in
-                    guard let self = self else { return }
-                    self.run(EquipmentAuditCommands.markUnresolved(audit: self.auditUniqueId, row: row, note: note, seenAtStoreId: storeId, performedBy: person.id), unit: row)
-                }
-            }
         case .foundAtCustomer:
             withVerifier(for: row) { [weak self] person in self?.openWhereFound(row, place: .customer, storeId: nil, verifiedBy: person, confirmed: false) }
         case .foundOffSite:
             withVerifier(for: row) { [weak self] person in self?.openWhereFound(row, place: .offSite, storeId: nil, verifiedBy: person, confirmed: false) }
         case .moveToUnresolved:
-            moveToUnresolved(row, seenAt: nil, adopting: false)
+            moveToUnresolved(row, adopting: false)
         case .openInvestigation:
-            moveToUnresolved(row, seenAt: nil, adopting: true)
+            moveToUnresolved(row, adopting: true)
         case .viewInvestigation(let id):
             openInvestigation(id)
-        case .markUnresolved:
-            promptNote(title: "Mark Unresolved",
-                       message: "\(row.equipment.equipmentId) moves to the Unresolved queue until someone verifies it. Kabba's location is not changed.") { [weak self] note in
-                self?.withVerifier(for: row) { person in
-                    guard let self = self else { return }
-                    self.run(EquipmentAuditCommands.markUnresolved(audit: self.auditUniqueId, row: row, note: note, seenAtStoreId: nil, performedBy: person.id), unit: row)
-                }
-            }
         case .changeVerifier:
             var options: [EquipmentAuditPickerOption] = []
             if row.verifierOverride {
@@ -780,31 +758,21 @@ final class EquipmentAuditBoardViewController: UIViewController, UITableViewData
     }
 
     private func presentMismatch(_ row: EquipmentAuditRow, _ mismatch: EquipmentAuditMismatch) {
-        let consequence = mismatch.recordsDiscrepancy
-            ? "It is recorded as Verified — Discrepancy, found at \(mismatch.observedStore). Nothing in Kabba changes — move it in Equipment if it should be moved."
-            : "It will be marked Unresolved, seen at \(mismatch.observedStore), for the office to reconcile. Kabba's location is not changed."
+        let consequence = "It is recorded as Verified — Discrepancy, found at \(mismatch.observedStore). Nothing in Kabba changes — move it in Equipment if it should be moved."
         let recorded = board.flatMap { EquipmentAuditPresentation.verifier(for: row, board: $0, fallbackEmployeeId: verifyingAsId, foundAtStoreId: mismatch.observedStoreId) }
         let verifiedBy = "Verified By: \(recorded?.name ?? "you'll be asked")"
         let alert = UIAlertController(title: mismatch.title, message: "\(mismatch.message)\n\(verifiedBy)\n\n\(consequence)", preferredStyle: .alert)
         alert.addAction(UIAlertAction(title: "Cancel", style: .cancel))
         alert.addAction(UIAlertAction(title: mismatch.confirmTitle, style: .default) { [weak self] _ in
             guard let self = self else { return }
-            if mismatch.recordsDiscrepancy {
-                self.withVerifier(for: row, foundAt: mismatch.observedStoreId) { person in
-                    self.openWhereFound(row, place: .store, storeId: mismatch.observedStoreId, verifiedBy: person, confirmed: true)
-                }
-            } else {
-                self.promptNote(title: "Mark Unresolved", message: "Seen at \(mismatch.observedStore). Kabba shows: \(mismatch.systemLocation).") { note in
-                    self.withVerifier(for: row, foundAt: mismatch.observedStoreId) { person in
-                        self.run(EquipmentAuditCommands.markUnresolved(audit: self.auditUniqueId, row: row, note: note, seenAtStoreId: mismatch.observedStoreId, performedBy: person.id), unit: row)
-                    }
-                }
+            self.withVerifier(for: row, foundAt: mismatch.observedStoreId) { person in
+                self.openWhereFound(row, place: .store, storeId: mismatch.observedStoreId, verifiedBy: person, confirmed: true)
             }
         })
         present(alert, animated: true)
     }
 
-    /// Where it was actually found — recorded, never moved (contract 2).
+    /// Where it was actually found — recorded, never moved.
     private func openWhereFound(_ row: EquipmentAuditRow, place: EquipmentAuditObservationForm.Place, storeId: Int?,
                                 verifiedBy: EquipmentAuditPerson, confirmed: Bool) {
         guard let board = board else { return }
@@ -814,10 +782,10 @@ final class EquipmentAuditBoardViewController: UIViewController, UITableViewData
     }
 
     /// Move to Unresolved with its investigation — or document a pre-investigation Unresolved unit.
-    private func moveToUnresolved(_ row: EquipmentAuditRow, seenAt: Int?, adopting: Bool) {
-        withVerifier(for: row, foundAt: seenAt) { [weak self] person in
+    private func moveToUnresolved(_ row: EquipmentAuditRow, adopting: Bool) {
+        withVerifier(for: row) { [weak self] person in
             guard let self = self, let board = self.board else { return }
-            let form = EquipmentAuditFormViewController.moveToUnresolved(audit: self.auditUniqueId, row: row, board: board, seenAtStoreId: seenAt,
+            let form = EquipmentAuditFormViewController.moveToUnresolved(audit: self.auditUniqueId, row: row, board: board,
                                                                          verifiedBy: person, adopting: adopting, api: self.api)
             self.present(sheet: form, unit: row)
         }
@@ -838,7 +806,7 @@ final class EquipmentAuditBoardViewController: UIViewController, UITableViewData
         navigationController?.pushViewController(screen, animated: true)
     }
 
-    // MARK: Closure (contract 2) — the server's rules, its words when blocked
+    // MARK: Closure — the server's rules, its words when blocked
 
     @objc private func completeTapped() { beginClosure(incomplete: false) }
 
@@ -984,36 +952,12 @@ final class EquipmentAuditBoardViewController: UIViewController, UITableViewData
             return
         }
         alert(failure.message)
-        if failure.isStale || failure.isForbidden || failure.isRetired || failure.statusCode == 409 {
+        if failure.isStale || failure.isForbidden || failure.statusCode == 409 {
             load()
         }
     }
 
     // MARK: Small helpers
-
-    private func promptNote(title: String, message: String, _ then: @escaping (String) -> Void) {
-        let alert = UIAlertController(title: title, message: message + "\n\nA note is required.", preferredStyle: .alert)
-        alert.addTextField { field in
-            field.placeholder = "e.g. Unable to establish actual location."
-            field.autocapitalizationType = .sentences
-            field.accessibilityIdentifier = "equipmentAudit.note"
-        }
-        var observer: NSObjectProtocol?
-        let stopObserving = { if let o = observer { NotificationCenter.default.removeObserver(o); observer = nil } }
-        let confirm = UIAlertAction(title: "Mark Unresolved", style: .destructive) { _ in
-            stopObserving()
-            let note = alert.textFields?.first?.text?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
-            if !note.isEmpty { then(note) }
-        }
-        // The server requires the note too; the button simply waits for one.
-        confirm.isEnabled = false
-        observer = NotificationCenter.default.addObserver(forName: UITextField.textDidChangeNotification, object: alert.textFields?.first, queue: .main) { _ in
-            confirm.isEnabled = !(alert.textFields?.first?.text?.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ?? true)
-        }
-        alert.addAction(UIAlertAction(title: "Cancel", style: .cancel) { _ in stopObserving() })
-        alert.addAction(confirm)
-        present(alert, animated: true)
-    }
 
     private func alert(_ message: String, then: (() -> Void)? = nil) {
         let alert = UIAlertController(title: "Equipment Audit", message: message, preferredStyle: .alert)

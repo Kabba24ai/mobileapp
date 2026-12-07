@@ -18,6 +18,7 @@
 //    d  Billy (no audit permission): told plainly.
 //    e  John: SS-8 resolved → Complete explains what is outstanding → Close
 //         Incomplete archives the audit.
+//    v1 A server without this Equipment Audit: the update message; Home works.
 //
 //  Env (runner): KABBA_BASE_URL (e.g. http://localhost:8124/api/admin/v1/),
 //  KABBA_PASSWORD; KABBA_SHOT_DIR (optional) writes screenshots to disk. The
@@ -107,6 +108,8 @@ final class EquipmentAuditUITests: XCTestCase {
         tap(app.buttons["equipmentAudit.more.TAK-SS-11"])
         choose(app, "Move to Unresolved…")
         XCTAssertTrue(app.buttons["equipmentAudit.form.submit"].waitForExistence(timeout: 5))
+        XCTAssertFalse(app.buttons["equipmentAudit.form.observed_store_id"].exists,
+                       "no Seen At: a unit found somewhere is Verified — Discrepancy, not Unresolved")
         tap(app.buttons["equipmentAudit.form.submit"])
         XCTAssertTrue(app.staticTexts["Choose why the equipment cannot be accounted for."].waitForExistence(timeout: 10), "Kabba's own message")
         XCTAssertTrue(app.staticTexts["Choose the investigation due date."].exists)
@@ -217,6 +220,12 @@ final class EquipmentAuditUITests: XCTestCase {
         openAudit(app)
         XCTAssertFalse(app.buttons["equipmentAudit.complete"].exists, "no Complete permission, no closure")
 
+        // The phone remembers a chosen working store per audit: start from none (she owns no section).
+        tap(app.buttons["equipmentAudit.workingStore"])
+        let start = app.tables["equipmentAudit.picker"]
+        XCTAssertTrue(start.waitForExistence(timeout: 5))
+        start.staticTexts["My section's store (default)"].tap()
+
         search(app, "SS-104")
         tap(app.buttons["equipmentAudit.verify.SS-104"])
         waitForState(app, "SS-104", "Verified")
@@ -297,48 +306,31 @@ final class EquipmentAuditUITests: XCTestCase {
         XCTAssertTrue(empty.label.contains("No Equipment Audit is in progress"))
     }
 
-    // MARK: - v1. This app against a server WITHOUT contract 2 (production before PR #396)
+    // MARK: - v1. A server WITHOUT this Equipment Audit (production before PR #396)
 
-    /// Runs only when KABBA_LEGACY_BASE_URL points at such a server (seeded like the others).
-    func test_v1_on_an_older_server_the_app_keeps_that_servers_flows_and_moves_nothing() throws {
+    /// Runs only when KABBA_LEGACY_BASE_URL points at such a server: Equipment Audit
+    /// waits for the system update; every other screen works (HomeTilesUITests H2
+    /// opens them all against the same server).
+    func test_v1_a_server_without_this_equipment_audit_shows_the_update_message_and_the_app_works() throws {
         guard let legacy = env["KABBA_LEGACY_BASE_URL"], !legacy.isEmpty else { throw XCTSkip("KABBA_LEGACY_BASE_URL not provided") }
         let app = signIn(as: "john@audit.local", base: legacy)
-        openAudit(app)
-        XCTAssertTrue(app.staticTexts["ASSIGNED TO YOU"].waitForExistence(timeout: 10))
-        XCTAssertFalse(app.buttons["equipmentAudit.complete"].exists, "closure stays on the web for that server")
-        XCTAssertFalse(app.staticTexts["equipmentAudit.tile.discrepancies"].exists, "that server does not count discrepancies")
-        XCTAssertTrue(app.staticTexts["equipmentAudit.completion"].label.hasPrefix("Not ready to complete"))
-        shoot(app, "v1-01-board-older-server")
+        tap(app.buttons["home.equipmentAudit"])
+        let message = app.staticTexts["equipmentAudit.list.message"]
+        XCTAssertTrue(message.waitForExistence(timeout: 20))
+        XCTAssertEqual(message.label,
+                       "Equipment Audit requires the latest Kabba system update. This feature will become available after your system has been updated.")
+        XCTAssertFalse(app.cells.matching(NSPredicate(format: "identifier BEGINSWITH 'equipmentAudit.audit.'")).firstMatch.exists,
+                       "no legacy audit workflow is offered")
+        shoot(app, "v1-01-update-required")
+        goBack(app)
 
-        tap(app.buttons["equipmentAudit.verify.TAK-SS-14"])
-        waitForState(app, "TAK-SS-14", "Verified")
-
-        tap(app.buttons["equipmentAudit.more.TAK-SS-16"])
-        XCTAssertTrue(app.sheets.firstMatch.waitForExistence(timeout: 5))
-        let titles = app.sheets.buttons.allElementsBoundByIndex.map(\.label)
-        for retired in ["Move Off-Site…", "Move to Unresolved…", "Found Off-Site…", "Found at a customer location…"] {
-            XCTAssertFalse(titles.contains(retired), "\(retired) offered on the older server")
+        for (id, title) in [("home.queueLine", "Queue Line"), ("home.dispatch", "Dispatch")] {
+            tap(app.buttons[id])
+            let screen = app.navigationBars.matching(NSPredicate(format: "identifier == %@ OR label == %@", title, title)).firstMatch
+            XCTAssertTrue(screen.waitForExistence(timeout: 25), "\(title) opens as usual")
+            goBack(app)
+            XCTAssertTrue(app.buttons["home.equipmentAudit"].waitForExistence(timeout: 20))
         }
-        XCTAssertTrue(titles.contains("Mark Unresolved…"), "that server's own Unresolved")
-        shoot(app, "v1-02-menu-older-server")
-        // The menu is a popover with no Cancel button on current iOS: tap outside it.
-        if app.sheets.buttons["Cancel"].exists { app.sheets.buttons["Cancel"].tap() }
-        else { app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.11)).tap() }
-        XCTAssertTrue(XCTWaiter().wait(for: [XCTNSPredicateExpectation(predicate: NSPredicate(format: "exists == false"), object: app.sheets.firstMatch)], timeout: 5) == .completed)
-
-        search(app, "SS-88")
-        tap(app.buttons["equipmentAudit.verify.SS-88"])
-        let mismatch = app.alerts["Location Mismatch"]
-        XCTAssertTrue(mismatch.waitForExistence(timeout: 5))
-        XCTAssertFalse(mismatch.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Verify & Move'")).firstMatch.exists, "never moves equipment")
-        shoot(app, "v1-03-mismatch-older-server")
-        mismatch.buttons["Mark Unresolved…"].tap()
-        let note = app.alerts["Mark Unresolved"]
-        XCTAssertTrue(note.waitForExistence(timeout: 5))
-        note.textFields.firstMatch.typeText("Seen in Bon Aqua; Kabba says Waverly.")
-        note.buttons["Mark Unresolved"].tap()
-        waitForState(app, "SS-88", "Unresolved")
-        shoot(app, "v1-04-unresolved-older-server")
     }
 
     // MARK: - Helpers

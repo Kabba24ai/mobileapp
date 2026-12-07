@@ -2,7 +2,7 @@
     "success": true,
     "data": {
         "audit": {
-            "unique_id": "EAU-SUUH-R0KB",
+            "unique_id": "EAU-FO5I-UBTG",
             "reference": "EA-00002",
             "title": "Skid Steer Audit",
             "category": {
@@ -10,7 +10,7 @@
                 "title": "Skid Steer"
             },
             "status": "active",
-            "started_at": "2026-12-07T18:07:24+00:00",
+            "started_at": "2026-12-07T19:41:38+00:00",
             "lead": {
                 "id": 5,
                 "name": "Yard Walker"
@@ -36,7 +36,7 @@
         },
         "me": {
             "id": 6,
-            "unique_id": "PER-RLDE-FCNX",
+            "unique_id": "PER-ROFX-GYYL",
             "name": "John Yard",
             "is_employee": true
         },
@@ -44,18 +44,14 @@
             "view": true,
             "start": true,
             "verify": true,
-            "correct_location": true,
             "complete": true,
             "history": true,
             "assign_lead": true,
-            "assign_work": true
+            "assign_work": true,
+            "correct_location": false
         },
         "capabilities": {
-            "contract": 2,
-            "observations": true,
-            "investigations": true,
-            "closure": true,
-            "record_changing_actions": false
+            "contract": 2
         },
         "options": {
             "unresolved_reasons": [
@@ -156,7 +152,7 @@
                 "rows": [
                     {
                         "equipment": {
-                            "unique_id": "EQP-RYG7-OOPX",
+                            "unique_id": "EQP-O8DQ-G48C",
                             "equipment_id": "SS-1",
                             "name": "Bobcat S70",
                             "status": {
@@ -186,7 +182,7 @@
                                 "id": 4,
                                 "name": "Terminal Account"
                             },
-                            "at": "2026-12-07T18:07:24+00:00",
+                            "at": "2026-12-07T19:41:38+00:00",
                             "location_corrected": false,
                             "discrepancy": false,
                             "method": null,
@@ -221,7 +217,7 @@
                     },
                     {
                         "equipment": {
-                            "unique_id": "EQP-LWKI-7MHX",
+                            "unique_id": "EQP-ZZ0D-OZW4",
                             "equipment_id": "TAK-SS-14",
                             "name": "Cab - Tak TL8",
                             "status": {
@@ -266,7 +262,7 @@
                     },
                     {
                         "equipment": {
-                            "unique_id": "EQP-WD4T-OABE",
+                            "unique_id": "EQP-C9LW-EVZ6",
                             "equipment_id": "TAK-SS-16",
                             "name": "Cab - Tak TL8",
                             "status": {
@@ -311,7 +307,7 @@
                     },
                     {
                         "equipment": {
-                            "unique_id": "EQP-FFAR-Z1TT",
+                            "unique_id": "EQP-GLF1-XMDV",
                             "equipment_id": "SS-9",
                             "name": "Kubota SVL75",
                             "status": {
@@ -393,7 +389,7 @@
                 "rows": [
                     {
                         "equipment": {
-                            "unique_id": "EQP-7BZV-JRJ2",
+                            "unique_id": "EQP-7KN8-IXD9",
                             "equipment_id": "SS-110",
                             "name": "Cat 259D3",
                             "status": {
@@ -459,7 +455,7 @@
                 "rows": [
                     {
                         "equipment": {
-                            "unique_id": "EQP-K9XI-PRAX",
+                            "unique_id": "EQP-DQWK-JMNI",
                             "equipment_id": "SS-4",
                             "name": "Bobcat T66",
                             "status": {
@@ -523,7 +519,7 @@
                 "rows": [
                     {
                         "equipment": {
-                            "unique_id": "EQP-XUZC-PHUW",
+                            "unique_id": "EQP-0UCQ-DZND",
                             "equipment_id": "SS-8",
                             "name": "Bobcat E35",
                             "status": {
@@ -549,9 +545,7 @@
                                 "id": 6,
                                 "name": "John Yard"
                             },
-                            "at": "2026-12-07T18:07:24+00:00",
-                            "system_then": "Waverly",
-                            "seen_at": "Bon Aqua",
+                            "at": "2026-12-07T19:41:38+00:00",
                             "legacy": false,
                             "departed_reason": null,
                             "investigation": {
@@ -559,13 +553,13 @@
                                 "reference": "INV-00002",
                                 "status": "open",
                                 "audit": {
-                                    "unique_id": "EAU-SUUH-R0KB",
+                                    "unique_id": "EAU-FO5I-UBTG",
                                     "reference": "EA-00002",
                                     "title": "Skid Steer Audit",
                                     "active": true
                                 },
                                 "equipment": {
-                                    "unique_id": "EQP-XUZC-PHUW",
+                                    "unique_id": "EQP-0UCQ-DZND",
                                     "equipment_id": "SS-8",
                                     "name": "Bobcat E35"
                                 },
@@ -585,7 +579,7 @@
                             }
                         },
                         "path": "Waverly → Unresolved",
-                        "discrepancy": "System: Waverly · Observed: Bon Aqua",
+                        "discrepancy": null,
                         "verified_by_default": {
                             "id": 6,
                             "name": "John Yard"
@@ -633,7 +627,7 @@
                 "name": "Yard Walker"
             }
         ],
-        "generated_at": "2026-12-07T18:07:24+00:00"
+        "generated_at": "2026-12-07T19:41:38+00:00"
     },
-    "request_id": "c4e3eeea-5210-4ae9-96ae-a8724c04a1f5"
+    "request_id": "029ecdca-080c-4d86-9ed1-57aa01ca275b"
 }

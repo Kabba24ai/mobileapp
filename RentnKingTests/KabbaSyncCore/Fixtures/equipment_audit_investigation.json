@@ -1,17 +1,17 @@
 {
     "success": true,
     "data": {
-        "id": 5,
-        "reference": "INV-00005",
+        "id": 4,
+        "reference": "INV-00004",
         "status": "open",
         "audit": {
-            "unique_id": "EAU-PJOF-YFXL",
-            "reference": "EA-00005",
+            "unique_id": "EAU-SJFD-CHUL",
+            "reference": "EA-00004",
             "title": "Skid Steer Audit",
             "active": true
         },
         "equipment": {
-            "unique_id": "EQP-2TXP-IBZC",
+            "unique_id": "EQP-O5SX-32LY",
             "equipment_id": "SS-8",
             "name": "Bobcat E35"
         },
@@ -21,18 +21,18 @@
         },
         "follow_up_actions": "Call the last renter; check the Waverly yard.",
         "responsible": {
-            "id": 14,
+            "id": 11,
             "name": "Yard Walker"
         },
         "due_date": "2026-12-08",
         "overdue": false,
-        "task_id": 5,
+        "task_id": 4,
         "task_open": true,
         "circumstances": "Unable to establish actual location.",
         "attempted": "Walked the Bon Aqua lot and the wash bay.",
-        "opened_at": "2026-12-07T18:07:24+00:00",
+        "opened_at": "2026-12-07T19:41:39+00:00",
         "opened_by": {
-            "id": 15,
+            "id": 12,
             "name": "John Yard"
         },
         "adopted_legacy": false,
@@ -41,23 +41,23 @@
             "status_label": "Available",
             "order_number": null,
             "customer_name": null,
-            "seen_at": "Bon Aqua"
+            "seen_at": null
         },
         "current": {
             "location_label": "Waverly",
             "kind": "store",
-            "store_id": 10,
+            "store_id": 8,
             "status_label": "Available",
-            "expected_key": "store:10"
+            "expected_key": "store:8"
         },
         "departed_reason": null,
         "task": {
-            "id": 5,
+            "id": 4,
             "title": "Locate Equipment — SS-8",
             "status": "open",
             "status_label": "Open",
             "assigned_to": {
-                "id": 14,
+                "id": 11,
                 "name": "Yard Walker"
             }
         },
@@ -65,34 +65,34 @@
         "resolution": null,
         "history": [
             {
-                "id": 30,
+                "id": 20,
                 "type": "unresolved",
                 "label": "Moved to Unresolved",
-                "detail": "Original expected location: Waverly · seen at Bon Aqua",
+                "detail": "Original expected location: Waverly",
                 "notes": "Unable to establish actual location.",
-                "at": "2026-12-07T18:07:24+00:00",
+                "at": "2026-12-07T19:41:39+00:00",
                 "by": {
-                    "id": 15,
+                    "id": 12,
                     "name": "John Yard"
                 },
                 "entered_by": {
-                    "id": 13,
+                    "id": 10,
                     "name": "Terminal Account"
                 }
             },
             {
-                "id": 31,
+                "id": 21,
                 "type": "investigation_task_linked",
                 "label": "Investigation Task Linked",
-                "detail": "Task #5",
-                "notes": "Task #5 created: \"Locate Equipment — SS-8\", assigned to Yard Walker, due Dec 8, 2026.",
-                "at": "2026-12-07T18:07:24+00:00",
+                "detail": "Task #4",
+                "notes": "Task #4 created: \"Locate Equipment — SS-8\", assigned to Yard Walker, due Dec 8, 2026.",
+                "at": "2026-12-07T19:41:39+00:00",
                 "by": {
-                    "id": 15,
+                    "id": 12,
                     "name": "John Yard"
                 },
                 "entered_by": {
-                    "id": 13,
+                    "id": 10,
                     "name": "Terminal Account"
                 }
             }
@@ -191,28 +191,28 @@
         },
         "stores": [
             {
-                "id": 9,
+                "id": 7,
                 "name": "Bon Aqua"
             },
             {
-                "id": 10,
+                "id": 8,
                 "name": "Waverly"
             }
         ],
         "employees": [
             {
-                "id": 15,
+                "id": 12,
                 "name": "John Yard"
             },
             {
-                "id": 13,
+                "id": 10,
                 "name": "Terminal Account"
             },
             {
-                "id": 14,
+                "id": 11,
                 "name": "Yard Walker"
             }
         ]
     },
-    "request_id": "62e37c04-b095-4a65-ba82-3dd2ae393011"
+    "request_id": "d4c3fe8c-38f4-45da-8b1c-90d443635675"
 }

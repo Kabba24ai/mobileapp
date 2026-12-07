@@ -495,14 +495,10 @@ extension EquipmentAuditFormViewController {
         options.map { EquipmentAuditFormChoice(value: $0.value, title: $0.label) }
     }
 
-    private static let defaultLocationTypes = [EquipmentAuditOption(value: "store", label: "Store"),
-                                               EquipmentAuditOption(value: "customer", label: "Customer Location"),
-                                               EquipmentAuditOption(value: "off_site", label: "Off-Site")]
-
     /// Where it was found: store / customer / off-site, how that was established, notes.
     private func addWhereFound(place: EquipmentAuditObservationForm.Place, storeId: Int?, stores: [EquipmentAuditStore],
-                               options: EquipmentAuditOptions?, methodTitle: String) {
-        let types = options?.locationTypes.isEmpty == false ? options!.locationTypes : Self.defaultLocationTypes
+                               options: EquipmentAuditOptions, methodTitle: String) {
+        let types = options.locationTypes
         let apply: (String) -> Void = { [weak self] value in
             self?.setHidden(["observed_store_id"], value != "store")
             self?.setHidden(["observed_order_number"], value != "customer")
@@ -514,7 +510,7 @@ extension EquipmentAuditFormViewController {
                   selected: storeId.map(String.init), placeholder: "Choose the store")
         addText("observed_order_number", "Order Number (if known)", keyboard: .numbersAndPunctuation)
         addText("observed_detail", "Where It Was Found", placeholder: "e.g. Smith Farm, 1 Fair Way — or the customer's name")
-        addChoice("verification_method", methodTitle, choices: Self.choices(options?.verificationMethods ?? []), placeholder: "Choose how")
+        addChoice("verification_method", methodTitle, choices: Self.choices(options.verificationMethods), placeholder: "Choose how")
         apply(place.rawValue)
     }
 
@@ -553,7 +549,7 @@ extension EquipmentAuditFormViewController {
     }
 
     /// Move to Unresolved — or document an Unresolved unit from before investigations.
-    static func moveToUnresolved(audit: String, row: EquipmentAuditRow, board: EquipmentAuditBoard, seenAtStoreId: Int?,
+    static func moveToUnresolved(audit: String, row: EquipmentAuditRow, board: EquipmentAuditBoard,
                                  verifiedBy: EquipmentAuditPerson, adopting: Bool, api: EquipmentAuditAPI) -> EquipmentAuditFormViewController {
         let form = EquipmentAuditFormViewController(title: adopting ? "Open Investigation" : "Move to Unresolved",
                                                     submitTitle: adopting ? "Open Investigation" : "Move to Unresolved",
@@ -564,16 +560,13 @@ extension EquipmentAuditFormViewController {
             ? "This unit was marked Unresolved before investigations existed. Document it now: a Task Manager task is created for the responsible employee."
             : "\(row.equipment.equipmentId) moves to Unresolved and a Task Manager task is created for the responsible employee. Nothing else in Kabba changes. The audit cannot be completed or closed incomplete until the investigation is resolved.",
             color: EquipmentAuditRowCell.Palette.amber, id: "equipmentAudit.form.notice")
-        form.addChoice("reason", "Reason *", choices: Self.choices(board.options?.unresolvedReasons ?? []), placeholder: "Choose the reason")
+        form.addChoice("reason", "Reason *", choices: Self.choices(board.options.unresolvedReasons), placeholder: "Choose the reason")
         form.addText("notes", "Circumstances *", multiline: true)
         form.addText("attempted", "What Has Already Been Checked or Attempted *", multiline: true)
         form.addText("follow_up_actions", "Follow-Up Actions Required *", multiline: true)
         form.addChoice("responsible_employee_id", "Responsible Employee *", choices: Self.people(board.employees, me: board.me.isEmployee ? board.me.id : nil),
                        placeholder: "Choose the employee")
         form.addDate("due_date", "Investigation Due Date *", minimum: Calendar.current.startOfDay(for: Date()))
-        var seen = [EquipmentAuditFormChoice(value: "", title: "Not seen")]
-        seen += board.stores.map { EquipmentAuditFormChoice(value: String($0.id), title: $0.name) }
-        form.addChoice("observed_store_id", "Seen At (optional)", choices: seen, selected: seenAtStoreId.map(String.init) ?? "")
         form.makeRequest = { f, _, operationId in
             var details = EquipmentAuditUnresolvedForm()
             details.reason = f.value("reason")
@@ -582,7 +575,6 @@ extension EquipmentAuditFormViewController {
             details.followUpActions = f.text("follow_up_actions")
             details.responsibleId = f.int("responsible_employee_id")
             details.dueDate = f.value("due_date")
-            details.seenAtStoreId = f.int("observed_store_id")
             return .action(EquipmentAuditCommands.moveToUnresolved(audit: audit, row: row, form: details, performedBy: verifiedBy.id, operationId: operationId))
         }
         return form
@@ -649,7 +641,7 @@ extension EquipmentAuditFormViewController {
         let s = closure.summary
         form.addInfo(EquipmentAuditPresentation.auditTitle(audit), size: 16, bold: true)
         form.addInfo("\(s.verified) of \(s.total) Verified (\(EquipmentAuditPresentation.percentageLabel(s)))"
-            + ((s.discrepancies ?? 0) > 0 ? " · \(s.discrepancies!) \(s.discrepancies == 1 ? "Discrepancy" : "Discrepancies")" : ""),
+            + (s.discrepancies > 0 ? " · \(s.discrepancies) \(s.discrepancies == 1 ? "Discrepancy" : "Discrepancies")" : ""),
             id: "equipmentAudit.form.closureSummary")
         if incomplete {
             let units = closure.needsVerification.map { "• \($0.equipmentName ?? "") — \($0.equipmentId ?? "") (\($0.section ?? ""))" }

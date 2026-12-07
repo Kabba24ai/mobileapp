@@ -3,7 +3,7 @@
     "data": {
         "me": {
             "id": 3,
-            "unique_id": "PER-XGZ0-SILW",
+            "unique_id": "PER-J6IL-CLDS",
             "name": "John Yard",
             "is_employee": true
         },
@@ -11,22 +11,18 @@
             "view": true,
             "start": true,
             "verify": true,
-            "correct_location": true,
             "complete": true,
             "history": true,
             "assign_lead": true,
-            "assign_work": true
+            "assign_work": true,
+            "correct_location": false
         },
         "capabilities": {
-            "contract": 2,
-            "observations": true,
-            "investigations": true,
-            "closure": true,
-            "record_changing_actions": false
+            "contract": 2
         },
         "audits": [
             {
-                "unique_id": "EAU-YXUQ-AFQA",
+                "unique_id": "EAU-8ZTD-1FLU",
                 "reference": "EA-00001",
                 "title": "Skid Steer Audit",
                 "category": {
@@ -34,7 +30,7 @@
                     "title": "Skid Steer"
                 },
                 "status": "active",
-                "started_at": "2026-12-07T18:07:24+00:00",
+                "started_at": "2026-12-07T19:41:38+00:00",
                 "lead": {
                     "id": 2,
                     "name": "Yard Walker"
@@ -103,5 +99,5 @@
         ],
         "my_investigations": []
     },
-    "request_id": "c0acc832-96ed-49d2-926e-1419894faf7c"
+    "request_id": "bfde108f-9312-43cc-9a31-cfb7b88912f4"
 }

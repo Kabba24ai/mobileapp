@@ -11,9 +11,10 @@
 //      12 of 16 Verified
 //
 //  Audits are started on the web; any audit can still be opened here in full
-//  when the account may view it. From 1.0.33 (server contract 2) the open
-//  investigations this employee is responsible for are listed first, each
-//  opening its investigation in Equipment Audit.
+//  when the account may view it. The open investigations this employee is
+//  responsible for are listed first (My Investigations — the phone has no
+//  Task Manager), each opening its investigation in Equipment Audit. A server
+//  without this Equipment Audit shows the system-update message instead.
 //
 
 import UIKit
@@ -246,10 +247,9 @@ final class EquipmentAuditListViewController: UIViewController, UITableViewDataS
         stack.setCustomSpacing(8, after: stack.arrangedSubviews.last!)
         stack.addArrangedSubview(line("Whole audit: \(EquipmentAuditPresentation.overallProgress(audit.summary)) · \(EquipmentAuditPresentation.overallDetail(audit.summary))",
                                       13, .medium, Palette.subtle))
-        let contract2 = EquipmentAuditPresentation.supportsContract2(index?.capabilities)
-        stack.addArrangedSubview(line(EquipmentAuditPresentation.completionLine(audit.completion, contract2: contract2), 12, .semibold,
-                                      audit.completion.ready ? Palette.greenText
-                                        : (contract2 && EquipmentAuditPresentation.isClosureBlocked(audit.completion) ? Palette.red : Palette.amber)))
+        stack.addArrangedSubview(line(EquipmentAuditPresentation.completionLine(audit.completion), 12, .semibold,
+                                      audit.completion.canComplete ? Palette.greenText
+                                        : (audit.completion.blockedByUnresolved ? Palette.red : Palette.amber)))
         card.addSubview(stack)
 
         NSLayoutConstraint.activate([

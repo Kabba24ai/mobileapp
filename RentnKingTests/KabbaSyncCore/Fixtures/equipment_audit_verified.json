@@ -2,10 +2,10 @@
     "success": true,
     "message": "TAK-SS-14 verified.",
     "data": {
-        "event_id": 19,
+        "event_id": 16,
         "replayed": false,
         "audit": {
-            "unique_id": "EAU-BWHE-LQKE",
+            "unique_id": "EAU-LXUU-MOFJ",
             "reference": "EA-00003",
             "title": "Skid Steer Audit",
             "category": {
@@ -13,7 +13,7 @@
                 "title": "Skid Steer"
             },
             "status": "active",
-            "started_at": "2026-12-07T18:07:24+00:00",
+            "started_at": "2026-12-07T19:41:38+00:00",
             "lead": {
                 "id": 8,
                 "name": "Yard Walker"
@@ -39,7 +39,7 @@
         },
         "unit": {
             "equipment": {
-                "unique_id": "EQP-YZZN-YGZM",
+                "unique_id": "EQP-H9HK-YZDB",
                 "equipment_id": "TAK-SS-14",
                 "name": "Cab - Tak TL8",
                 "status": {
@@ -66,7 +66,7 @@
                     "name": "John Yard"
                 },
                 "entered_by": null,
-                "at": "2026-12-07T18:07:24+00:00",
+                "at": "2026-12-07T19:41:38+00:00",
                 "location_corrected": false,
                 "discrepancy": false,
                 "method": null,
@@ -101,5 +101,5 @@
         },
         "investigation": null
     },
-    "request_id": "db01224d-9084-4e64-bf99-88a5a2e20441"
+    "request_id": "48690c11-aec9-403a-a8ac-ea222bfa4a1d"
 }

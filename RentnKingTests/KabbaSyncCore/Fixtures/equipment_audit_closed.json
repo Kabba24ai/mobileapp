@@ -1,13 +1,13 @@
 {
     "success": true,
-    "message": "Audit EA-00006 was closed incomplete and archived. A fresh audit of Skid Steer can start now.",
+    "message": "Audit EA-00005 was closed incomplete and archived. A fresh audit of Skid Steer can start now.",
     "data": {
         "audit": {
-            "unique_id": "EAU-SSCF-ULPO",
-            "reference": "EA-00006",
+            "unique_id": "EAU-JLNN-NHL6",
+            "reference": "EA-00005",
             "status": "closed_incomplete",
             "status_label": "Closed — Incomplete",
-            "closed_at": "2026-12-07T18:07:25+00:00",
+            "closed_at": "2026-12-07T19:41:39+00:00",
             "summary": {
                 "total": 2,
                 "verified": 1,
@@ -18,5 +18,5 @@
             }
         }
     },
-    "request_id": "d6d60f3a-e859-4571-be97-a6d9024e62ed"
+    "request_id": "0e331061-6369-431c-93f6-d10f9ccc5cbc"
 }

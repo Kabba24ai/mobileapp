@@ -2,20 +2,20 @@
     "success": true,
     "message": "TAK-SS-16 verified.",
     "data": {
-        "event_id": 33,
+        "event_id": 23,
         "replayed": false,
         "audit": {
-            "unique_id": "EAU-PJOF-YFXL",
-            "reference": "EA-00005",
+            "unique_id": "EAU-SJFD-CHUL",
+            "reference": "EA-00004",
             "title": "Skid Steer Audit",
             "category": {
-                "id": 5,
+                "id": 4,
                 "title": "Skid Steer"
             },
             "status": "active",
-            "started_at": "2026-12-07T18:07:24+00:00",
+            "started_at": "2026-12-07T19:41:39+00:00",
             "lead": {
-                "id": 14,
+                "id": 11,
                 "name": "Yard Walker"
             },
             "summary": {
@@ -39,7 +39,7 @@
         },
         "unit": {
             "equipment": {
-                "unique_id": "EQP-0A8B-BRSY",
+                "unique_id": "EQP-78GW-ZI3U",
                 "equipment_id": "TAK-SS-16",
                 "name": "Cab - Tak TL8",
                 "status": {
@@ -47,13 +47,13 @@
                     "label": "Available"
                 }
             },
-            "expected_key": "store:9",
-            "section_key": "store:9",
+            "expected_key": "store:7",
+            "section_key": "store:7",
             "system": {
                 "kind": "store",
                 "label": "Bon Aqua",
-                "store_id": 9,
-                "section_key": "store:9"
+                "store_id": 7,
+                "section_key": "store:7"
             },
             "state": "verified",
             "state_label": "Verified — Discrepancy",
@@ -62,11 +62,11 @@
                 "type": "physical",
                 "observed_label": "Waverly",
                 "by": {
-                    "id": 15,
+                    "id": 12,
                     "name": "John Yard"
                 },
                 "entered_by": null,
-                "at": "2026-12-07T18:07:24+00:00",
+                "at": "2026-12-07T19:41:39+00:00",
                 "location_corrected": false,
                 "discrepancy": true,
                 "method": "physical_inspection",
@@ -80,7 +80,7 @@
             "path": "Bon Aqua → Waverly",
             "discrepancy": "System: Bon Aqua · Observed: Waverly",
             "verified_by_default": {
-                "id": 15,
+                "id": 12,
                 "name": "John Yard"
             },
             "verifier_override": false,
@@ -101,5 +101,5 @@
         },
         "investigation": null
     },
-    "request_id": "90e279b0-d91d-433f-a9bd-43a458341868"
+    "request_id": "e87e7bbb-4a54-49fc-9c23-b9d580189920"
 }

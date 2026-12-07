@@ -44,9 +44,10 @@ enum AppReleaseCatalog {
 
     /// Every release, NEWEST FIRST (presentation order only).
     static let history: [AppRelease] = [
-        // 1.0.33 (1020) — Equipment Audit investigations (server contract 2, Laravel PR #396,
-        // issue #324), on top of 1.0.32 (1019) as released 2026-12-02. Nothing else. DRAFT text
-        // for the owner's approval before it is pasted into App Store Connect.
+        // 1.0.33 (1021; 1020 superseded) — the one Equipment Audit architecture (Laravel PR #396,
+        // issue #324), on top of 1.0.32 (1019) as released 2026-12-02. Nothing else. Equipment
+        // Audit needs a server with that architecture; until then it shows the system-update
+        // message. DRAFT text for the owner's approval before it is pasted into App Store Connect.
         AppRelease(version: "1.0.33", notes: [
             "Equipment Audit records where equipment was actually found. Equipment found away from its Kabba location is marked Verified — Discrepancy, and nothing in Kabba is changed",
             "Move equipment that cannot be found to Unresolved with the details needed to follow up, the responsible employee and a due date; a Task Manager task is created for them",

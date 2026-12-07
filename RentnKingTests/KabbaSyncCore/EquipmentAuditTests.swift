@@ -1,16 +1,12 @@
 //
 //  EquipmentAuditTests.swift
-//  KabbaSyncCoreTests — mobile Equipment Audit (2026-10-05; contract 2 2026-12-07)
+//  KabbaSyncCoreTests — mobile Equipment Audit (2026-10-05; one architecture 2026-12-07)
 //
-//  Contract decode of the shared Laravel fixtures and the phone's pure
-//  presentation, routing and request bodies. Two servers are covered:
-//
-//    equipment_audit_*     contract 2 (observations, investigations, closure)
-//    equipment_audit_v1_*  the server before it (production 2026-12-07)
-//
-//  The phone never re-derives a state, a sort, a rule or a permission — the
-//  tests assert it renders the server's, and that NO flow on either server
-//  moves equipment (Verify & Move / Move Off-Site were removed 2026-12-07).
+//  Contract decode of the shared Laravel fixtures (equipment_audit_*) and the
+//  phone's pure presentation, routing and request bodies. The phone never
+//  re-derives a state, a sort, a rule or a permission — the tests assert it
+//  renders the server's, that the one capability check turns Equipment Audit
+//  off on a server without it, and that no flow moves equipment.
 //
 
 import Foundation
@@ -38,8 +34,21 @@ final class EquipmentAuditTests: XCTestCase {
         try EquipmentAuditDecoding.decode(EquipmentAuditBoard.self, envelope: fixture("equipment_audit_board"))
     }
 
-    private func legacyBoard() throws -> EquipmentAuditBoard {
-        try EquipmentAuditDecoding.decode(EquipmentAuditBoard.self, envelope: fixture("equipment_audit_v1_board"))
+    /// The board fixture with one row's JSON changed (states the fixture world does not hold).
+    private func board(editing equipmentId: String, _ change: (inout [String: Any]) -> Void) throws -> EquipmentAuditBoard {
+        var json = try JSONSerialization.jsonObject(with: fixture("equipment_audit_board")) as! [String: Any]
+        var data = json["data"] as! [String: Any]
+        var sections = data["sections"] as! [[String: Any]]
+        for i in sections.indices {
+            var rows = sections[i]["rows"] as! [[String: Any]]
+            for j in rows.indices where (rows[j]["equipment"] as! [String: Any])["equipment_id"] as? String == equipmentId {
+                change(&rows[j])
+            }
+            sections[i]["rows"] = rows
+        }
+        data["sections"] = sections
+        json["data"] = data
+        return try EquipmentAuditDecoding.decode(EquipmentAuditBoard.self, envelope: JSONSerialization.data(withJSONObject: json))
     }
 
     private func row(_ board: EquipmentAuditBoard, _ equipmentId: String) -> EquipmentAuditRow {
@@ -51,21 +60,36 @@ final class EquipmentAuditTests: XCTestCase {
     private let utc = TimeZone(identifier: "UTC")!
     private var auditDay: Date { KabbaISO8601.date(from: "2026-12-07T20:00:00+00:00")! }
 
-    // MARK: Contract 2 — decode
+    // MARK: The one capability check
 
-    func testTheActiveAuditListAnnouncesTheServersCapabilities() throws {
+    func testAServerWithThisArchitecturePassesTheCapabilityCheck() throws {
+        XCTAssertTrue(EquipmentAuditCapability.isSupported(envelope: try fixture("equipment_audit_index")))
+        XCTAssertTrue(EquipmentAuditCapability.isSupported(envelope: try fixture("equipment_audit_board")))
+        XCTAssertEqual(try board().capabilities.contract, 2)
+    }
+
+    func testAServerWithoutItTurnsEquipmentAuditOffWithTheUpdateMessage() throws {
+        XCTAssertFalse(EquipmentAuditCapability.isSupported(envelope: try fixture("equipment_audit_older_server_index")),
+                       "production before PR #396: no capabilities")
+        XCTAssertFalse(EquipmentAuditCapability.isSupported(envelope: Data(#"{"success":true,"data":{"capabilities":{"contract":1}}}"#.utf8)))
+        XCTAssertFalse(EquipmentAuditCapability.isSupported(envelope: Data("not json".utf8)))
+        XCTAssertEqual(EquipmentAuditCapability.updateRequiredMessage,
+                       "Equipment Audit requires the latest Kabba system update. This feature will become available after your system has been updated.")
+    }
+
+    // MARK: Decode
+
+    func testTheActiveAuditListCarriesMyInvestigations() throws {
         let index = try EquipmentAuditDecoding.decode(EquipmentAuditIndex.self, envelope: fixture("equipment_audit_index"))
 
         XCTAssertEqual(index.me.name, "John Yard")
-        XCTAssertEqual(index.capabilities, EquipmentAuditCapabilities(contract: 2, observations: true, investigations: true, closure: true,
-                                                                       recordChangingActions: false))
-        XCTAssertTrue(EquipmentAuditPresentation.supportsContract2(index.capabilities))
+        XCTAssertEqual(index.capabilities.contract, 2)
         XCTAssertEqual(index.myInvestigations, [], "John is not responsible for an investigation in the fixture")
         let audit = index.audits[0]
         XCTAssertEqual(audit.mySections.map(\.label), ["Bon Aqua", "Unresolved"])
-        XCTAssertEqual(audit.completion.blockedByUnresolved, true)
-        XCTAssertEqual(audit.completion.canComplete, false)
-        XCTAssertEqual(audit.completion.canCloseIncomplete, false)
+        XCTAssertTrue(audit.completion.blockedByUnresolved)
+        XCTAssertFalse(audit.completion.canComplete)
+        XCTAssertFalse(audit.completion.canCloseIncomplete)
         XCTAssertEqual(audit.summary.discrepancies, 0)
     }
 
@@ -79,26 +103,22 @@ final class EquipmentAuditTests: XCTestCase {
         XCTAssertEqual(b.audit.summary.percentage, 14.29)
 
         let open = row(b, "TAK-SS-14")
-        XCTAssertEqual(open.actions.observe, true)
-        XCTAssertEqual(open.actions.moveToUnresolved, true)
-        XCTAssertFalse(open.actions.correctLocation, "kept for older builds, never offered")
-        XCTAssertFalse(open.actions.moveOffSite)
-        XCTAssertFalse(open.actions.foundAtStore)
-        XCTAssertFalse(open.actions.markUnresolved)
+        XCTAssertTrue(open.actions.verify)
+        XCTAssertTrue(open.actions.observe)
+        XCTAssertTrue(open.actions.moveToUnresolved)
 
         let lost = row(b, "SS-8")
         XCTAssertEqual(lost.state, .unresolved)
         XCTAssertEqual(EquipmentAuditPresentation.indicator(lost), .unresolved)
         XCTAssertFalse(lost.actions.verify, "an Unresolved unit is resolved through its investigation, never a plain verify")
-        XCTAssertEqual(lost.actions.viewInvestigation, true)
+        XCTAssertTrue(lost.actions.viewInvestigation)
         XCTAssertEqual(lost.unresolved?.investigation?.reference, "INV-00002")
         XCTAssertEqual(lost.unresolved?.investigation?.responsible?.name, "Yard Walker")
         XCTAssertEqual(lost.unresolved?.legacy, false)
 
-        let options = try XCTUnwrap(b.options)
-        XCTAssertEqual(options.unresolvedReasons.last?.label, "Other", "server order: alphabetical, Other last")
-        XCTAssertTrue(options.verificationMethods.contains { $0.value == "physical_inspection" })
-        XCTAssertEqual(options.locationTypes.map(\.value), ["store", "customer", "off_site"])
+        XCTAssertEqual(b.options.unresolvedReasons.last?.label, "Other", "server order: alphabetical, Other last")
+        XCTAssertTrue(b.options.verificationMethods.contains { $0.value == "physical_inspection" })
+        XCTAssertEqual(b.options.locationTypes.map(\.value), ["store", "customer", "off_site"])
     }
 
     func testAnObservationAtAnotherStoreComesBackVerifiedDiscrepancy() throws {
@@ -118,7 +138,7 @@ final class EquipmentAuditTests: XCTestCase {
     func testAnInvestigationDecodesWithItsTaskHistoryAndWhatThisAccountMayDo() throws {
         let i = try EquipmentAuditDecoding.decode(EquipmentAuditInvestigation.self, envelope: fixture("equipment_audit_investigation"))
 
-        XCTAssertEqual(i.reference, "INV-00005")
+        XCTAssertTrue(i.reference.hasPrefix("INV-"))
         XCTAssertTrue(i.isOpen)
         XCTAssertEqual(i.equipment.equipmentId, "SS-8")
         XCTAssertEqual(i.reason.label, "Not found where Kabba expects it")
@@ -126,8 +146,8 @@ final class EquipmentAuditTests: XCTestCase {
         XCTAssertEqual(i.attempted, "Walked the Bon Aqua lot and the wash bay.")
         XCTAssertEqual(i.followUpActions, "Call the last renter; check the Waverly yard.")
         XCTAssertEqual(i.original?.locationLabel, "Waverly")
-        XCTAssertEqual(i.original?.seenAt, "Bon Aqua")
-        XCTAssertEqual(i.current?.expectedKey, "store:10", "the stale-screen guard for Resolve")
+        XCTAssertNil(i.original?.seenAt, "Move to Unresolved no longer records where a unit was seen")
+        XCTAssertEqual(i.current?.expectedKey, "store:\(try XCTUnwrap(i.current?.storeId))", "the stale-screen guard for Resolve")
         XCTAssertEqual(i.task?.title, "Locate Equipment — SS-8")
         XCTAssertEqual(i.task?.assignedTo?.name, "Yard Walker")
         XCTAssertFalse(i.taskUnavailable)
@@ -152,7 +172,6 @@ final class EquipmentAuditTests: XCTestCase {
         XCTAssertEqual(closure.unresolved.map(\.equipmentId), ["SS-8"])
         XCTAssertEqual(closure.unresolved.first?.responsible, "Yard Walker")
         XCTAssertEqual(closure.needsVerification.count, 4)
-        XCTAssertEqual(closure.discrepancies.found, 2)
 
         let closed = try EquipmentAuditDecoding.decode(EquipmentAuditClosedResult.self, envelope: fixture("equipment_audit_closed"))
         XCTAssertEqual(closed.audit.status, "closed_incomplete")
@@ -165,14 +184,12 @@ final class EquipmentAuditTests: XCTestCase {
         XCTAssertEqual(blocked.code, "AUDIT_HAS_UNRESOLVED")
         XCTAssertEqual(blocked.details?["context"]?["units"]?.arrayValue?.first?["equipment_id"]?.stringValue, "SS-8")
 
-        let retired = APIErrorClassifier.classify(statusCode: 410, body: try fixture("equipment_audit_action_retired"))
-        XCTAssertEqual(retired.code, "ACTION_RETIRED")
-
         let stale = APIErrorClassifier.classify(statusCode: 409, body: try fixture("equipment_audit_stale_screen"))
         XCTAssertEqual(stale.code, "STALE_SCREEN")
 
         let mismatch = APIErrorClassifier.classify(statusCode: 409, body: try fixture("equipment_audit_discrepancy_confirmation_required"))
         XCTAssertEqual(mismatch.code, "DISCREPANCY_CONFIRMATION_REQUIRED")
+        XCTAssertTrue(mismatch.message.contains("Verified — Discrepancy"), "the one rule, in Kabba's words")
 
         let invalid = APIErrorClassifier.classify(statusCode: 422, body: try fixture("equipment_audit_validation_failure"))
         XCTAssertTrue(invalid.isValidationFailure)
@@ -180,7 +197,7 @@ final class EquipmentAuditTests: XCTestCase {
         XCTAssertEqual(invalid.validationErrors["due_date"], ["Choose the investigation due date."])
     }
 
-    // MARK: Contract 2 — presentation
+    // MARK: Presentation
 
     func testTheFiveTilesFollowTheWebBoard() throws {
         let b = try board()
@@ -192,17 +209,15 @@ final class EquipmentAuditTests: XCTestCase {
 
     func testTheClosureLineIsTheServersBlockedReason() throws {
         let b = try board()
-        XCTAssertTrue(EquipmentAuditPresentation.isClosureBlocked(b.audit.completion))
-        XCTAssertEqual(EquipmentAuditPresentation.completionLine(b.audit.completion, contract2: true),
+        XCTAssertEqual(EquipmentAuditPresentation.completionLine(b.audit.completion),
                        "Audit Closure Blocked — there is 1 unresolved equipment investigation that must be resolved before this audit can be completed or closed incomplete.")
-
-        var open = EquipmentAuditCompletion(ready: false, needsVerification: 3, unresolved: 0, completeOn: "web")
-        open.canCloseIncomplete = true
-        XCTAssertEqual(EquipmentAuditPresentation.completionLine(open, contract2: true),
+        let open = EquipmentAuditCompletion(needsVerification: 3, unresolved: 0, canComplete: false, canCloseIncomplete: true,
+                                            blockedByUnresolved: false, blockedReason: nil)
+        XCTAssertEqual(EquipmentAuditPresentation.completionLine(open),
                        "3 still need verification. Complete it when done, or Close Incomplete to archive it and start fresh.")
-        var done = EquipmentAuditCompletion(ready: true, needsVerification: 0, unresolved: 0, completeOn: "web")
-        done.canComplete = true
-        XCTAssertEqual(EquipmentAuditPresentation.completionLine(done, contract2: true), "Every unit is verified — ready to complete.")
+        let done = EquipmentAuditCompletion(needsVerification: 0, unresolved: 0, canComplete: true, canCloseIncomplete: false,
+                                            blockedByUnresolved: false, blockedReason: nil)
+        XCTAssertEqual(EquipmentAuditPresentation.completionLine(done), "Every unit is verified — ready to complete.")
     }
 
     func testSectionHeadersCountDiscrepanciesWithinVerified() throws {
@@ -223,9 +238,11 @@ final class EquipmentAuditTests: XCTestCase {
 
         XCTAssertEqual(EquipmentAuditPresentation.rowTitle(row(b, "TAK-SS-14")), "Cab - Tak TL8 — TAK-SS-14")
         XCTAssertEqual(EquipmentAuditPresentation.rowDetail(row(b, "TAK-SS-14")), "Needs Verification · System: Bon Aqua")
-        XCTAssertEqual(EquipmentAuditPresentation.rowDetail(row(b, "SS-1"), now: auditDay, timeZone: utc), "Verified · Bon Aqua · John · 6:07 PM")
-        XCTAssertEqual(EquipmentAuditPresentation.rowDetail(row(b, "SS-1"), now: auditDay.addingTimeInterval(86_400 * 2), timeZone: utc),
-                       "Verified · Bon Aqua · John · Dec 7, 6:07 PM")
+        // The fixture's verification time is when the fixtures were generated (2026-12-07, UTC).
+        let sameDay = EquipmentAuditPresentation.rowDetail(row(b, "SS-1"), now: auditDay, timeZone: utc)
+        XCTAssertNotNil(sameDay.range(of: #"^Verified · Bon Aqua · John · \d{1,2}:\d{2} [AP]M$"#, options: .regularExpression), sameDay)
+        let later = EquipmentAuditPresentation.rowDetail(row(b, "SS-1"), now: auditDay.addingTimeInterval(86_400 * 2), timeZone: utc)
+        XCTAssertNotNil(later.range(of: #"^Verified · Bon Aqua · John · Dec 7, \d{1,2}:\d{2} [AP]M$"#, options: .regularExpression), later)
         XCTAssertEqual(EquipmentAuditPresentation.rowDetail(row(b, "SS-8"), now: auditDay, timeZone: utc), "Unresolved · Due Dec 8 · Yard Walker")
         XCTAssertEqual(EquipmentAuditPresentation.rowDetail(row(b, "SS-4")), "Needs Verification · Off-Site — Humphreys County Fair")
         XCTAssertEqual(EquipmentAuditPresentation.rowDetail(row(b, "SS-110")), "Needs Verification · With Jane Renter")
@@ -245,7 +262,7 @@ final class EquipmentAuditTests: XCTestCase {
         XCTAssertEqual(EquipmentAuditPresentation.investigationDueLine(overdue, now: auditDay, timeZone: utc), "OVERDUE · Due Dec 8 · Yard Walker")
     }
 
-    // MARK: Contract 2 — sections, search, Verified By (unchanged behaviour)
+    // MARK: Sections, search, Verified By
 
     func testTheDefaultFilterIsMySectionsPlusTheUnresolvedQueue() throws {
         let b = try board()
@@ -263,8 +280,7 @@ final class EquipmentAuditTests: XCTestCase {
             EquipmentAuditSection(key: $0.key, label: $0.label, kind: $0.kind, storeId: $0.storeId, auditor: nil, assignedToMe: false,
                                   counts: $0.counts, unresolvedElsewhere: $0.unresolvedElsewhere, rows: $0.rows)
         }
-        let unassigned = EquipmentAuditBoard(audit: b.audit, me: b.me, can: b.can, mySectionKeys: [],
-                                             sections: sections, stores: b.stores, employees: b.employees, generatedAt: b.generatedAt)
+        let unassigned = b.with(mySectionKeys: [], sections: sections)
         XCTAssertEqual(EquipmentAuditPresentation.defaultVisibleSectionKeys(unassigned), b.sections.map(\.key))
         XCTAssertNil(EquipmentAuditPresentation.defaultWorkingStoreId(unassigned))
     }
@@ -288,12 +304,11 @@ final class EquipmentAuditTests: XCTestCase {
         XCTAssertEqual(EquipmentAuditPresentation.verifier(for: row(b, "TAK-SS-14"), board: b, fallbackEmployeeId: other.id)?.name, "John Yard")
         XCTAssertEqual(EquipmentAuditPresentation.verifier(for: row(b, "SS-4"), board: b, fallbackEmployeeId: other.id, foundAtStoreId: bonAqua)?.name, "John Yard",
                        "found at Bon Aqua: Bon Aqua's auditor saw it")
-        let unassigned = EquipmentAuditBoard(audit: b.audit, me: b.me, can: b.can, mySectionKeys: [], sections: b.sections,
-                                             stores: b.stores, employees: b.employees, generatedAt: b.generatedAt)
+        let unassigned = b.with(mySectionKeys: [])
         XCTAssertNil(EquipmentAuditPresentation.verifier(for: row(unassigned, "SS-4"), board: unassigned, fallbackEmployeeId: nil))
     }
 
-    func testReplacingARowKeepsTheCapabilitiesAndOptions() throws {
+    func testReplacingARowKeepsTheRestOfTheBoard() throws {
         let b = try board()
         // The action fixture comes from its own seeded run: give its unit this board's identity.
         var json = try JSONSerialization.jsonObject(with: fixture("equipment_audit_verified")) as! [String: Any]
@@ -306,13 +321,12 @@ final class EquipmentAuditTests: XCTestCase {
         json["data"] = data
         let result = try EquipmentAuditDecoding.decode(EquipmentAuditActionResult.self, envelope: JSONSerialization.data(withJSONObject: json))
         let fresh = b.replacing(try XCTUnwrap(result.unit), audit: result.audit)
-        XCTAssertEqual(fresh.capabilities, b.capabilities)
         XCTAssertEqual(fresh.options, b.options)
         XCTAssertEqual(fresh.audit.summary.verified, 2)
         XCTAssertEqual(row(fresh, "TAK-SS-14").state, .verified)
     }
 
-    // MARK: Contract 2 — routing
+    // MARK: Routing
 
     func testTheNormalCaseIsOneTap() throws {
         let b = try board()
@@ -326,7 +340,6 @@ final class EquipmentAuditTests: XCTestCase {
         guard case .mismatch(let m) = EquipmentAuditRouting.primaryTap(row(b, "TAK-SS-14"), workingStoreId: waverly, board: b) else {
             return XCTFail("a Bon Aqua unit found while working Waverly is a discrepancy to record")
         }
-        XCTAssertTrue(m.recordsDiscrepancy)
         XCTAssertEqual(m.title, "Found Elsewhere")
         XCTAssertEqual(m.message, "Kabba shows: Bon Aqua\nFound at: Waverly")
         XCTAssertEqual(m.confirmTitle, "Record Where It Was Found…")
@@ -346,23 +359,16 @@ final class EquipmentAuditTests: XCTestCase {
     }
 
     func testAnUnresolvedUnitFromBeforeInvestigationsIsDocumentedNow() throws {
-        var json = try JSONSerialization.jsonObject(with: fixture("equipment_audit_board")) as! [String: Any]
-        var data = json["data"] as! [String: Any]
-        var sections = data["sections"] as! [[String: Any]]
-        var rows = sections[4]["rows"] as! [[String: Any]]
-        var unresolved = rows[0]["unresolved"] as! [String: Any]
-        unresolved["legacy"] = true
-        unresolved["investigation"] = NSNull()
-        rows[0]["unresolved"] = unresolved
-        var actions = rows[0]["actions"] as! [String: Any]
-        actions["view_investigation"] = false
-        actions["open_investigation"] = true
-        rows[0]["actions"] = actions
-        sections[4]["rows"] = rows
-        data["sections"] = sections
-        json["data"] = data
-        let b = try EquipmentAuditDecoding.decode(EquipmentAuditBoard.self, envelope: JSONSerialization.data(withJSONObject: json))
-
+        let b = try board(editing: "SS-8") { row in
+            var unresolved = row["unresolved"] as! [String: Any]
+            unresolved["legacy"] = true
+            unresolved["investigation"] = NSNull()
+            row["unresolved"] = unresolved
+            var actions = row["actions"] as! [String: Any]
+            actions["view_investigation"] = false
+            actions["open_investigation"] = true
+            row["actions"] = actions
+        }
         XCTAssertEqual(EquipmentAuditRouting.primaryTap(row(b, "SS-8"), workingStoreId: bonAqua, board: b), .openInvestigation)
         XCTAssertEqual(EquipmentAuditPresentation.rowDetail(row(b, "SS-8")), "Unresolved · No investigation recorded")
     }
@@ -379,76 +385,31 @@ final class EquipmentAuditTests: XCTestCase {
                         .moveToUnresolved, .changeVerifier])
         XCTAssertEqual(EquipmentAuditRouting.menu(row(b, "SS-110"), workingStoreId: bonAqua, board: b),
                        [.confirmWithCustomer, .foundAtWorkingStore(EquipmentAuditRouting.mismatch(row(b, "SS-110"), observedStoreId: bonAqua, board: b)!),
-                        .foundAtAnotherStore, .foundAtCustomer, .foundOffSite, .moveToUnresolved, .changeVerifier])
+                        .foundAtAnotherStore, .foundAtCustomer, .foundOffSite, .moveToUnresolved, .changeVerifier],
+                       "a rental found in the yard is a discrepancy, never Unresolved")
         XCTAssertEqual(EquipmentAuditRouting.menu(row(b, "SS-4"), workingStoreId: nil, board: b),
-                       [.confirmOffSite, .foundAtAnotherStore, .foundAtCustomer, .moveToUnresolved, .changeVerifier],
-                       "Off-Site is confirmed, not re-reported")
+                       [.confirmOffSite, .foundAtAnotherStore, .foundAtCustomer, .moveToUnresolved, .changeVerifier])
         XCTAssertEqual(EquipmentAuditRouting.menu(row(b, "SS-1"), workingStoreId: bonAqua, board: b), [.moveToUnresolved],
                        "a verified unit can still be moved to Unresolved (the server offers it)")
         XCTAssertTrue(EquipmentAuditMenuItem.moveToUnresolved.isDestructive)
     }
 
-    // MARK: An older server (production before contract 2)
-
-    func testTheNewAppReadsTheOlderServersBoardAndFallsBackToItsWorkflows() throws {
-        let b = try legacyBoard()
-        let index = try EquipmentAuditDecoding.decode(EquipmentAuditIndex.self, envelope: fixture("equipment_audit_v1_index"))
-        let verified = try EquipmentAuditDecoding.decode(EquipmentAuditActionResult.self, envelope: fixture("equipment_audit_v1_verified"))
-
-        XCTAssertNil(b.capabilities)
-        XCTAssertNil(index.capabilities)
-        XCTAssertNil(index.myInvestigations)
-        XCTAssertFalse(EquipmentAuditPresentation.supportsContract2(b.capabilities))
-        XCTAssertFalse(EquipmentAuditPresentation.supportsClosure(index.capabilities))
-        XCTAssertNil(b.options)
-        XCTAssertNil(b.audit.summary.discrepancies)
-        XCTAssertEqual(verified.unit?.state, .verified)
-        XCTAssertNil(verified.investigation)
-        XCTAssertEqual(EquipmentAuditPresentation.indicator(row(b, "SS-1")), .verified)
-        XCTAssertEqual(EquipmentAuditPresentation.tiles(b.audit.summary).last?.value, 0)
-        XCTAssertEqual(EquipmentAuditPresentation.completionLine(b.audit.completion, contract2: false),
-                       "Not ready to complete: 5 Need Verification · 1 Unresolved")
-        XCTAssertEqual(EquipmentAuditPresentation.rowDetail(row(b, "SS-8")), "Unresolved · Unable to establish actual location.")
-    }
-
-    func testOnTheOlderServerAMismatchIsRecordedAsUnresolvedNeverMoved() throws {
-        let b = try legacyBoard()
-        XCTAssertTrue(row(b, "TAK-SS-14").actions.correctLocation, "the older server still offers the move")
-
-        guard case .mismatch(let m) = EquipmentAuditRouting.primaryTap(row(b, "TAK-SS-14"), workingStoreId: waverly, board: b) else {
-            return XCTFail("still a mismatch")
+    func testAnAccountTheServerOffersNothingSeesNothing() throws {
+        let b = try board(editing: "TAK-SS-14") { row in
+            row["actions"] = ["verify": false, "verify_type": "physical", "observe": false, "move_to_unresolved": false,
+                              "open_investigation": false, "view_investigation": false, "change_verifier": false]
         }
-        XCTAssertFalse(m.recordsDiscrepancy)
-        XCTAssertEqual(m.title, "Location Mismatch")
-        XCTAssertEqual(m.confirmTitle, "Mark Unresolved…")
-        XCTAssertEqual(EquipmentAuditRouting.primaryTap(row(b, "TAK-SS-14"), workingStoreId: bonAqua, board: b), .verifyHere(storeId: bonAqua))
-
-        let mismatch = EquipmentAuditRouting.mismatch(row(b, "TAK-SS-14"), observedStoreId: waverly, board: b)!
-        XCTAssertEqual(EquipmentAuditRouting.menu(row(b, "TAK-SS-14"), workingStoreId: waverly, board: b),
-                       [.verifyAtSystemStore(storeId: bonAqua, store: "Bon Aqua"), .foundAtWorkingStore(mismatch), .foundAtAnotherStore,
-                        .markUnresolved, .changeVerifier])
-        XCTAssertEqual(EquipmentAuditRouting.menu(row(b, "SS-110"), workingStoreId: bonAqua, board: b),
-                       [.confirmWithCustomer, .rentalFoundInYard(storeId: bonAqua, store: "Bon Aqua"), .markUnresolved, .changeVerifier])
+        XCTAssertEqual(EquipmentAuditRouting.primaryTap(row(b, "TAK-SS-14"), workingStoreId: waverly, board: b), .none)
+        XCTAssertEqual(EquipmentAuditRouting.menu(row(b, "TAK-SS-14"), workingStoreId: waverly, board: b), [])
     }
 
-    func testOnTheOlderServerAnUnresolvedUnitKeepsItsOwnVerify() throws {
-        let b = try legacyBoard()
-        // The older server lets Unresolved be verified where Kabba shows it; it cannot be moved from the app any more.
-        XCTAssertEqual(EquipmentAuditRouting.primaryTap(row(b, "SS-8"), workingStoreId: nil, board: b), .verifyHere(storeId: waverly))
-        XCTAssertEqual(EquipmentAuditRouting.primaryTap(row(b, "SS-8"), workingStoreId: bonAqua, board: b), .choose,
-                       "seen at Bon Aqua: nothing the app can record there — the menu shows what it can")
-        XCTAssertEqual(EquipmentAuditRouting.menu(row(b, "SS-8"), workingStoreId: bonAqua, board: b),
-                       [.verifyAtSystemStore(storeId: waverly, store: "Waverly"), .changeVerifier])
-    }
-
-    func testNoFlowOnEitherServerMovesEquipment() throws {
-        for b in [try board(), try legacyBoard()] {
-            for r in b.sections.flatMap(\.rows) {
-                for working in [nil, bonAqua, waverly] {
-                    for item in EquipmentAuditRouting.menu(r, workingStoreId: working, board: b) {
-                        XCTAssertFalse(item.title.contains("Move to Waverly") || item.title.contains("Move Off-Site") || item.title.contains("Return On-Site"),
-                                       "\(r.equipment.equipmentId): \(item.title)")
-                    }
+    func testNoFlowMovesEquipment() throws {
+        let b = try board()
+        for r in b.sections.flatMap(\.rows) {
+            for working in [nil, bonAqua, waverly] {
+                for item in EquipmentAuditRouting.menu(r, workingStoreId: working, board: b) {
+                    XCTAssertFalse(item.title.contains("Move to Waverly") || item.title.contains("Move Off-Site") || item.title.contains("Return On-Site"),
+                                   "\(r.equipment.equipmentId): \(item.title)")
                 }
             }
         }
@@ -476,7 +437,7 @@ final class EquipmentAuditTests: XCTestCase {
 
     // MARK: Commands
 
-    func testVerifyAndTheVerifierCommandsAreUnchanged() throws {
+    func testVerifyAndTheVerifierCommands() throws {
         let b = try board()
         let unit = row(b, "TAK-SS-14")
 
@@ -490,10 +451,6 @@ final class EquipmentAuditTests: XCTestCase {
             "verification_type": .string("physical"),
             "observed_store_id": .number(Double(bonAqua)),
         ]))
-
-        let unresolved = EquipmentAuditCommands.markUnresolved(audit: "A", row: row(b, "SS-110"), note: "Found on the lot.", seenAtStoreId: bonAqua, performedBy: 6)
-        XCTAssertEqual(unresolved.path, "equipment-audits/A/unresolved")
-        XCTAssertEqual(unresolved.body["notes"], .string("Found on the lot."))
 
         XCTAssertEqual(EquipmentAuditCommands.assignVerifier(audit: "A", row: unit, employeeId: nil).body["employee_id"], .null)
         XCTAssertEqual(EquipmentAuditCommands.assignSectionAuditor(audit: "A", sectionKey: "store:3", employeeId: 6).body["section_key"], .string("store:3"))
@@ -536,7 +493,7 @@ final class EquipmentAuditTests: XCTestCase {
                        .string("off_site"))
     }
 
-    func testMoveToUnresolvedSendsTheFullDocumentationAsEntered() throws {
+    func testMoveToUnresolvedSendsTheFullDocumentationAndNoSeenAt() throws {
         let b = try board()
         let unit = row(b, "TAK-SS-14")
         var form = EquipmentAuditUnresolvedForm()
@@ -546,7 +503,6 @@ final class EquipmentAuditTests: XCTestCase {
         form.followUpActions = "Call the last renter."
         form.responsibleId = 14
         form.dueDate = "2026-12-09"
-        form.seenAtStoreId = nil
 
         let command = EquipmentAuditCommands.moveToUnresolved(audit: "A", row: unit, form: form, performedBy: 6)
         XCTAssertEqual(command.path, "equipment-audits/A/unresolved")
@@ -554,7 +510,7 @@ final class EquipmentAuditTests: XCTestCase {
             "equipment": .string(unit.equipment.uniqueId), "expected_key": .string(unit.expectedKey), "performed_by": .number(6),
             "reason": .string("not_found_anywhere"), "notes": .string("Not on the lot."), "attempted": .string("Walked both yards."),
             "follow_up_actions": .string("Call the last renter."), "responsible_employee_id": .number(14), "due_date": .string("2026-12-09"),
-        ]))
+        ]), "a unit that was seen somewhere is located (Verified — Discrepancy): Move to Unresolved has no seen-at")
 
         // An empty form is still sent: Laravel answers with its own per-field messages.
         let empty = EquipmentAuditCommands.moveToUnresolved(audit: "A", row: unit, form: EquipmentAuditUnresolvedForm(), performedBy: 6)
