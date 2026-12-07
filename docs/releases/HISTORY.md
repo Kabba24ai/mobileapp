@@ -18,6 +18,7 @@ One row per build uploaded to App Store Connect. `Scripts/release-preflight.sh` 
 | 1.0.31 | 1018 | f96e02354b91 | release/1.0.31-1018 | 2026-11-23 | Released (live on the App Store 2026-11-24 per Apple's lookup API) |
 | 1.0.32 | 1019 | 22d2ab50f036 | release/1.0.32-1019 | 2026-12-01 | Released (live on the App Store 2026-12-02 per Apple's lookup API) |
 | 1.0.33 | 1020 | 589259b7fb29 | feature/equipment-audit-investigations-1.0.33 | 2026-12-07 | Uploaded 13:13 CST (buildUploads d9ee3220-0d26-4413-a391-7678eec8d132, no errors); **superseded by 1021, not to be submitted** — it still carried the older-server Equipment Audit workflows the owner retired the same day |
+| 1.0.33 | 1021 | a707f2f1cbc1 | feature/equipment-audit-investigations-1.0.33 | 2026-12-07 | Uploaded 14:28 CST (App Store Connect buildUploads dae094d1-2dd7-4fb4-a410-cca5ce4935f6, PROCESSING, no errors; warning 90725 = iOS 27 SDK required from April 2027); **the build to submit** for review in App Store Connect with **manual release**; What's New text awaits the owner's approval |
 
 **1.0.28 is ONE combined release** (owner decision 2026-10-21): build 1015 from `release/1.0.28-combined` carries the route events of 1014 plus every MOBILE-QUALITY-01 improvement (prepared as 1.0.29, which was never uploaded). When Apple approves 1.0.28, change its status to Approved (the preflight then treats 1.0.28 as closed); the next build is then **1016 or higher** under a higher version.
 
