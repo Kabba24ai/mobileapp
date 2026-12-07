@@ -1,0 +1,11 @@
+{
+    "success": false,
+    "message": "Equipment Audit no longer moves equipment. Record where you found it instead (it is saved as Verified — Discrepancy and nothing in Kabba changes), or move it in Equipment. Update the Kabba app for the new audit screens.",
+    "error": {
+        "code": "ACTION_RETIRED",
+        "message": "Equipment Audit no longer moves equipment. Record where you found it instead (it is saved as Verified — Discrepancy and nothing in Kabba changes), or move it in Equipment. Update the Kabba app for the new audit screens.",
+        "retryable": false
+    },
+    "errors": [],
+    "request_id": "a8c77c2e-4bea-4be7-bdb3-6dbbc1f9b2c7"
+}

@@ -224,10 +224,9 @@ final class AppReleaseCatalogTests: XCTestCase {
         XCTAssertLessThanOrEqual(text.count, AppReleaseCatalog.appStoreWhatsNewLimit)
     }
 
-    // 7e. 1.0.32 (1019): the owner-approved text, exactly, newest first. 1.0.31 shipped
+    // 7e. 1.0.32 (1019): the owner-approved text, exactly. 1.0.31 shipped
     //     (App Store, 2026-11-24) without these three improvements.
-    func testThe1032NotesComeFirstAndAreTheApprovedText() throws {
-        XCTAssertEqual(AppReleaseCatalog.history.first?.version, "1.0.32", "Newest first, for presentation.")
+    func testThe1032NotesAreTheApprovedText() throws {
         XCTAssertEqual(AppReleaseCatalog.notes(for: "1.0.32"), [
             "Improved pickup dispatch by displaying important delivery and property access instructions for drivers.",
             "Enhanced Queue Line filtering to support advance rental preparation.",
@@ -236,6 +235,23 @@ final class AppReleaseCatalogTests: XCTestCase {
         XCTAssertFalse(AppReleaseCatalog.notes(for: "1.0.31").contains { $0.contains("pickup") || $0.contains("Queue Line") },
                        "1.0.31 shipped without them; its notes must not claim them.")
         let text = try XCTUnwrap(AppReleaseCatalog.appStoreWhatsNew(for: "1.0.32"))
+        XCTAssertLessThanOrEqual(text.count, AppReleaseCatalog.appStoreWhatsNewLimit)
+    }
+
+    // 7f. 1.0.33 (1020): Equipment Audit investigations only, newest first. 1.0.32 shipped
+    //     (App Store, 2026-12-02) without them. Draft text pending the owner's approval.
+    func testThe1033NotesComeFirstAndCoverOnlyTheEquipmentAudit() throws {
+        XCTAssertEqual(AppReleaseCatalog.history.first?.version, "1.0.33", "Newest first, for presentation.")
+        let notes = AppReleaseCatalog.notes(for: "1.0.33")
+        for scope in ["Equipment Audit records where equipment was actually found", "Move equipment that cannot be found to Unresolved",
+                      "Work each investigation from Equipment Audit", "Complete Audit and Close Incomplete from the phone"] {
+            XCTAssertTrue(notes.contains { $0.hasPrefix(scope) }, "missing: \(scope)")
+        }
+        XCTAssertEqual(notes.last, "Various fixes and refinements")
+        XCTAssertFalse(notes.contains { $0.contains("Move Off-Site") || $0.contains("Verify & Move") }, "the audit no longer moves equipment")
+        XCTAssertFalse(AppReleaseCatalog.notes(for: "1.0.32").contains { $0.contains("Equipment Audit") },
+                       "1.0.32 shipped without it; its notes must not claim it.")
+        let text = try XCTUnwrap(AppReleaseCatalog.appStoreWhatsNew(for: "1.0.33"))
         XCTAssertLessThanOrEqual(text.count, AppReleaseCatalog.appStoreWhatsNewLimit)
     }
 

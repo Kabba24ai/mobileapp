@@ -5,7 +5,12 @@
 # produces. Run after `WRITE_CONTRACT_FIXTURES=1 php vendor/bin/phpunit --filter
 # MobileContractFixturesTest` in the Laravel repo, then commit both.
 #
-#   Scripts/sync-contract-fixtures.sh [path-to-Kaaba2]
+#   Scripts/sync-contract-fixtures.sh [path-to-Laravel-repo] [glob]
+#
+# The optional glob limits the copy to one module's fixtures, e.g.
+#   Scripts/sync-contract-fixtures.sh ~/Development/Kabba 'equipment_audit_*.json'
+# (fixtures kept only here — e.g. equipment_audit_v1_*, an older server's
+# answers — are never overwritten: the server does not produce them).
 #
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
@@ -15,6 +20,7 @@ DST="$ROOT/RentnKingTests/KabbaSyncCore/Fixtures"
 
 [ -d "$SRC" ] || { echo "✖ fixtures not found at $SRC"; exit 1; }
 mkdir -p "$DST"
-cp "$SRC"/*.json "$DST"/
+PATTERN="${2:-*.json}"
+cp "$SRC"/$PATTERN "$DST"/
 echo "▶ synced $(ls "$DST"/*.json | wc -l | tr -d ' ') fixture(s) from $SRC"
 ls "$DST"

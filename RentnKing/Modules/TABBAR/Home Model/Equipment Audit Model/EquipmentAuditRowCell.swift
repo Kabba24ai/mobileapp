@@ -8,7 +8,8 @@
 //          Verified · Bon Aqua · John · 9:42 AM
 //
 //  The state reads from across the yard without reading a word: a green
-//  check (Verified), a red X (Needs Verification), an amber warning
+//  check (Verified), a yellow check (Verified — Discrepancy: found, but not
+//  where Kabba shows it), a red X (Needs Verification), an amber warning
 //  (Unresolved). Rows never move within a section when their state changes.
 //
 
@@ -27,6 +28,8 @@ final class EquipmentAuditRowCell: UITableViewCell {
         static let greenText = UIColor(red: 0x59 / 255.0, green: 0xD0 / 255.0, blue: 0x8A / 255.0, alpha: 1)
         static let red = UIColor(red: 0xE5 / 255.0, green: 0x48 / 255.0, blue: 0x4D / 255.0, alpha: 1)
         static let amber = UIColor.secondaryText
+        /// Verified — Discrepancy (the web board's yellow).
+        static let yellow = UIColor(red: 0xF5 / 255.0, green: 0xC5 / 255.0, blue: 0x18 / 255.0, alpha: 1)
         static let cyan = UIColor.secondary
     }
 
@@ -120,13 +123,16 @@ final class EquipmentAuditRowCell: UITableViewCell {
     ///   - busy: an action on this unit is in flight — no second tap.
     func configure(row: EquipmentAuditRow, verifyTitle: String?, hasMore: Bool, busy: Bool) {
         let id = row.equipment.equipmentId
-        let (symbol, tint, stateText): (String, UIColor, String) = {
-            switch row.state {
-            case .verified: return ("checkmark.circle.fill", Palette.green, "Verified")
-            case .unresolved: return ("exclamationmark.triangle.fill", Palette.amber, "Unresolved")
-            case .needsVerification: return ("xmark.circle.fill", Palette.red, "Needs Verification")
+        let indicator = EquipmentAuditPresentation.indicator(row)
+        let (symbol, tint): (String, UIColor) = {
+            switch indicator {
+            case .verified: return ("checkmark.circle.fill", Palette.green)
+            case .discrepancy: return ("checkmark.circle.fill", Palette.yellow)
+            case .unresolved: return ("exclamationmark.triangle.fill", Palette.amber)
+            case .needsVerification: return ("xmark.circle.fill", Palette.red)
             }
         }()
+        let stateText = indicator.label
         stateIcon.image = UIImage(systemName: symbol, withConfiguration: UIImage.SymbolConfiguration(pointSize: 24, weight: .semibold))
         stateIcon.tintColor = tint
         stateIcon.accessibilityLabel = stateText
@@ -140,7 +146,14 @@ final class EquipmentAuditRowCell: UITableViewCell {
         titleLabel.attributedText = title
 
         detailLabel.text = EquipmentAuditPresentation.rowDetail(row)
-        detailLabel.textColor = row.state == .verified ? Palette.greenText : (row.state == .unresolved ? Palette.amber : Palette.subtle)
+        detailLabel.textColor = {
+            switch indicator {
+            case .verified: return Palette.greenText
+            case .discrepancy: return Palette.yellow
+            case .unresolved: return row.unresolved?.investigation?.overdue == true ? Palette.red : Palette.amber
+            case .needsVerification: return Palette.subtle
+            }
+        }()
 
         verifyButton.isHidden = verifyTitle == nil || busy
         verifyButton.setTitle(verifyTitle, for: .normal)

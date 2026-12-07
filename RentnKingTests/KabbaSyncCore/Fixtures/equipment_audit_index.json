@@ -3,7 +3,7 @@
     "data": {
         "me": {
             "id": 3,
-            "unique_id": "PER-VZ3L-JIIK",
+            "unique_id": "PER-XGZ0-SILW",
             "name": "John Yard",
             "is_employee": true
         },
@@ -17,9 +17,16 @@
             "assign_lead": true,
             "assign_work": true
         },
+        "capabilities": {
+            "contract": 2,
+            "observations": true,
+            "investigations": true,
+            "closure": true,
+            "record_changing_actions": false
+        },
         "audits": [
             {
-                "unique_id": "EAU-CUBH-SZBJ",
+                "unique_id": "EAU-YXUQ-AFQA",
                 "reference": "EA-00001",
                 "title": "Skid Steer Audit",
                 "category": {
@@ -27,7 +34,7 @@
                     "title": "Skid Steer"
                 },
                 "status": "active",
-                "started_at": "2026-10-05T11:17:53+00:00",
+                "started_at": "2026-12-07T18:07:24+00:00",
                 "lead": {
                     "id": 2,
                     "name": "Yard Walker"
@@ -36,12 +43,18 @@
                     "total": 7,
                     "verified": 1,
                     "needs_verification": 5,
-                    "unresolved": 1
+                    "unresolved": 1,
+                    "discrepancies": 0,
+                    "percentage": 14.29
                 },
                 "completion": {
                     "ready": false,
                     "needs_verification": 5,
                     "unresolved": 1,
+                    "can_complete": false,
+                    "can_close_incomplete": false,
+                    "blocked_by_unresolved": true,
+                    "blocked_reason": "Audit Closure Blocked — there is 1 unresolved equipment investigation that must be resolved before this audit can be completed or closed incomplete.",
                     "complete_on": "web"
                 },
                 "my_sections": [
@@ -59,7 +72,9 @@
                             "total": 4,
                             "verified": 1,
                             "needs_verification": 3,
-                            "unresolved": 0
+                            "unresolved": 0,
+                            "discrepancies": 0,
+                            "percentage": 25
                         },
                         "unresolved_elsewhere": 0
                     },
@@ -77,13 +92,16 @@
                             "total": 1,
                             "verified": 0,
                             "needs_verification": 0,
-                            "unresolved": 1
+                            "unresolved": 1,
+                            "discrepancies": 0,
+                            "percentage": 0
                         },
                         "unresolved_elsewhere": 0
                     }
                 ]
             }
-        ]
+        ],
+        "my_investigations": []
     },
-    "request_id": "5d71eb42-f30c-42e8-a40e-027a17460561"
+    "request_id": "c0acc832-96ed-49d2-926e-1419894faf7c"
 }

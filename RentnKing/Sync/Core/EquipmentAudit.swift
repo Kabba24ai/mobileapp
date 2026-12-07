@@ -2,20 +2,27 @@
 //  EquipmentAudit.swift
 //  RentnKing — Sync Core (Foundation only)
 //
-//  The mobile Equipment Audit (2026-10-05): the yard workflow over the web
-//  audit engine — open the assigned audit, land on your section, tap Verify,
-//  move on.
+//  The mobile Equipment Audit: the yard workflow over the web audit engine —
+//  open the assigned audit, land on your section, tap Verify, move on — plus,
+//  from 1.0.33 (server contract 2, 2026-12-07), recording where a unit was
+//  ACTUALLY found (Verified — Discrepancy), Unresolved investigations with
+//  their Task Manager task, and closing the audit (Complete / Close
+//  Incomplete).
 //
 //  Laravel is the ONLY authority. The board (sections, AuditSort order, each
 //  unit's derived state and episode validity, the Section Auditor and default
-//  Verified By, and the actions this account may take on each unit) comes
-//  from GET equipment-audits/{audit}, built by the web audit's own
-//  EquipmentAuditPopulation::board(). Nothing here re-derives a state, a sort,
-//  a section or a permission. What lives here is presentation (row lines,
-//  section headers, the default filter, search) and the choice of which
-//  screen a tap opens — routing, never a rule: the write endpoints re-check
-//  everything, and a unit found somewhere Kabba does not show is always an
-//  explicit, deliberate decision.
+//  Verified By, the actions this account may take on each unit, the closure
+//  rules and the option lists) comes from the server. Nothing here re-derives
+//  a state, a sort, a section, a rule or a permission. What lives here is
+//  presentation (row lines, headers, the default filter, search), the choice
+//  of which screen a tap opens, and building request bodies.
+//
+//  COMPATIBILITY: an app and a server release independently. Every contract-2
+//  field is optional; `capabilities` (absent on an older server) switches the
+//  app between the contract-2 workflows and the older server's own (one-tap
+//  verify, a note-only Unresolved). The audit never moves equipment on either
+//  — the former Verify & Move / Move Off-Site were removed (owner decision
+//  2026-12-07).
 //
 //  Writes are ONLINE ONLY (no Sync Engine queue). A verification records the
 //  unit's movement episode at the moment it is written; a queued one written
@@ -41,6 +48,10 @@ struct EquipmentAuditCounts: Codable, Equatable {
     let verified: Int
     let needsVerification: Int
     let unresolved: Int
+    /// Contract 2: Verified — Discrepancy units (a subset of `verified`).
+    var discrepancies: Int? = nil
+    /// Contract 2: verified ÷ total, 0–100.
+    var percentage: Double? = nil
 }
 
 struct EquipmentAuditCompletion: Codable, Equatable {
@@ -48,6 +59,20 @@ struct EquipmentAuditCompletion: Codable, Equatable {
     let needsVerification: Int
     let unresolved: Int
     let completeOn: String
+    // Contract 2 — the server's own closure rules.
+    var canComplete: Bool? = nil
+    var canCloseIncomplete: Bool? = nil
+    var blockedByUnresolved: Bool? = nil
+    var blockedReason: String? = nil
+}
+
+/// What the server supports (contract 2). Absent on an older server.
+struct EquipmentAuditCapabilities: Codable, Equatable {
+    let contract: Int
+    let observations: Bool
+    let investigations: Bool
+    let closure: Bool
+    var recordChangingActions: Bool? = nil
 }
 
 struct EquipmentAuditCategory: Codable, Equatable {
@@ -60,6 +85,7 @@ struct EquipmentAuditCan: Codable, Equatable {
     let view: Bool
     let start: Bool
     let verify: Bool
+    /// Kept by the server for older builds; enables nothing since 2026-12-07.
     let correctLocation: Bool
     let complete: Bool
     let history: Bool
@@ -99,6 +125,46 @@ struct EquipmentAuditSectionHeader: Codable, Equatable {
     let unresolvedElsewhere: Int
 }
 
+/// A server-owned choice (a reason, a method, a location type…): value + label, already in display order.
+struct EquipmentAuditOption: Codable, Equatable {
+    let value: String
+    let label: String
+}
+
+struct EquipmentAuditOptions: Codable, Equatable {
+    let unresolvedReasons: [EquipmentAuditOption]
+    let verificationMethods: [EquipmentAuditOption]
+    let locationTypes: [EquipmentAuditOption]
+}
+
+/// An investigation as lists show it (a row, My Investigations).
+struct EquipmentAuditInvestigationSummary: Codable, Equatable {
+    struct AuditRef: Codable, Equatable {
+        let uniqueId: String
+        let reference: String
+        let title: String
+        let active: Bool
+    }
+    struct Unit: Codable, Equatable {
+        let uniqueId: String?
+        let equipmentId: String?
+        let name: String?
+    }
+
+    let id: Int
+    let reference: String
+    let status: String
+    let audit: AuditRef?
+    let equipment: Unit
+    let reason: EquipmentAuditOption
+    let followUpActions: String?
+    let responsible: EquipmentAuditPerson?
+    let dueDate: String?
+    let overdue: Bool
+    let taskId: Int?
+    let taskOpen: Bool?
+}
+
 struct EquipmentAuditListItem: Codable, Equatable {
     let uniqueId: String
     let reference: String
@@ -116,6 +182,9 @@ struct EquipmentAuditIndex: Codable, Equatable {
     let me: EquipmentAuditMe
     let can: EquipmentAuditCan
     let audits: [EquipmentAuditListItem]
+    var capabilities: EquipmentAuditCapabilities? = nil
+    /// Contract 2: open investigations this employee is responsible for.
+    var myInvestigations: [EquipmentAuditInvestigationSummary]? = nil
 }
 
 enum EquipmentAuditRowState: String, Codable, Equatable {
@@ -149,6 +218,13 @@ struct EquipmentAuditRow: Codable, Equatable {
         let at: String?
         let locationCorrected: Bool
         let notes: String?
+        // Contract 2
+        var discrepancy: Bool? = nil
+        var method: String? = nil
+        var methodLabel: String? = nil
+        var locationType: String? = nil
+        var expectedLabel: String? = nil
+        var investigationResolved: Bool? = nil
     }
 
     struct Unresolved: Codable, Equatable {
@@ -157,6 +233,10 @@ struct EquipmentAuditRow: Codable, Equatable {
         let at: String?
         let systemThen: String?
         let seenAt: String?
+        // Contract 2
+        var legacy: Bool? = nil
+        var departedReason: String? = nil
+        var investigation: EquipmentAuditInvestigationSummary? = nil
     }
 
     struct Rental: Codable, Equatable {
@@ -176,6 +256,11 @@ struct EquipmentAuditRow: Codable, Equatable {
         let moveOffSite: Bool
         let markUnresolved: Bool
         let changeVerifier: Bool
+        // Contract 2
+        var observe: Bool? = nil
+        var moveToUnresolved: Bool? = nil
+        var openInvestigation: Bool? = nil
+        var viewInvestigation: Bool? = nil
     }
 
     let equipment: Unit
@@ -193,6 +278,8 @@ struct EquipmentAuditRow: Codable, Equatable {
     let verifierOverride: Bool
     let rental: Rental?
     let actions: Actions
+    /// Contract 2: verified | discrepancy | needs_verification | attention.
+    var indicator: String? = nil
 }
 
 struct EquipmentAuditSection: Codable, Equatable {
@@ -205,6 +292,11 @@ struct EquipmentAuditSection: Codable, Equatable {
     let counts: EquipmentAuditCounts
     let unresolvedElsewhere: Int
     let rows: [EquipmentAuditRow]
+
+    func with(rows: [EquipmentAuditRow]) -> EquipmentAuditSection {
+        EquipmentAuditSection(key: key, label: label, kind: kind, storeId: storeId, auditor: auditor, assignedToMe: assignedToMe,
+                              counts: counts, unresolvedElsewhere: unresolvedElsewhere, rows: rows)
+    }
 }
 
 struct EquipmentAuditStore: Codable, Equatable {
@@ -221,6 +313,8 @@ struct EquipmentAuditBoard: Codable, Equatable {
     let stores: [EquipmentAuditStore]
     let employees: [EquipmentAuditPerson]
     let generatedAt: String?
+    var capabilities: EquipmentAuditCapabilities? = nil
+    var options: EquipmentAuditOptions? = nil
 
     func section(_ key: String) -> EquipmentAuditSection? { sections.first { $0.key == key } }
 
@@ -233,6 +327,140 @@ struct EquipmentAuditBoard: Codable, Equatable {
 
     func store(_ id: Int?) -> EquipmentAuditStore? { id.flatMap { id in stores.first { $0.id == id } } }
     func employee(_ id: Int?) -> EquipmentAuditPerson? { id.flatMap { id in employees.first { $0.id == id } } }
+
+    /// The same board with one unit's row and the audit header replaced (after a write).
+    func replacing(_ fresh: EquipmentAuditRow, audit header: EquipmentAuditHeader) -> EquipmentAuditBoard {
+        var copy = EquipmentAuditBoard(audit: header, me: me, can: can, mySectionKeys: mySectionKeys,
+                                       sections: sections.map { section in
+                                           section.with(rows: section.rows.map { $0.equipment.uniqueId == fresh.equipment.uniqueId ? fresh : $0 })
+                                       },
+                                       stores: stores, employees: employees, generatedAt: generatedAt)
+        copy.capabilities = capabilities
+        copy.options = options
+        return copy
+    }
+}
+
+/// GET …/investigations/{id} — one Unresolved unit's investigation.
+struct EquipmentAuditInvestigation: Codable, Equatable {
+    struct Original: Codable, Equatable {
+        let locationLabel: String?
+        let statusLabel: String?
+        let orderNumber: String?
+        let customerName: String?
+        let seenAt: String?
+    }
+    struct Current: Codable, Equatable {
+        let locationLabel: String
+        let kind: String
+        let storeId: Int?
+        let statusLabel: String?
+        let expectedKey: String
+    }
+    struct Task: Codable, Equatable {
+        let id: Int
+        let title: String
+        let status: String
+        let statusLabel: String
+        let assignedTo: EquipmentAuditPerson?
+    }
+    struct Resolution: Codable, Equatable {
+        let result: String?
+        let locationLabel: String?
+        let locationType: String?
+        let method: String?
+        let findings: String?
+        let confirmedBy: String?
+        let at: String?
+    }
+    struct HistoryEntry: Codable, Equatable {
+        let id: Int
+        let type: String
+        let label: String
+        let detail: String?
+        let notes: String?
+        let at: String?
+        let by: EquipmentAuditPerson?
+        let enteredBy: EquipmentAuditPerson?
+    }
+    struct Can: Codable, Equatable {
+        let addEntry: Bool
+        let reassign: Bool
+        let resolve: Bool
+        let replaceTask: Bool
+    }
+
+    // The summary fields
+    let id: Int
+    let reference: String
+    let status: String
+    let audit: EquipmentAuditInvestigationSummary.AuditRef?
+    let equipment: EquipmentAuditInvestigationSummary.Unit
+    let reason: EquipmentAuditOption
+    let followUpActions: String?
+    let responsible: EquipmentAuditPerson?
+    let dueDate: String?
+    let overdue: Bool
+    let taskId: Int?
+    let taskOpen: Bool?
+    // The detail
+    let circumstances: String?
+    let attempted: String?
+    let openedAt: String?
+    let openedBy: EquipmentAuditPerson?
+    let adoptedLegacy: Bool?
+    let original: Original?
+    let current: Current?
+    let departedReason: String?
+    let task: Task?
+    let taskUnavailable: Bool
+    let resolution: Resolution?
+    let history: [HistoryEntry]
+    let can: Can
+    let entryKinds: [EquipmentAuditOption]
+    let options: EquipmentAuditOptions
+    let stores: [EquipmentAuditStore]
+    let employees: [EquipmentAuditPerson]
+
+    var isOpen: Bool { status == "open" }
+    var isDiscrepancyResolution: Bool { resolution?.result == "discrepancy" }
+}
+
+/// GET …/closure — what Complete / Close Incomplete would conclude, and whether each is allowed.
+struct EquipmentAuditClosure: Codable, Equatable {
+    struct Discrepancies: Codable, Equatable { let found: Int; let corrected: Int; let open: Int }
+    struct Line: Codable, Equatable {
+        let equipmentName: String?
+        let equipmentId: String?
+        let section: String?
+        let responsible: String?
+        let dueDate: String?
+    }
+
+    let canComplete: Bool
+    let canCloseIncomplete: Bool
+    let blockedReason: String?
+    let summary: EquipmentAuditCounts
+    let discrepancies: Discrepancies
+    let needsVerification: [Line]
+    let unresolved: [Line]
+    let lead: EquipmentAuditPerson?
+    let startedAt: String?
+    let employees: [EquipmentAuditPerson]
+}
+
+/// The frozen result of Complete / Close Incomplete.
+struct EquipmentAuditClosedAudit: Codable, Equatable {
+    let uniqueId: String
+    let reference: String
+    let status: String
+    let statusLabel: String
+    let closedAt: String?
+    let summary: EquipmentAuditCounts
+}
+
+struct EquipmentAuditClosedResult: Codable, Equatable {
+    let audit: EquipmentAuditClosedAudit
 }
 
 struct EquipmentAuditActionResult: Codable, Equatable {
@@ -240,35 +468,8 @@ struct EquipmentAuditActionResult: Codable, Equatable {
     let replayed: Bool
     let audit: EquipmentAuditHeader
     let unit: EquipmentAuditRow?
-}
-
-/// GET …/units/{equipment}/off-site — Kabba's Manage Equipment Location feed (the web modal's own).
-struct EquipmentAuditOffSiteOptions: Codable, Equatable {
-    struct Unit: Codable, Equatable { let uniqueId: String; let equipmentId: String; let name: String }
-    struct Location: Codable, Equatable { let state: String; let label: String? }
-    struct Actions: Codable, Equatable { let moveOffSite: Bool }
-    struct Supplier: Codable, Equatable {
-        let id: Int
-        let name: String
-        let address: String?
-        let city: String?
-        let zip: String?
-        let contact: String?
-        let phone: String?
-
-        var detail: String {
-            [[address, city, zip].compactMap { $0?.isEmpty == false ? $0 : nil }.joined(separator: ", "), contact, phone]
-                .compactMap { $0?.isEmpty == false ? $0 : nil }
-                .joined(separator: " · ")
-        }
-    }
-    struct State: Codable, Equatable { let id: Int; let name: String }
-    struct Reference: Codable, Equatable { let suppliers: [Supplier]; let states: [State] }
-
-    let equipment: Unit
-    let location: Location
-    let actions: Actions
-    let reference: Reference
+    /// Contract 2: the investigation as it now stands (Move to Unresolved, investigation work).
+    var investigation: EquipmentAuditInvestigation? = nil
 }
 
 enum EquipmentAuditDecoding {
@@ -289,9 +490,45 @@ enum EquipmentAuditDecoding {
 
 // MARK: - Presentation
 
+/// What a row's indicator shows from across the yard.
+enum EquipmentAuditIndicator: Equatable {
+    case verified        // green check
+    case discrepancy     // yellow check: found, but not where Kabba says
+    case needsVerification // red X
+    case unresolved      // amber warning
+
+    var label: String {
+        switch self {
+        case .verified: return "Verified"
+        case .discrepancy: return "Verified — Discrepancy"
+        case .needsVerification: return "Needs Verification"
+        case .unresolved: return "Unresolved"
+        }
+    }
+}
+
 enum EquipmentAuditPresentation {
 
     static let unresolvedSectionKey = "unresolved"
+
+    /// The server supports observations, investigations and closure (contract 2).
+    static func supportsContract2(_ capabilities: EquipmentAuditCapabilities?) -> Bool {
+        guard let c = capabilities else { return false }
+        return c.contract >= 2 && c.observations && c.investigations
+    }
+
+    static func supportsClosure(_ capabilities: EquipmentAuditCapabilities?) -> Bool {
+        supportsContract2(capabilities) && capabilities?.closure == true
+    }
+
+    static func indicator(_ row: EquipmentAuditRow) -> EquipmentAuditIndicator {
+        if row.indicator == "discrepancy" || (row.state == .verified && row.verification?.discrepancy == true) { return .discrepancy }
+        switch row.state {
+        case .verified: return .verified
+        case .unresolved: return .unresolved
+        case .needsVerification: return .needsVerification
+        }
+    }
 
     /// Sections shown by default: the employee's own (and the shared Unresolved
     /// work queue), or every section when nothing is assigned to them.
@@ -325,11 +562,13 @@ enum EquipmentAuditPresentation {
         "\(section.label) — \(section.auditor?.name ?? "No Section Auditor")"
     }
 
-    /// "12 Verified · 3 Need Verification · 1 Unresolved". A location section's
-    /// Unresolved units wait in the Unresolved queue, so they are counted from there.
+    /// "12 Verified (1 Discrepancy) · 3 Need Verification · 1 Unresolved". A location
+    /// section's Unresolved units wait in the Unresolved queue, so they are counted from there.
     static func sectionProgress(_ section: EquipmentAuditSection) -> String {
         let unresolved = section.key == unresolvedSectionKey ? section.counts.unresolved : section.unresolvedElsewhere
-        var parts = ["\(section.counts.verified) Verified", "\(section.counts.needsVerification) Need Verification"]
+        var verified = "\(section.counts.verified) Verified"
+        if let d = section.counts.discrepancies, d > 0 { verified += " (\(d) \(d == 1 ? "Discrepancy" : "Discrepancies"))" }
+        var parts = [verified, "\(section.counts.needsVerification) Need Verification"]
         if unresolved > 0 { parts.append("\(unresolved) Unresolved") }
         return parts.joined(separator: " · ")
     }
@@ -342,16 +581,43 @@ enum EquipmentAuditPresentation {
     static func overallDetail(_ summary: EquipmentAuditCounts) -> String {
         var parts = ["\(summary.needsVerification) Need Verification"]
         if summary.unresolved > 0 { parts.append("\(summary.unresolved) Unresolved") }
+        if let d = summary.discrepancies, d > 0 { parts.append("\(d) \(d == 1 ? "Discrepancy" : "Discrepancies")") }
         return parts.joined(separator: " · ")
     }
 
-    /// Completion stays on the web; the phone shows whether it could happen.
-    static func completionLine(_ completion: EquipmentAuditCompletion) -> String {
-        if completion.ready { return "Ready to complete — finish it on the web." }
-        var blockers: [String] = []
-        if completion.needsVerification > 0 { blockers.append("\(completion.needsVerification) Need Verification") }
-        if completion.unresolved > 0 { blockers.append("\(completion.unresolved) Unresolved") }
-        return "Not ready to complete: " + blockers.joined(separator: " · ")
+    /// The five summary tiles, in the web board's order: Total, Verified, Needs Verification, Unresolved, Discrepancies.
+    static func tiles(_ summary: EquipmentAuditCounts) -> [(label: String, value: Int)] {
+        [("Total Units", summary.total), ("Verified", summary.verified), ("Needs Verification", summary.needsVerification),
+         ("Unresolved", summary.unresolved), ("Discrepancies", summary.discrepancies ?? 0)]
+    }
+
+    /// "69%" — the board's rounding.
+    static func percentageLabel(_ summary: EquipmentAuditCounts) -> String {
+        let pct = summary.percentage ?? (summary.total > 0 ? Double(summary.verified) / Double(summary.total) * 100 : 0)
+        return "\(Int(pct.rounded()))%"
+    }
+
+    /// The closure line under the summary.
+    static func completionLine(_ completion: EquipmentAuditCompletion, contract2: Bool) -> String {
+        guard contract2 else {
+            // An older server: closure stays on the web.
+            if completion.ready { return "Ready to complete — finish it on the web." }
+            var blockers: [String] = []
+            if completion.needsVerification > 0 { blockers.append("\(completion.needsVerification) Need Verification") }
+            if completion.unresolved > 0 { blockers.append("\(completion.unresolved) Unresolved") }
+            return "Not ready to complete: " + blockers.joined(separator: " · ")
+        }
+        if let reason = completion.blockedReason, !reason.isEmpty { return reason }
+        if completion.canComplete == true || completion.ready { return "Every unit is verified — ready to complete." }
+        if completion.canCloseIncomplete == true {
+            return "\(completion.needsVerification) still \(completion.needsVerification == 1 ? "needs" : "need") verification. Complete it when done, or Close Incomplete to archive it and start fresh."
+        }
+        return "Not ready to complete."
+    }
+
+    /// Closure is blocked by an Unresolved unit (contract 2).
+    static func isClosureBlocked(_ completion: EquipmentAuditCompletion) -> Bool {
+        completion.blockedByUnresolved == true || completion.unresolved > 0
     }
 
     /// "Skid Steer Audit · EA-00002".
@@ -367,11 +633,20 @@ enum EquipmentAuditPresentation {
     /// The second line, by state:
     ///   Needs Verification · System: Bon Aqua
     ///   Verified · Bon Aqua · John · 9:42 AM
-    ///   Unresolved · Unable to establish actual location.
+    ///   Discrepancy · Found: Bon Aqua · Kabba: Waverly · John
+    ///   Unresolved · Due Dec 9 · Riley Finder
     static func rowDetail(_ row: EquipmentAuditRow, now: Date = Date(), timeZone: TimeZone = .current) -> String {
         switch row.state {
         case .verified:
             let v = row.verification
+            if indicator(row) == .discrepancy {
+                return ["Discrepancy",
+                        v?.observedLabel.map { "Found: \($0)" },
+                        (v?.expectedLabel ?? row.system.label).isEmpty ? nil : "Kabba: \(v?.expectedLabel ?? row.system.label)",
+                        v?.by?.firstName]
+                    .compactMap { $0?.isEmpty == false ? $0 : nil }
+                    .joined(separator: " · ")
+            }
             return ["Verified",
                     v?.observedLabel ?? row.system.label,
                     v?.by?.firstName,
@@ -379,7 +654,11 @@ enum EquipmentAuditPresentation {
                 .compactMap { $0?.isEmpty == false ? $0 : nil }
                 .joined(separator: " · ")
         case .unresolved:
+            if let investigation = row.unresolved?.investigation {
+                return "Unresolved · " + investigationDueLine(investigation, now: now, timeZone: timeZone)
+            }
             let note = row.unresolved?.note?.trimmingCharacters(in: .whitespacesAndNewlines)
+            if row.unresolved?.legacy == true { return "Unresolved · No investigation recorded" }
             return note?.isEmpty == false ? "Unresolved · \(note!)" : "Unresolved"
         case .needsVerification:
             var line: String
@@ -396,6 +675,40 @@ enum EquipmentAuditPresentation {
             if row.verifierOverride, let by = row.verifiedByDefault?.firstName, !by.isEmpty { line += " · By \(by)" }
             return line
         }
+    }
+
+    /// "OVERDUE · Due Dec 9 · Riley Finder" / "Due Dec 9 · Riley Finder".
+    static func investigationDueLine(_ i: EquipmentAuditInvestigationSummary, now: Date = Date(), timeZone: TimeZone = .current) -> String {
+        var parts: [String] = []
+        if i.overdue { parts.append("OVERDUE") }
+        if let due = i.dueDate.flatMap({ dayLabel($0, now: now, timeZone: timeZone) }) { parts.append("Due \(due)") }
+        if let who = i.responsible?.name, !who.isEmpty { parts.append(who) }
+        return parts.joined(separator: " · ")
+    }
+
+    /// "Dec 9" this year, "Dec 9, 2027" otherwise, from "2026-12-09".
+    static func dayLabel(_ ymd: String, now: Date = Date(), timeZone: TimeZone = .current) -> String? {
+        let parse = DateFormatter()
+        parse.locale = Locale(identifier: "en_US_POSIX")
+        parse.timeZone = timeZone
+        parse.dateFormat = "yyyy-MM-dd"
+        guard let date = parse.date(from: String(ymd.prefix(10))) else { return nil }
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = timeZone
+        let f = DateFormatter()
+        f.locale = Locale(identifier: "en_US_POSIX")
+        f.timeZone = timeZone
+        f.dateFormat = calendar.component(.year, from: date) == calendar.component(.year, from: now) ? "MMM d" : "MMM d, yyyy"
+        return f.string(from: date)
+    }
+
+    /// "2026-12-09" for a date picker value.
+    static func ymd(_ date: Date, timeZone: TimeZone = .current) -> String {
+        let f = DateFormatter()
+        f.locale = Locale(identifier: "en_US_POSIX")
+        f.timeZone = timeZone
+        f.dateFormat = "yyyy-MM-dd"
+        return f.string(from: date)
     }
 
     /// "9:42 AM" today, "Oct 3, 9:42 AM" otherwise.
@@ -430,9 +743,7 @@ enum EquipmentAuditPresentation {
         board.sections.compactMap { section in
             let rows = section.rows.filter { matches($0, query: query) }
             guard !rows.isEmpty else { return nil }
-            return EquipmentAuditSection(key: section.key, label: section.label, kind: section.kind, storeId: section.storeId,
-                                         auditor: section.auditor, assignedToMe: section.assignedToMe, counts: section.counts,
-                                         unresolvedElsewhere: section.unresolvedElsewhere, rows: rows)
+            return section.with(rows: rows)
         }
     }
 
@@ -444,10 +755,9 @@ enum EquipmentAuditPresentation {
     /// employee when they are a Section Auditor on this audit (the one walking
     /// the yard); else nobody — the phone then asks once.
     ///
-    /// A unit found at a store Kabba does NOT show (a mismatch, Return On-Site,
-    /// a rental standing in the yard) was seen by whoever audits THAT store, so
-    /// its Section Auditor is the default there — not the auditor of the place
-    /// Kabba wrongly shows. A per-unit Verified By override always wins.
+    /// A unit found at a store Kabba does NOT show was seen by whoever audits
+    /// THAT store, so its Section Auditor is the default there — not the
+    /// auditor of the place Kabba shows. A per-unit Verified By override always wins.
     static func verifier(for row: EquipmentAuditRow, board: EquipmentAuditBoard, fallbackEmployeeId: Int?,
                          foundAtStoreId: Int? = nil) -> EquipmentAuditPerson? {
         if row.verifierOverride, let chosen = row.verifiedByDefault { return chosen }
@@ -470,7 +780,7 @@ enum EquipmentAuditPresentation {
     /// What an audit write that did not succeed tells the employee. Audit
     /// writes are never queued or retried in the background, so nothing here
     /// may promise a retry (the app-wide wording does — it belongs to the
-    /// Sync Engine). Server refusals (409/422/403…) keep Kabba's own message.
+    /// Sync Engine). Server refusals (409/410/422/403…) keep Kabba's own message.
     static func failureMessage(statusCode: Int?, transport: TransportFailure?, serverMessage: String) -> String {
         if let transport = transport {
             switch transport {
@@ -490,24 +800,20 @@ enum EquipmentAuditPresentation {
 
 // MARK: - Tap routing (which screen opens — never a rule)
 
+/// Found at a store while Kabba shows the unit somewhere else.
 struct EquipmentAuditMismatch: Equatable {
     let systemLocation: String
     let observedStoreId: Int
     let observedStore: String
-    /// The account may correct the location (Correct Location); otherwise the
-    /// only way to record the mismatch is Unresolved, seen at the observed store.
-    let canMove: Bool
-    /// Kabba shows the unit Off-Site: moving it is Return On-Site.
-    let isReturnOnSite: Bool
+    /// Contract 2: recorded as Verified — Discrepancy (Kabba unchanged). An
+    /// older server can only record it as Unresolved, seen at the store.
+    let recordsDiscrepancy: Bool
 
-    var title: String { isReturnOnSite ? "Off-Site Unit Found" : "Location Mismatch" }
+    var title: String { recordsDiscrepancy ? "Found Elsewhere" : "Location Mismatch" }
 
-    var message: String { "System Location: \(systemLocation)\nObserved Location: \(observedStore)" }
+    var message: String { "Kabba shows: \(systemLocation)\nFound at: \(observedStore)" }
 
-    var confirmTitle: String {
-        guard canMove else { return "Mark Unresolved…" }
-        return isReturnOnSite ? "Return On-Site to \(observedStore)" : "Verify & Move to \(observedStore)"
-    }
+    var confirmTitle: String { recordsDiscrepancy ? "Record Where It Was Found…" : "Mark Unresolved…" }
 }
 
 enum EquipmentAuditTap: Equatable {
@@ -517,6 +823,10 @@ enum EquipmentAuditTap: Equatable {
     case mismatch(EquipmentAuditMismatch)
     /// A rental, an Off-Site unit or a unit with no location: a deliberate choice.
     case choose
+    /// An Unresolved unit: its investigation (contract 2).
+    case investigation(id: Int)
+    /// An Unresolved unit from before investigations: document it now (contract 2).
+    case openInvestigation
     case none
 }
 
@@ -526,45 +836,91 @@ enum EquipmentAuditMenuItem: Equatable {
     case foundAtAnotherStore
     case confirmWithCustomer
     case confirmOffSite
-    /// A rented unit standing in the yard: Unresolved, seen at the store — the rental is never touched.
+    /// Contract 2: found at a customer's location (a different one, for a rental).
+    case foundAtCustomer
+    /// Contract 2: found somewhere off-site.
+    case foundOffSite
+    /// An older server: a rented unit standing in the yard is marked Unresolved, seen at the store.
     case rentalFoundInYard(storeId: Int, store: String)
-    case moveOffSite
+    /// Contract 2: Move to Unresolved — opens the investigation form.
+    case moveToUnresolved
+    /// An older server's note-only Unresolved.
     case markUnresolved
+    case openInvestigation
+    case viewInvestigation(id: Int)
     case changeVerifier
 
     var title: String {
         switch self {
         case .verifyAtSystemStore(_, let store): return "Verify at \(store)"
-        case .foundAtWorkingStore(let m): return m.isReturnOnSite ? "Found at \(m.observedStore) — Return On-Site…" : "Found at \(m.observedStore)…"
+        case .foundAtWorkingStore(let m): return "Found at \(m.observedStore)…"
         case .foundAtAnotherStore: return "Found at another store…"
         case .confirmWithCustomer: return "Confirm With Customer"
         case .confirmOffSite: return "Confirm Off-Site"
+        case .foundAtCustomer: return "Found at a customer location…"
+        case .foundOffSite: return "Found Off-Site…"
         case .rentalFoundInYard(_, let store): return "Found at \(store) — Mark Unresolved…"
-        case .moveOffSite: return "Move Off-Site…"
+        case .moveToUnresolved: return "Move to Unresolved…"
         case .markUnresolved: return "Mark Unresolved…"
+        case .openInvestigation: return "Open Investigation…"
+        case .viewInvestigation: return "View Investigation"
         case .changeVerifier: return "Verified By…"
+        }
+    }
+
+    /// Moving a unit to Unresolved is a deliberate, accountable step — shown in red.
+    var isDestructive: Bool {
+        switch self {
+        case .moveToUnresolved, .markUnresolved, .rentalFoundInYard: return true
+        default: return false
         }
     }
 }
 
 enum EquipmentAuditRouting {
 
-    /// What the row's Verify button does for an employee working at `workingStoreId`.
+    /// What the row's primary button does for an employee working at `workingStoreId`.
     static func primaryTap(_ row: EquipmentAuditRow, workingStoreId: Int?, board: EquipmentAuditBoard) -> EquipmentAuditTap {
+        let a = row.actions
+
+        guard EquipmentAuditPresentation.supportsContract2(board.capabilities) else {
+            return legacyPrimaryTap(row, workingStoreId: workingStoreId, board: board)
+        }
+
+        if row.state == .unresolved {
+            if a.viewInvestigation == true, let id = row.unresolved?.investigation?.id { return .investigation(id: id) }
+            if a.openInvestigation == true { return .openInvestigation }
+            return .none
+        }
+
+        let mayObserve = a.observe == true
+        guard a.verify || mayObserve else { return .none }
+
+        switch row.system.kind {
+        case "store", "off_site", "no_location":
+            if mayObserve, let mismatch = mismatch(row, observedStoreId: workingStoreId, board: board) {
+                return .mismatch(mismatch)
+            }
+            if row.system.kind == "store", a.verify, let store = row.system.storeId { return .verifyHere(storeId: store) }
+            return .choose
+        default:
+            return .choose
+        }
+    }
+
+    /// An older server: its 1.0.32 behaviour, except that a mismatch can only be
+    /// recorded as Unresolved, seen at the store (the app no longer moves
+    /// equipment). When even that is not offered, the menu shows what is.
+    private static func legacyPrimaryTap(_ row: EquipmentAuditRow, workingStoreId: Int?, board: EquipmentAuditBoard) -> EquipmentAuditTap {
         let a = row.actions
         guard a.verify || a.foundAtStore || a.markUnresolved else { return .none }
 
         switch row.system.kind {
-        case "store":
-            if let mismatch = mismatch(row, observedStoreId: workingStoreId, board: board), a.foundAtStore {
-                return .mismatch(mismatch)
-            }
-            if a.verify, let store = row.system.storeId { return .verifyHere(storeId: store) }
-            return .choose
-        case "off_site", "no_location":
+        case "store", "off_site", "no_location":
             if a.foundAtStore, let mismatch = mismatch(row, observedStoreId: workingStoreId, board: board) {
-                return .mismatch(mismatch)
+                return a.markUnresolved ? .mismatch(mismatch) : .choose
             }
+            if row.system.kind == "store", a.verify, let store = row.system.storeId { return .verifyHere(storeId: store) }
             return .choose
         default:
             return .choose
@@ -577,11 +933,51 @@ enum EquipmentAuditRouting {
         guard let id = observedStoreId, let store = board.store(id) else { return nil }
         if row.system.kind == "store", row.system.storeId == id { return nil }
         return EquipmentAuditMismatch(systemLocation: row.system.label, observedStoreId: id, observedStore: store.name,
-                                      canMove: row.actions.correctLocation, isReturnOnSite: row.system.kind == "off_site")
+                                      recordsDiscrepancy: EquipmentAuditPresentation.supportsContract2(board.capabilities))
     }
 
     /// Every deliberate action the account may take on the row (the "…" menu).
     static func menu(_ row: EquipmentAuditRow, workingStoreId: Int?, board: EquipmentAuditBoard) -> [EquipmentAuditMenuItem] {
+        EquipmentAuditPresentation.supportsContract2(board.capabilities)
+            ? contract2Menu(row, workingStoreId: workingStoreId, board: board)
+            : legacyMenu(row, workingStoreId: workingStoreId, board: board)
+    }
+
+    private static func contract2Menu(_ row: EquipmentAuditRow, workingStoreId: Int?, board: EquipmentAuditBoard) -> [EquipmentAuditMenuItem] {
+        let a = row.actions
+        var items: [EquipmentAuditMenuItem] = []
+
+        if row.state == .unresolved {
+            if a.viewInvestigation == true, let id = row.unresolved?.investigation?.id { items.append(.viewInvestigation(id: id)) }
+            if a.openInvestigation == true { items.append(.openInvestigation) }
+            return items
+        }
+
+        switch row.system.kind {
+        case "store":
+            if a.verify, let id = row.system.storeId { items.append(.verifyAtSystemStore(storeId: id, store: row.system.label)) }
+        case "customer_rentals":
+            if a.verify { items.append(.confirmWithCustomer) }
+        case "off_site":
+            if a.verify { items.append(.confirmOffSite) }
+        default:
+            break
+        }
+
+        if a.observe == true {
+            if let mismatch = mismatch(row, observedStoreId: workingStoreId, board: board) { items.append(.foundAtWorkingStore(mismatch)) }
+            items.append(.foundAtAnotherStore)
+            items.append(.foundAtCustomer)
+            if row.system.kind != "off_site" { items.append(.foundOffSite) }
+        }
+        if a.moveToUnresolved == true { items.append(.moveToUnresolved) }
+        if a.changeVerifier { items.append(.changeVerifier) }
+        return items
+    }
+
+    /// An older server (no capabilities): its own one-tap verify and note-only
+    /// Unresolved. The audit never moves equipment, whatever the server offers.
+    private static func legacyMenu(_ row: EquipmentAuditRow, workingStoreId: Int?, board: EquipmentAuditBoard) -> [EquipmentAuditMenuItem] {
         let a = row.actions
         var items: [EquipmentAuditMenuItem] = []
 
@@ -599,11 +995,11 @@ enum EquipmentAuditRouting {
             break
         }
 
-        if a.foundAtStore {
+        // Found at a store Kabba does not show: recorded as Unresolved, seen there.
+        if a.foundAtStore && a.markUnresolved {
             if let mismatch = mismatch(row, observedStoreId: workingStoreId, board: board) { items.append(.foundAtWorkingStore(mismatch)) }
             items.append(.foundAtAnotherStore)
         }
-        if a.moveOffSite { items.append(.moveOffSite) }
         if a.markUnresolved { items.append(.markUnresolved) }
         if a.changeVerifier { items.append(.changeVerifier) }
         return items
@@ -612,6 +1008,61 @@ enum EquipmentAuditRouting {
     /// Stores the unit could have been found at instead of where Kabba shows it.
     static func otherStores(for row: EquipmentAuditRow, board: EquipmentAuditBoard) -> [EquipmentAuditStore] {
         board.stores.filter { !(row.system.kind == "store" && row.system.storeId == $0.id) }
+    }
+}
+
+// MARK: - Forms (what the employee fills in)
+//
+// No completeness rules live here: every field is sent as entered and Laravel
+// answers with its own per-field messages (422), shown beside the fields.
+
+/// Where a unit was actually found (contract 2 observation / resolution).
+struct EquipmentAuditObservationForm: Equatable {
+    enum Place: String, CaseIterable { case store, customer, offSite = "off_site" }
+
+    var place: Place
+    var storeId: Int?
+    var orderNumber = ""
+    var detail = ""
+    var method: String?
+    var notes = ""
+
+    var payload: [String: JSONValue] {
+        var out: [String: JSONValue] = ["location_type": .string(place.rawValue)]
+        if place == .store, let id = storeId { out["observed_store_id"] = .number(Double(id)) }
+        func put(_ key: String, _ text: String) {
+            let t = text.trimmingCharacters(in: .whitespacesAndNewlines)
+            if !t.isEmpty { out[key] = .string(t) }
+        }
+        if place == .customer { put("observed_order_number", orderNumber) }
+        if place != .store { put("observed_detail", detail) }
+        if let m = method { out["verification_method"] = .string(m) }
+        return out
+    }
+}
+
+/// Move to Unresolved — the mandatory investigation documentation.
+struct EquipmentAuditUnresolvedForm: Equatable {
+    var reason: String?
+    var circumstances = ""
+    var attempted = ""
+    var followUpActions = ""
+    var responsibleId: Int?
+    /// "yyyy-MM-dd"
+    var dueDate: String?
+    var seenAtStoreId: Int?
+
+    var payload: [String: JSONValue] {
+        var out: [String: JSONValue] = [
+            "notes": .string(circumstances.trimmingCharacters(in: .whitespacesAndNewlines)),
+            "attempted": .string(attempted.trimmingCharacters(in: .whitespacesAndNewlines)),
+            "follow_up_actions": .string(followUpActions.trimmingCharacters(in: .whitespacesAndNewlines)),
+        ]
+        if let r = reason { out["reason"] = .string(r) }
+        if let id = responsibleId { out["responsible_employee_id"] = .number(Double(id)) }
+        if let d = dueDate { out["due_date"] = .string(d) }
+        if let s = seenAtStoreId { out["observed_store_id"] = .number(Double(s)) }
+        return out
     }
 }
 
@@ -624,59 +1075,15 @@ struct EquipmentAuditCommand: Equatable {
     let operationId: String
 }
 
-/// Move Off-Site fields — exactly Equipment's own (StoreOffSiteRequest). The
-/// server validates them with Equipment's rules and messages; nothing here
-/// decides whether they are enough.
-struct EquipmentAuditOffSiteForm: Equatable {
-    enum Source: String { case supplier, manual }
-
-    var source: Source = .supplier
-    var supplierId: Int?
-    var locationName = ""
-    var addressLine1 = ""
-    var addressLine2 = ""
-    var city = ""
-    var stateId: Int?
-    var zipCode = ""
-    var contactName = ""
-    var contactPhone = ""
-    var reason = ""
-    var notes = ""
-
-    var payload: [String: JSONValue] {
-        var out: [String: JSONValue] = ["location_source": .string(source.rawValue)]
-        func put(_ key: String, _ text: String) {
-            let t = text.trimmingCharacters(in: .whitespacesAndNewlines)
-            if !t.isEmpty { out[key] = .string(t) }
-        }
-        switch source {
-        case .supplier:
-            if let id = supplierId { out["supplier_id"] = .number(Double(id)) }
-        case .manual:
-            put("location_name", locationName)
-            put("address_line_1", addressLine1)
-            put("address_line_2", addressLine2)
-            put("city", city)
-            if let id = stateId { out["state_id"] = .number(Double(id)) }
-            put("zip_code", zipCode)
-            put("contact_name", contactName)
-            put("contact_phone", contactPhone)
-        }
-        put("reason", reason)
-        put("notes", notes)
-        return out
-    }
-}
-
 enum EquipmentAuditCommands {
 
     static let indexPath = "equipment-audits"
 
     static func boardPath(_ audit: String) -> String { "equipment-audits/\(audit)" }
 
-    static func offSiteOptionsPath(_ audit: String, equipment: String) -> String {
-        "equipment-audits/\(audit)/units/\(equipment)/off-site"
-    }
+    static func closurePath(_ audit: String) -> String { "equipment-audits/\(audit)/closure" }
+
+    static func investigationPath(_ audit: String, _ id: Int) -> String { "equipment-audits/\(audit)/investigations/\(id)" }
 
     static func newOperationId() -> String { "EA-" + UUID().uuidString.replacingOccurrences(of: "-", with: "") }
 
@@ -698,23 +1105,28 @@ enum EquipmentAuditCommands {
         return make(audit, "verify", body, operationId)
     }
 
-    /// Verify & Move / Return On-Site to the store where it was found.
-    static func correctLocation(audit: String, row: EquipmentAuditRow, observedStoreId: Int, performedBy: Int, notes: String? = nil, operationId: String? = nil) -> EquipmentAuditCommand {
-        var body = unit(row, performedBy: performedBy)
-        body["observed_store_id"] = .number(Double(observedStoreId))
-        if let notes = notes?.trimmingCharacters(in: .whitespacesAndNewlines), !notes.isEmpty { body["notes"] = .string(notes) }
-        return make(audit, "correct-location", body, operationId)
+    /// Contract 2: where it was actually found. `confirmDiscrepancy` after the
+    /// employee confirmed that it contradicts Kabba (Verified — Discrepancy).
+    static func observe(audit: String, row: EquipmentAuditRow, form: EquipmentAuditObservationForm, confirmDiscrepancy: Bool,
+                        performedBy: Int, operationId: String? = nil) -> EquipmentAuditCommand {
+        var body = unit(row, performedBy: performedBy).merging(form.payload) { current, _ in current }
+        let notes = form.notes.trimmingCharacters(in: .whitespacesAndNewlines)
+        if !notes.isEmpty { body["notes"] = .string(notes) }
+        if confirmDiscrepancy { body["confirm_discrepancy"] = .bool(true) }
+        return make(audit, "verify", body, operationId)
     }
 
+    /// Contract 2: Move to Unresolved with its investigation (or open one for a legacy mark).
+    static func moveToUnresolved(audit: String, row: EquipmentAuditRow, form: EquipmentAuditUnresolvedForm, performedBy: Int, operationId: String? = nil) -> EquipmentAuditCommand {
+        make(audit, "unresolved", unit(row, performedBy: performedBy).merging(form.payload) { current, _ in current }, operationId)
+    }
+
+    /// An older server's note-only Unresolved.
     static func markUnresolved(audit: String, row: EquipmentAuditRow, note: String, seenAtStoreId: Int?, performedBy: Int, operationId: String? = nil) -> EquipmentAuditCommand {
         var body = unit(row, performedBy: performedBy)
         body["notes"] = .string(note)
         if let store = seenAtStoreId { body["observed_store_id"] = .number(Double(store)) }
         return make(audit, "unresolved", body, operationId)
-    }
-
-    static func moveOffSite(audit: String, row: EquipmentAuditRow, form: EquipmentAuditOffSiteForm, performedBy: Int, operationId: String? = nil) -> EquipmentAuditCommand {
-        make(audit, "off-site", unit(row, performedBy: performedBy).merging(form.payload) { current, _ in current }, operationId)
     }
 
     /// Verified By for this one unit; nil clears the override (back to the Section Auditor).
@@ -726,5 +1138,49 @@ enum EquipmentAuditCommands {
     static func assignSectionAuditor(audit: String, sectionKey: String, employeeId: Int?, operationId: String? = nil) -> EquipmentAuditCommand {
         make(audit, "section-auditor", ["section_key": .string(sectionKey),
                                         "employee_id": employeeId.map { .number(Double($0)) } ?? .null], operationId)
+    }
+
+    // Investigation (contract 2)
+
+    static func addInvestigationEntry(audit: String, investigation: Int, kind: String, text: String, performedBy: Int, operationId: String? = nil) -> EquipmentAuditCommand {
+        make(audit, "investigations/\(investigation)/entries",
+             ["kind": .string(kind), "notes": .string(text.trimmingCharacters(in: .whitespacesAndNewlines)),
+              "performed_by": .number(Double(performedBy))], operationId)
+    }
+
+    static func reassignInvestigation(audit: String, investigation: Int, responsibleId: Int, dueDate: String?, reason: String, operationId: String? = nil) -> EquipmentAuditCommand {
+        var body: [String: JSONValue] = ["responsible_employee_id": .number(Double(responsibleId)),
+                                         "reason": .string(reason.trimmingCharacters(in: .whitespacesAndNewlines))]
+        if let d = dueDate { body["due_date"] = .string(d) }
+        return make(audit, "investigations/\(investigation)/reassign", body, operationId)
+    }
+
+    static func resolveInvestigation(audit: String, investigation: Int, expectedKey: String, form: EquipmentAuditObservationForm, findings: String,
+                                     confirmedBy: Int, operationId: String? = nil) -> EquipmentAuditCommand {
+        var body = form.payload
+        body["expected_key"] = .string(expectedKey)
+        body["findings"] = .string(findings.trimmingCharacters(in: .whitespacesAndNewlines))
+        body["performed_by"] = .number(Double(confirmedBy))
+        return make(audit, "investigations/\(investigation)/resolve", body, operationId)
+    }
+
+    static func replaceInvestigationTask(audit: String, investigation: Int, operationId: String? = nil) -> EquipmentAuditCommand {
+        make(audit, "investigations/\(investigation)/task", [:], operationId)
+    }
+
+    // Closure (contract 2)
+
+    static func complete(audit: String, closedBy: Int, notes: String?, operationId: String? = nil) -> EquipmentAuditCommand {
+        make(audit, "complete", closeBody(closedBy, notes), operationId)
+    }
+
+    static func closeIncomplete(audit: String, closedBy: Int, notes: String?, operationId: String? = nil) -> EquipmentAuditCommand {
+        make(audit, "close-incomplete", closeBody(closedBy, notes), operationId)
+    }
+
+    private static func closeBody(_ closedBy: Int, _ notes: String?) -> [String: JSONValue] {
+        var body: [String: JSONValue] = ["performed_by": .number(Double(closedBy))]
+        if let n = notes?.trimmingCharacters(in: .whitespacesAndNewlines), !n.isEmpty { body["notes"] = .string(n) }
+        return body
     }
 }

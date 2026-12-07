@@ -10,8 +10,10 @@
 //      Bon Aqua — Assigned to You
 //      12 of 16 Verified
 //
-//  Audits are started and completed on the web; any audit can still be opened
-//  here in full when the account may view it.
+//  Audits are started on the web; any audit can still be opened here in full
+//  when the account may view it. From 1.0.33 (server contract 2) the open
+//  investigations this employee is responsible for are listed first, each
+//  opening its investigation in Equipment Audit.
 //
 
 import UIKit
@@ -138,9 +140,73 @@ final class EquipmentAuditListViewController: UIViewController, UITableViewDataS
 
     // MARK: Table
 
-    func tableView(_ tableView: UITableView, numberOfRowsInSection section: Int) -> Int { index?.audits.count ?? 0 }
+    private var myInvestigations: [EquipmentAuditInvestigationSummary] { index?.myInvestigations ?? [] }
+
+    /// Section 0: My Investigations (only when there are any); then the audits.
+    private func isInvestigations(_ section: Int) -> Bool { section == 0 && !myInvestigations.isEmpty }
+
+    func numberOfSections(in tableView: UITableView) -> Int { myInvestigations.isEmpty ? 1 : 2 }
+
+    func tableView(_ tableView: UITableView, numberOfRowsInSection section: Int) -> Int {
+        isInvestigations(section) ? myInvestigations.count : (index?.audits.count ?? 0)
+    }
+
+    func tableView(_ tableView: UITableView, viewForHeaderInSection section: Int) -> UIView? {
+        guard !myInvestigations.isEmpty else { return nil }
+        let l = UILabel()
+        l.text = isInvestigations(section) ? "  MY INVESTIGATIONS" : "  ACTIVE AUDITS"
+        l.font = .systemFont(ofSize: 12, weight: .heavy)
+        l.textColor = Palette.subtle
+        l.backgroundColor = Palette.page
+        return l
+    }
+
+    func tableView(_ tableView: UITableView, heightForHeaderInSection section: Int) -> CGFloat { myInvestigations.isEmpty ? 0 : 28 }
+
+    private func investigationCell(_ i: EquipmentAuditInvestigationSummary, _ indexPath: IndexPath) -> UITableViewCell {
+        let cell = table.dequeueReusableCell(withIdentifier: "audit", for: indexPath)
+        cell.backgroundColor = Palette.page
+        cell.selectionStyle = .none
+        cell.contentView.subviews.forEach { $0.removeFromSuperview() }
+        cell.accessibilityIdentifier = "equipmentAudit.myInvestigation.\(i.reference)"
+        let card = UIView()
+        card.backgroundColor = UIColor(red: 0x14 / 255.0, green: 0x1C / 255.0, blue: 0x26 / 255.0, alpha: 1)
+        card.layer.cornerRadius = 12
+        card.layer.borderWidth = 1
+        card.layer.borderColor = (i.overdue ? Palette.red : Palette.amber).cgColor
+        card.translatesAutoresizingMaskIntoConstraints = false
+        cell.contentView.addSubview(card)
+        let title = UILabel()
+        title.text = "⚠︎ \(i.equipment.name ?? "") — \(i.equipment.equipmentId ?? "")"
+        title.font = .systemFont(ofSize: 15, weight: .bold)
+        title.textColor = Palette.ink
+        title.numberOfLines = 0
+        let detail = UILabel()
+        detail.text = [i.reference, i.reason.label, EquipmentAuditPresentation.investigationDueLine(i), i.audit?.reference]
+            .compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: " · ")
+        detail.font = .systemFont(ofSize: 12, weight: .medium)
+        detail.textColor = i.overdue ? Palette.red : Palette.amber
+        detail.numberOfLines = 0
+        let stack = UIStackView(arrangedSubviews: [title, detail])
+        stack.axis = .vertical
+        stack.spacing = 3
+        stack.translatesAutoresizingMaskIntoConstraints = false
+        card.addSubview(stack)
+        NSLayoutConstraint.activate([
+            card.topAnchor.constraint(equalTo: cell.contentView.topAnchor, constant: 4),
+            card.bottomAnchor.constraint(equalTo: cell.contentView.bottomAnchor, constant: -4),
+            card.leadingAnchor.constraint(equalTo: cell.contentView.leadingAnchor, constant: 14),
+            card.trailingAnchor.constraint(equalTo: cell.contentView.trailingAnchor, constant: -14),
+            stack.topAnchor.constraint(equalTo: card.topAnchor, constant: 10),
+            stack.bottomAnchor.constraint(equalTo: card.bottomAnchor, constant: -10),
+            stack.leadingAnchor.constraint(equalTo: card.leadingAnchor, constant: 14),
+            stack.trailingAnchor.constraint(equalTo: card.trailingAnchor, constant: -14),
+        ])
+        return cell
+    }
 
     func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
+        if isInvestigations(indexPath.section) { return investigationCell(myInvestigations[indexPath.row], indexPath) }
         let audit = index!.audits[indexPath.row]
         let cell = tableView.dequeueReusableCell(withIdentifier: "audit", for: indexPath)
         cell.backgroundColor = Palette.page
@@ -180,8 +246,10 @@ final class EquipmentAuditListViewController: UIViewController, UITableViewDataS
         stack.setCustomSpacing(8, after: stack.arrangedSubviews.last!)
         stack.addArrangedSubview(line("Whole audit: \(EquipmentAuditPresentation.overallProgress(audit.summary)) · \(EquipmentAuditPresentation.overallDetail(audit.summary))",
                                       13, .medium, Palette.subtle))
-        stack.addArrangedSubview(line(EquipmentAuditPresentation.completionLine(audit.completion), 12, .semibold,
-                                      audit.completion.ready ? Palette.greenText : Palette.amber))
+        let contract2 = EquipmentAuditPresentation.supportsContract2(index?.capabilities)
+        stack.addArrangedSubview(line(EquipmentAuditPresentation.completionLine(audit.completion, contract2: contract2), 12, .semibold,
+                                      audit.completion.ready ? Palette.greenText
+                                        : (contract2 && EquipmentAuditPresentation.isClosureBlocked(audit.completion) ? Palette.red : Palette.amber)))
         card.addSubview(stack)
 
         NSLayoutConstraint.activate([
@@ -198,6 +266,13 @@ final class EquipmentAuditListViewController: UIViewController, UITableViewDataS
     }
 
     func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
+        if isInvestigations(indexPath.section) {
+            let i = myInvestigations[indexPath.row]
+            guard let audit = i.audit?.uniqueId else { return }
+            navigationController?.pushViewController(EquipmentAuditInvestigationViewController(auditUniqueId: audit, investigationId: i.id,
+                                                                                                me: index?.me, api: api), animated: true)
+            return
+        }
         guard let audit = index?.audits[indexPath.row] else { return }
         navigationController?.pushViewController(EquipmentAuditBoardViewController(auditUniqueId: audit.uniqueId, api: api), animated: true)
     }
