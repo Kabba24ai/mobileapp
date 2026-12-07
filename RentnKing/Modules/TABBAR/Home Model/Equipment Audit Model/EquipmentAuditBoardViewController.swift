@@ -13,10 +13,18 @@
 //  has no Section Auditor.
 //
 //  Normal verification is one tap. Anything else — a unit Kabba places
-//  elsewhere, Off-Site, a rental found in the yard, Unresolved, a different
+//  elsewhere, a rental found in the yard, Move to Unresolved, a different
 //  Verified By — is a deliberate step. Every write is online; a refusal
 //  (stale screen, permission, validation) is shown as Kabba worded it and the
 //  board refreshes so the employee decides again on current truth.
+//
+//  1.0.33: where a unit was actually found is RECORDED (Verified —
+//  Discrepancy, yellow) — the audit never moves equipment; Move to Unresolved
+//  opens an investigation with its Task Manager task; an Unresolved unit opens
+//  its investigation; Complete Audit / Close Incomplete follow the server's
+//  closure rules and say why when they are blocked. A server without this
+//  Equipment Audit gets the "system update" message instead (one capability
+//  check in EquipmentAuditAPI).
 //
 
 import UIKit
@@ -51,7 +59,13 @@ final class EquipmentAuditBoardViewController: UIViewController, UITableViewData
     private let progressLabel = UILabel()
     private let progressDetailLabel = UILabel()
     private let progressBar = UIProgressView(progressViewStyle: .bar)
+    private let tilesRow = UIStackView()
+    private var tileValues: [String: UILabel] = [:]
+    private var tileViews: [String: UIView] = [:]
     private let completionLabel = UILabel()
+    private let completeButton = UIButton(type: .system)
+    private let closeIncompleteButton = UIButton(type: .system)
+    private let closureRow = UIStackView()
     private let workingButton = UIButton(type: .system)
     private let verifyingButton = UIButton(type: .system)
     private let searchBar = UISearchBar()
@@ -157,6 +171,57 @@ final class EquipmentAuditBoardViewController: UIViewController, UITableViewData
         completionLabel.numberOfLines = 0
         completionLabel.accessibilityIdentifier = "equipmentAudit.completion"
 
+        // The web board's five tiles: Total, Verified, Needs Verification, Unresolved, Discrepancies.
+        tilesRow.axis = .horizontal
+        tilesRow.distribution = .fillEqually
+        tilesRow.spacing = 6
+        for (key, caption, color) in [("total", "Total", Palette.ink), ("verified", "Verified", Palette.greenText),
+                                      ("needs_verification", "Needs Verif.", Palette.red), ("unresolved", "Unresolved", Palette.amber),
+                                      ("discrepancies", "Discrep.", Palette.yellow)] {
+            let value = UILabel()
+            value.font = .systemFont(ofSize: 18, weight: .heavy)
+            value.textColor = color
+            value.textAlignment = .center
+            value.accessibilityIdentifier = "equipmentAudit.tile.\(key)"
+            tileValues[key] = value
+            let name = UILabel()
+            name.text = caption
+            name.font = .systemFont(ofSize: 10, weight: .semibold)
+            name.textColor = Palette.subtle
+            name.textAlignment = .center
+            name.adjustsFontSizeToFitWidth = true
+            name.minimumScaleFactor = 0.7
+            let tile = UIStackView(arrangedSubviews: [value, name])
+            tile.axis = .vertical
+            tile.spacing = 0
+            tile.isLayoutMarginsRelativeArrangement = true
+            tile.layoutMargins = UIEdgeInsets(top: 6, left: 2, bottom: 6, right: 2)
+            tile.backgroundColor = UIColor(red: 0x14 / 255.0, green: 0x1C / 255.0, blue: 0x26 / 255.0, alpha: 1)
+            tile.layer.cornerRadius = 8
+            tile.layer.borderWidth = 1
+            tile.layer.borderColor = Palette.border.cgColor
+            tileViews[key] = tile
+            tilesRow.addArrangedSubview(tile)
+        }
+
+        for (button, title, id, color) in [(completeButton, "Complete Audit", "equipmentAudit.complete", Palette.green),
+                                           (closeIncompleteButton, "Close Incomplete", "equipmentAudit.closeIncomplete", Palette.amber)] {
+            button.setTitle(title, for: .normal)
+            button.titleLabel?.font = .systemFont(ofSize: 14, weight: .bold)
+            button.setTitleColor(color, for: .normal)
+            button.layer.cornerRadius = 8
+            button.layer.borderWidth = 1
+            button.layer.borderColor = color.withAlphaComponent(0.7).cgColor
+            button.contentEdgeInsets = UIEdgeInsets(top: 8, left: 10, bottom: 8, right: 10)
+            button.accessibilityIdentifier = id
+        }
+        completeButton.addTarget(self, action: #selector(completeTapped), for: .touchUpInside)
+        closeIncompleteButton.addTarget(self, action: #selector(closeIncompleteTapped), for: .touchUpInside)
+        closureRow.axis = .horizontal
+        closureRow.distribution = .fillEqually
+        closureRow.spacing = 8
+        [completeButton, closeIncompleteButton].forEach(closureRow.addArrangedSubview)
+
         for (button, id) in [(workingButton, "equipmentAudit.workingStore"), (verifyingButton, "equipmentAudit.verifyingAs")] {
             button.titleLabel?.font = .systemFont(ofSize: 13, weight: .semibold)
             button.titleLabel?.lineBreakMode = .byTruncatingTail
@@ -197,8 +262,10 @@ final class EquipmentAuditBoardViewController: UIViewController, UITableViewData
         freshnessLabel.numberOfLines = 0
         freshnessLabel.accessibilityIdentifier = "equipmentAudit.freshness"
 
-        [titleLabel, progressRow, progressBar, completionLabel, chips, searchBar, freshnessLabel].forEach(headerStack.addArrangedSubview)
+        [titleLabel, progressRow, progressBar, tilesRow, completionLabel, closureRow, chips, searchBar, freshnessLabel].forEach(headerStack.addArrangedSubview)
+        headerStack.setCustomSpacing(8, after: progressBar)
         headerStack.setCustomSpacing(10, after: completionLabel)
+        headerStack.setCustomSpacing(10, after: closureRow)
         headerStack.setCustomSpacing(2, after: chips)
 
         NSLayoutConstraint.activate([
@@ -283,7 +350,7 @@ final class EquipmentAuditBoardViewController: UIViewController, UITableViewData
                 self.lastLoadFailure = nil
             case .failure(let failure):
                 self.lastLoadFailure = failure
-                if failure.isAuditClosed {
+                if failure.isAuditClosed || failure.isServerUpdateRequired {
                     self.alert(failure.message) { self.navigationController?.popViewController(animated: true) }
                     return
                 }
@@ -318,12 +385,21 @@ final class EquipmentAuditBoardViewController: UIViewController, UITableViewData
             return
         }
 
+        let summary = board.audit.summary
         titleLabel.text = EquipmentAuditPresentation.auditTitle(board.audit)
-        progressLabel.text = EquipmentAuditPresentation.overallProgress(board.audit.summary)
-        progressDetailLabel.text = EquipmentAuditPresentation.overallDetail(board.audit.summary)
-        progressBar.progress = board.audit.summary.total > 0 ? Float(board.audit.summary.verified) / Float(board.audit.summary.total) : 0
-        completionLabel.text = EquipmentAuditPresentation.completionLine(board.audit.completion)
-        completionLabel.textColor = board.audit.completion.ready ? Palette.greenText : Palette.amber
+        progressLabel.text = EquipmentAuditPresentation.overallProgress(summary)
+        progressDetailLabel.text = EquipmentAuditPresentation.percentageLabel(summary)
+        progressBar.progress = summary.total > 0 ? Float(summary.verified) / Float(summary.total) : 0
+        for tile in EquipmentAuditPresentation.tiles(summary) {
+            tileValues[tile.key]?.text = String(tile.value)
+            tileViews[tile.key]?.accessibilityLabel = "\(tile.label): \(tile.value)"
+            tileViews[tile.key]?.isAccessibilityElement = true
+        }
+        let completion = board.audit.completion
+        completionLabel.text = EquipmentAuditPresentation.completionLine(completion)
+        completionLabel.textColor = completion.canComplete ? Palette.greenText : (completion.blockedByUnresolved ? Palette.red : Palette.amber)
+        // Closure needs the Complete permission; the server decides whether it is allowed now.
+        closureRow.isHidden = !board.can.complete
 
         let working = board.store(workingStoreId)
         workingButton.setTitle("📍 Working at: \(working?.name ?? "Not set") ▾", for: .normal)
@@ -419,6 +495,8 @@ final class EquipmentAuditBoardViewController: UIViewController, UITableViewData
             switch tap {
             case .verifyHere, .mismatch: return "Verify"
             case .choose: return "Verify…"
+            case .investigation: return "Open"
+            case .openInvestigation: return "Document…"
             case .none: return nil
             }
         }()
@@ -579,6 +657,10 @@ final class EquipmentAuditBoardViewController: UIViewController, UITableViewData
             presentMismatch(row, mismatch)
         case .choose:
             presentMenu(row, from: source)
+        case .investigation(let id):
+            openInvestigation(id)
+        case .openInvestigation:
+            moveToUnresolved(row, adopting: true)
         case .none:
             break
         }
@@ -592,15 +674,27 @@ final class EquipmentAuditBoardViewController: UIViewController, UITableViewData
         if let discrepancy = row.discrepancy { lines.append(discrepancy) }
         if let rental = row.rental, let order = rental.orderNumber { lines.append("Order \(order)\(rental.dueBack.map { " · due back \($0)" } ?? "")\(rental.overdue ? " · OVERDUE" : "")") }
         if row.state == .verified, let v = row.verification {
+            if v.discrepancy == true {
+                lines.append("Verified — Discrepancy: found at \(v.observedLabel ?? "—")\(v.methodLabel.map { " (\($0))" } ?? "")")
+            }
             lines.append("Verified by \(v.by?.name ?? "—")\(v.at.flatMap { EquipmentAuditPresentation.timeLabel($0) }.map { " · \($0)" } ?? "")")
+            if let notes = v.notes, !notes.isEmpty { lines.append("Notes: \(notes)") }
         } else if let by = EquipmentAuditPresentation.verifier(for: row, board: board, fallbackEmployeeId: verifyingAsId) {
             lines.append("Verified By: \(by.name ?? "")\(row.verifierOverride ? " (this unit only)" : "")")
         }
-        if let note = row.unresolved?.note { lines.append("Note: \(note)") }
+        if let unresolved = row.unresolved {
+            if let i = unresolved.investigation {
+                lines.append("\(i.reference) · \(i.reason.label)")
+                lines.append(EquipmentAuditPresentation.investigationDueLine(i))
+            } else if let note = unresolved.note {
+                lines.append("Note: \(note)")
+            }
+            if let departed = unresolved.departedReason { lines.append(departed) }
+        }
 
         let sheet = UIAlertController(title: EquipmentAuditPresentation.rowTitle(row), message: lines.joined(separator: "\n"), preferredStyle: .actionSheet)
         for item in items {
-            sheet.addAction(UIAlertAction(title: item.title, style: item == .markUnresolved ? .destructive : .default) { [weak self] _ in
+            sheet.addAction(UIAlertAction(title: item.title, style: item.isDestructive ? .destructive : .default) { [weak self] _ in
                 self?.handle(item, row: row)
             })
         }
@@ -638,24 +732,16 @@ final class EquipmentAuditBoardViewController: UIViewController, UITableViewData
                 }
             })
             present(alert, animated: true)
-        case .rentalFoundInYard(let storeId, let store):
-            promptNote(title: "Rental Found at \(store)",
-                       message: "Kabba shows \(row.equipment.equipmentId) with a customer (\(row.system.label)). It will be marked Unresolved, seen at \(store), for the office to reconcile — the rental and order are not changed.") { [weak self] note in
-                self?.withVerifier(for: row, foundAt: storeId) { person in
-                    guard let self = self else { return }
-                    self.run(EquipmentAuditCommands.markUnresolved(audit: self.auditUniqueId, row: row, note: note, seenAtStoreId: storeId, performedBy: person.id), unit: row)
-                }
-            }
-        case .moveOffSite:
-            withVerifier(for: row) { [weak self] person in self?.openOffSite(row, performedBy: person) }
-        case .markUnresolved:
-            promptNote(title: "Mark Unresolved",
-                       message: "\(row.equipment.equipmentId) moves to the Unresolved queue until someone verifies it. Kabba's location is not changed.") { [weak self] note in
-                self?.withVerifier(for: row) { person in
-                    guard let self = self else { return }
-                    self.run(EquipmentAuditCommands.markUnresolved(audit: self.auditUniqueId, row: row, note: note, seenAtStoreId: nil, performedBy: person.id), unit: row)
-                }
-            }
+        case .foundAtCustomer:
+            withVerifier(for: row) { [weak self] person in self?.openWhereFound(row, place: .customer, storeId: nil, verifiedBy: person, confirmed: false) }
+        case .foundOffSite:
+            withVerifier(for: row) { [weak self] person in self?.openWhereFound(row, place: .offSite, storeId: nil, verifiedBy: person, confirmed: false) }
+        case .moveToUnresolved:
+            moveToUnresolved(row, adopting: false)
+        case .openInvestigation:
+            moveToUnresolved(row, adopting: true)
+        case .viewInvestigation(let id):
+            openInvestigation(id)
         case .changeVerifier:
             var options: [EquipmentAuditPickerOption] = []
             if row.verifierOverride {
@@ -672,38 +758,128 @@ final class EquipmentAuditBoardViewController: UIViewController, UITableViewData
     }
 
     private func presentMismatch(_ row: EquipmentAuditRow, _ mismatch: EquipmentAuditMismatch) {
-        let consequence = mismatch.canMove
-            ? (mismatch.isReturnOnSite
-                ? "Kabba's Return On-Site closes its Off-Site record (status unchanged) and verifies it at \(mismatch.observedStore)."
-                : "Kabba's location is updated to \(mismatch.observedStore) and the unit is verified there. Both locations stay in the history.")
-            : "Your account can't move equipment. It will be marked Unresolved, seen at \(mismatch.observedStore), for someone who can."
+        let consequence = "It is recorded as Verified — Discrepancy, found at \(mismatch.observedStore). Nothing in Kabba changes — move it in Equipment if it should be moved."
         let recorded = board.flatMap { EquipmentAuditPresentation.verifier(for: row, board: $0, fallbackEmployeeId: verifyingAsId, foundAtStoreId: mismatch.observedStoreId) }
         let verifiedBy = "Verified By: \(recorded?.name ?? "you'll be asked")"
         let alert = UIAlertController(title: mismatch.title, message: "\(mismatch.message)\n\(verifiedBy)\n\n\(consequence)", preferredStyle: .alert)
         alert.addAction(UIAlertAction(title: "Cancel", style: .cancel))
         alert.addAction(UIAlertAction(title: mismatch.confirmTitle, style: .default) { [weak self] _ in
             guard let self = self else { return }
-            if mismatch.canMove {
-                self.withVerifier(for: row, foundAt: mismatch.observedStoreId) { person in
-                    self.run(EquipmentAuditCommands.correctLocation(audit: self.auditUniqueId, row: row, observedStoreId: mismatch.observedStoreId, performedBy: person.id), unit: row)
-                }
-            } else {
-                self.promptNote(title: "Mark Unresolved", message: "Seen at \(mismatch.observedStore). Kabba shows: \(mismatch.systemLocation).") { note in
-                    self.withVerifier(for: row, foundAt: mismatch.observedStoreId) { person in
-                        self.run(EquipmentAuditCommands.markUnresolved(audit: self.auditUniqueId, row: row, note: note, seenAtStoreId: mismatch.observedStoreId, performedBy: person.id), unit: row)
-                    }
-                }
+            self.withVerifier(for: row, foundAt: mismatch.observedStoreId) { person in
+                self.openWhereFound(row, place: .store, storeId: mismatch.observedStoreId, verifiedBy: person, confirmed: true)
             }
         })
         present(alert, animated: true)
     }
 
-    private func openOffSite(_ row: EquipmentAuditRow, performedBy: EquipmentAuditPerson) {
-        let form = EquipmentAuditOffSiteViewController(auditUniqueId: auditUniqueId, row: row, performedBy: performedBy, api: api) { [weak self] result, message in
-            self?.applied(result, message: message, unit: row)
+    /// Where it was actually found — recorded, never moved.
+    private func openWhereFound(_ row: EquipmentAuditRow, place: EquipmentAuditObservationForm.Place, storeId: Int?,
+                                verifiedBy: EquipmentAuditPerson, confirmed: Bool) {
+        guard let board = board else { return }
+        let form = EquipmentAuditFormViewController.whereFound(audit: auditUniqueId, row: row, board: board, place: place, storeId: storeId,
+                                                               verifiedBy: verifiedBy, confirmed: confirmed, api: api)
+        present(sheet: form, unit: row)
+    }
+
+    /// Move to Unresolved with its investigation — or document a pre-investigation Unresolved unit.
+    private func moveToUnresolved(_ row: EquipmentAuditRow, adopting: Bool) {
+        withVerifier(for: row) { [weak self] person in
+            guard let self = self, let board = self.board else { return }
+            let form = EquipmentAuditFormViewController.moveToUnresolved(audit: self.auditUniqueId, row: row, board: board,
+                                                                         verifiedBy: person, adopting: adopting, api: self.api)
+            self.present(sheet: form, unit: row)
+        }
+    }
+
+    private func present(sheet form: EquipmentAuditFormViewController, unit: EquipmentAuditRow?) {
+        form.onDone = { [weak self] outcome in
+            guard case .action(let result, let message) = outcome else { return }
+            self?.applied(result, message: message, unit: unit)
         }
         form.onClosedWithoutSaving = { [weak self] in self?.load() }
         present(form.inSheet(), animated: true)
+    }
+
+    private func openInvestigation(_ id: Int) {
+        guard let board = board else { return }
+        let screen = EquipmentAuditInvestigationViewController(auditUniqueId: auditUniqueId, investigationId: id, me: board.me, api: api)
+        navigationController?.pushViewController(screen, animated: true)
+    }
+
+    // MARK: Closure — the server's rules, its words when blocked
+
+    @objc private func completeTapped() { beginClosure(incomplete: false) }
+
+    @objc private func closeIncompleteTapped() { beginClosure(incomplete: true) }
+
+    private func beginClosure(incomplete: Bool) {
+        guard let board = board else { return }
+        let button = incomplete ? closeIncompleteButton : completeButton
+        button.isEnabled = false
+        api.loadClosure(audit: auditUniqueId) { [weak self] result in
+            guard let self = self else { return }
+            button.isEnabled = true
+            switch result {
+            case .failure(let failure):
+                self.failed(failure)
+            case .success(let closure):
+                let allowed = incomplete ? closure.canCloseIncomplete : closure.canComplete
+                guard allowed else { return self.explainBlocked(closure, incomplete: incomplete) }
+                let form = EquipmentAuditFormViewController.close(audit: board.audit, incomplete: incomplete, closure: closure, me: board.me, api: self.api)
+                form.onDone = { [weak self] outcome in
+                    guard case .closed(_, let message) = outcome else { return }
+                    self?.alert(message ?? "The audit was closed.") { self?.navigationController?.popViewController(animated: true) }
+                }
+                form.onClosedWithoutSaving = { [weak self] in self?.load() }
+                self.present(form.inSheet(), animated: true)
+            }
+        }
+    }
+
+    /// Why Complete / Close Incomplete is not available right now — the server's
+    /// blocked reason when an investigation is open, else what is outstanding.
+    private func explainBlocked(_ closure: EquipmentAuditClosure, incomplete: Bool) {
+        var message: String
+        if let reason = closure.blockedReason, !reason.isEmpty {
+            // The alert's title already says it.
+            let prefix = "Audit Closure Blocked — "
+            message = reason.hasPrefix(prefix) ? String(reason.dropFirst(prefix.count)).capitalizedFirst : reason
+            let lines = closure.unresolved.map { line in
+                "• \(line.equipmentName ?? "") — \(line.equipmentId ?? "")"
+                    + (line.responsible.map { " · \($0)" } ?? "")
+                    + (line.dueDate.flatMap { EquipmentAuditPresentation.dayLabel($0) }.map { " · due \($0)" } ?? "")
+            }
+            if !lines.isEmpty { message += "\n\n" + lines.joined(separator: "\n") }
+        } else if incomplete {
+            message = "Every unit is verified — complete the audit instead of closing it incomplete."
+        } else {
+            let n = closure.needsVerification.count
+            message = "Every unit must be verified before the audit can be completed — \(n) still \(n == 1 ? "needs" : "need") verification."
+                + (closure.canCloseIncomplete ? " Close Incomplete archives the audit with the work recorded so far." : "")
+        }
+        let alert = UIAlertController(title: closure.blockedReason != nil ? "Audit Closure Blocked" : (incomplete ? "Close Incomplete" : "Complete Audit"),
+                                      message: message, preferredStyle: .alert)
+        if closure.blockedReason != nil, board?.section(EquipmentAuditPresentation.unresolvedSectionKey) != nil {
+            alert.addAction(UIAlertAction(title: "Show Unresolved", style: .default) { [weak self] _ in self?.showUnresolvedSection() })
+        }
+        alert.addAction(UIAlertAction(title: "OK", style: .cancel))
+        present(alert, animated: true)
+    }
+
+    private func showUnresolvedSection() {
+        guard let board = board else { return }
+        var keys = visibleKeys
+        if !keys.contains(EquipmentAuditPresentation.unresolvedSectionKey) {
+            keys.insert(EquipmentAuditPresentation.unresolvedSectionKey)
+            EquipmentAuditMemory.setVisibleSections(board.sections.map(\.key).filter { keys.contains($0) }, audit: auditUniqueId)
+            configureNavigationBar()
+        }
+        searchBar.text = ""
+        query = ""
+        render()
+        if let index = shownSections.firstIndex(where: { $0.key == EquipmentAuditPresentation.unresolvedSectionKey }) {
+            table.scrollToRow(at: IndexPath(row: 0, section: index), at: .top, animated: true)
+        }
     }
 
     // MARK: Verified By
@@ -761,7 +937,7 @@ final class EquipmentAuditBoardViewController: UIViewController, UITableViewData
     /// board is re-read so a unit that changed section moves there.
     private func applied(_ result: EquipmentAuditActionResult, message: String?, unit: EquipmentAuditRow?) {
         if let fresh = result.unit, let board = board {
-            self.board = Self.replacing(fresh, in: board, audit: result.audit)
+            self.board = board.replacing(fresh, audit: result.audit)
         }
         lastConfirmation = (message ?? "Saved.", Date())
         render()
@@ -781,42 +957,7 @@ final class EquipmentAuditBoardViewController: UIViewController, UITableViewData
         }
     }
 
-    static func replacing(_ fresh: EquipmentAuditRow, in board: EquipmentAuditBoard, audit: EquipmentAuditHeader) -> EquipmentAuditBoard {
-        let sections = board.sections.map { section -> EquipmentAuditSection in
-            let rows = section.rows.map { $0.equipment.uniqueId == fresh.equipment.uniqueId ? fresh : $0 }
-            return EquipmentAuditSection(key: section.key, label: section.label, kind: section.kind, storeId: section.storeId,
-                                         auditor: section.auditor, assignedToMe: section.assignedToMe, counts: section.counts,
-                                         unresolvedElsewhere: section.unresolvedElsewhere, rows: rows)
-        }
-        return EquipmentAuditBoard(audit: audit, me: board.me, can: board.can, mySectionKeys: board.mySectionKeys,
-                                   sections: sections, stores: board.stores, employees: board.employees, generatedAt: board.generatedAt)
-    }
-
     // MARK: Small helpers
-
-    private func promptNote(title: String, message: String, _ then: @escaping (String) -> Void) {
-        let alert = UIAlertController(title: title, message: message + "\n\nA note is required.", preferredStyle: .alert)
-        alert.addTextField { field in
-            field.placeholder = "e.g. Unable to establish actual location."
-            field.autocapitalizationType = .sentences
-            field.accessibilityIdentifier = "equipmentAudit.note"
-        }
-        var observer: NSObjectProtocol?
-        let stopObserving = { if let o = observer { NotificationCenter.default.removeObserver(o); observer = nil } }
-        let confirm = UIAlertAction(title: "Mark Unresolved", style: .destructive) { _ in
-            stopObserving()
-            let note = alert.textFields?.first?.text?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
-            if !note.isEmpty { then(note) }
-        }
-        // The server requires the note too; the button simply waits for one.
-        confirm.isEnabled = false
-        observer = NotificationCenter.default.addObserver(forName: UITextField.textDidChangeNotification, object: alert.textFields?.first, queue: .main) { _ in
-            confirm.isEnabled = !(alert.textFields?.first?.text?.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ?? true)
-        }
-        alert.addAction(UIAlertAction(title: "Cancel", style: .cancel) { _ in stopObserving() })
-        alert.addAction(confirm)
-        present(alert, animated: true)
-    }
 
     private func alert(_ message: String, then: (() -> Void)? = nil) {
         let alert = UIAlertController(title: "Equipment Audit", message: message, preferredStyle: .alert)
@@ -845,4 +986,8 @@ private final class PaddedLabel: UILabel {
         let size = super.intrinsicContentSize
         return CGSize(width: size.width + insets.left + insets.right, height: size.height + insets.top + insets.bottom)
     }
+}
+
+private extension String {
+    var capitalizedFirst: String { prefix(1).uppercased() + dropFirst() }
 }

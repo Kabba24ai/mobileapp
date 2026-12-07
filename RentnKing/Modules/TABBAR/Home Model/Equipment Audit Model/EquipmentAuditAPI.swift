@@ -29,7 +29,16 @@ struct EquipmentAuditFailure: Error {
     var isStale: Bool { code == "STALE_SCREEN" || code == "UNIT_NOT_IN_AUDIT" }
     var isAuditClosed: Bool { code == "AUDIT_NOT_ACTIVE" || code == "AUDIT_NOT_FOUND" }
     var isForbidden: Bool { statusCode == 403 }
+    /// An Unresolved investigation blocks closing the audit (contract 2).
+    var isClosureBlocked: Bool { code == "AUDIT_HAS_UNRESOLVED" }
+    /// The server does not have this Equipment Audit yet: the feature waits for its update.
+    var isServerUpdateRequired: Bool { code == EquipmentAuditFailure.serverUpdateRequiredCode }
     var isValidation: Bool { statusCode == 422 && !validationErrors.isEmpty }
+
+    static let serverUpdateRequiredCode = "SERVER_UPDATE_REQUIRED"
+
+    static let serverUpdateRequired = EquipmentAuditFailure(message: EquipmentAuditCapability.updateRequiredMessage, code: serverUpdateRequiredCode,
+                                                            statusCode: nil, isOffline: false, validationErrors: [:], context: nil)
 
     static let offline = EquipmentAuditFailure(message: EquipmentAuditPresentation.offlineMessage, code: nil, statusCode: nil,
                                                isOffline: true, validationErrors: [:], context: nil)
@@ -65,16 +74,23 @@ final class EquipmentAuditAPI {
 
     // MARK: Reads
 
+    /// The active audits — or `serverUpdateRequired` when this server does not have this Equipment Audit.
     func loadIndex(_ completion: @escaping (Result<EquipmentAuditIndex, EquipmentAuditFailure>) -> Void) {
-        get(EquipmentAuditCommands.indexPath, as: EquipmentAuditIndex.self, completion)
+        get(EquipmentAuditCommands.indexPath, as: EquipmentAuditIndex.self, requiresCapability: true, completion)
     }
 
     func loadBoard(audit: String, _ completion: @escaping (Result<EquipmentAuditBoard, EquipmentAuditFailure>) -> Void) {
-        get(EquipmentAuditCommands.boardPath(audit), as: EquipmentAuditBoard.self, completion)
+        get(EquipmentAuditCommands.boardPath(audit), as: EquipmentAuditBoard.self, requiresCapability: true, completion)
     }
 
-    func loadOffSiteOptions(audit: String, equipment: String, _ completion: @escaping (Result<EquipmentAuditOffSiteOptions, EquipmentAuditFailure>) -> Void) {
-        get(EquipmentAuditCommands.offSiteOptionsPath(audit, equipment: equipment), as: EquipmentAuditOffSiteOptions.self, completion)
+    /// Contract 2: one Unresolved unit's investigation.
+    func loadInvestigation(audit: String, id: Int, _ completion: @escaping (Result<EquipmentAuditInvestigation, EquipmentAuditFailure>) -> Void) {
+        get(EquipmentAuditCommands.investigationPath(audit, id), as: EquipmentAuditInvestigation.self, completion)
+    }
+
+    /// Contract 2: what Complete / Close Incomplete would conclude, and whether each is allowed.
+    func loadClosure(audit: String, _ completion: @escaping (Result<EquipmentAuditClosure, EquipmentAuditFailure>) -> Void) {
+        get(EquipmentAuditCommands.closurePath(audit), as: EquipmentAuditClosure.self, completion)
     }
 
     // MARK: Writes
@@ -83,11 +99,17 @@ final class EquipmentAuditAPI {
     /// totals and Laravel's message ("TAK-SS-14 verified.").
     func perform(_ command: EquipmentAuditCommand,
                  _ completion: @escaping (Result<(EquipmentAuditActionResult, String?), EquipmentAuditFailure>) -> Void) {
-        send(command, retriesLeft: 1, completion)
+        send(command, as: EquipmentAuditActionResult.self, retriesLeft: 1, completion)
     }
 
-    private func send(_ command: EquipmentAuditCommand, retriesLeft: Int,
-                      _ completion: @escaping (Result<(EquipmentAuditActionResult, String?), EquipmentAuditFailure>) -> Void) {
+    /// Contract 2: Complete / Close Incomplete — answers with the frozen audit.
+    func close(_ command: EquipmentAuditCommand,
+               _ completion: @escaping (Result<(EquipmentAuditClosedResult, String?), EquipmentAuditFailure>) -> Void) {
+        send(command, as: EquipmentAuditClosedResult.self, retriesLeft: 1, completion)
+    }
+
+    private func send<T: Decodable>(_ command: EquipmentAuditCommand, as type: T.Type, retriesLeft: Int,
+                                    _ completion: @escaping (Result<(T, String?), EquipmentAuditFailure>) -> Void) {
         guard let client = clientProvider() else { return finish(completion, .failure(.offline)) }
 
         client.send(method: "POST", path: command.path, jsonBody: command.body, operationId: command.operationId) { [weak self] result in
@@ -97,7 +119,7 @@ final class EquipmentAuditAPI {
                 // the same operation id makes a retry a replay, never a second record.
                 if retriesLeft > 0, error.isTransportFailure,
                    [.timeout, .connectionLost].contains(error.transport ?? .other) {
-                    self?.send(command, retriesLeft: retriesLeft - 1, completion)
+                    self?.send(command, as: type, retriesLeft: retriesLeft - 1, completion)
                     return
                 }
                 self?.finish(completion, .failure(.from(error)))
@@ -109,7 +131,7 @@ final class EquipmentAuditAPI {
                 }
                 do {
                     let body = response.body ?? Data()
-                    let decoded = try EquipmentAuditDecoding.decode(EquipmentAuditActionResult.self, envelope: body)
+                    let decoded = try EquipmentAuditDecoding.decode(type, envelope: body)
                     self?.finish(completion, .success((decoded, APIEnvelope.parse(body)?.message)))
                 } catch {
                     self?.finish(completion, .failure(.decoding(error.localizedDescription)))
@@ -120,7 +142,8 @@ final class EquipmentAuditAPI {
 
     // MARK: Plumbing
 
-    private func get<T: Decodable>(_ path: String, as type: T.Type, _ completion: @escaping (Result<T, EquipmentAuditFailure>) -> Void) {
+    private func get<T: Decodable>(_ path: String, as type: T.Type, requiresCapability: Bool = false,
+                                   _ completion: @escaping (Result<T, EquipmentAuditFailure>) -> Void) {
         guard let client = clientProvider() else { return finish(completion, .failure(.offline)) }
 
         client.send(method: "GET", path: path) { [weak self] result in
@@ -130,11 +153,22 @@ final class EquipmentAuditAPI {
             case .success(let response):
                 guard response.isSuccessStatus else {
                     let error = APIErrorClassifier.classify(statusCode: response.statusCode, body: response.body, headers: response.headers)
+                    // A server from before the phone audit has no such route at all.
+                    if requiresCapability, response.statusCode == 404, error.code != "AUDIT_NOT_FOUND" {
+                        self?.finish(completion, .failure(.serverUpdateRequired))
+                        return
+                    }
                     self?.finish(completion, .failure(.from(error)))
                     return
                 }
+                let body = response.body ?? Data()
+                // One capability check: no second, legacy Equipment Audit for an older server.
+                if requiresCapability, !EquipmentAuditCapability.isSupported(envelope: body) {
+                    self?.finish(completion, .failure(.serverUpdateRequired))
+                    return
+                }
                 do {
-                    self?.finish(completion, .success(try EquipmentAuditDecoding.decode(type, envelope: response.body ?? Data())))
+                    self?.finish(completion, .success(try EquipmentAuditDecoding.decode(type, envelope: body)))
                 } catch {
                     self?.finish(completion, .failure(.decoding(error.localizedDescription)))
                 }

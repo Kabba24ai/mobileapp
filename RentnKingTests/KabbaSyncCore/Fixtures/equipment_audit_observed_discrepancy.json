@@ -1,0 +1,105 @@
+{
+    "success": true,
+    "message": "TAK-SS-16 verified.",
+    "data": {
+        "event_id": 23,
+        "replayed": false,
+        "audit": {
+            "unique_id": "EAU-OGCY-RAHN",
+            "reference": "EA-00004",
+            "title": "Skid Steer Audit",
+            "category": {
+                "id": 4,
+                "title": "Skid Steer"
+            },
+            "status": "active",
+            "started_at": "2026-12-07T21:29:17+00:00",
+            "lead": {
+                "id": 11,
+                "name": "Yard Walker"
+            },
+            "summary": {
+                "total": 7,
+                "verified": 2,
+                "needs_verification": 4,
+                "unresolved": 1,
+                "discrepancies": 1,
+                "percentage": 28.57
+            },
+            "completion": {
+                "ready": false,
+                "needs_verification": 4,
+                "unresolved": 1,
+                "can_complete": false,
+                "can_close_incomplete": false,
+                "blocked_by_unresolved": true,
+                "blocked_reason": "Audit Closure Blocked — there is 1 unresolved equipment investigation that must be resolved before this audit can be completed or closed incomplete.",
+                "complete_on": "web"
+            }
+        },
+        "unit": {
+            "equipment": {
+                "unique_id": "EQP-E3FJ-B2HK",
+                "equipment_id": "TAK-SS-16",
+                "name": "Cab - Tak TL8",
+                "status": {
+                    "value": "available",
+                    "label": "Available"
+                }
+            },
+            "expected_key": "store:7",
+            "section_key": "store:7",
+            "system": {
+                "kind": "store",
+                "label": "Bon Aqua",
+                "store_id": 7,
+                "section_key": "store:7"
+            },
+            "state": "verified",
+            "state_label": "Verified — Discrepancy",
+            "indicator": "discrepancy",
+            "verification": {
+                "type": "physical",
+                "observed_label": "Waverly",
+                "by": {
+                    "id": 12,
+                    "name": "John Yard"
+                },
+                "entered_by": null,
+                "at": "2026-12-07T21:29:17+00:00",
+                "location_corrected": false,
+                "discrepancy": true,
+                "method": "physical_inspection",
+                "method_label": "Physically inspected",
+                "location_type": "store",
+                "expected_label": "Bon Aqua",
+                "investigation_resolved": false,
+                "notes": null
+            },
+            "unresolved": null,
+            "path": "Bon Aqua → Waverly",
+            "discrepancy": "System: Bon Aqua · Observed: Waverly",
+            "verified_by_default": {
+                "id": 12,
+                "name": "John Yard"
+            },
+            "verifier_override": false,
+            "rental": null,
+            "actions": {
+                "verify": false,
+                "verify_type": "physical",
+                "found_at_store": false,
+                "correct_location": false,
+                "move_off_site": false,
+                "mark_unresolved": false,
+                "observe": false,
+                "move_to_unresolved": true,
+                "open_investigation": false,
+                "view_investigation": false,
+                "change_verifier": false
+            }
+        },
+        "investigation": null
+    },
+    "request_id": "97d57346-ba8b-4cc4-8659-89e38e89ef95"
+}

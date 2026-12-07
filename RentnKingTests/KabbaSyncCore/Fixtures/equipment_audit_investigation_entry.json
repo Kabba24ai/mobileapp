@@ -1,0 +1,354 @@
+{
+    "success": true,
+    "message": "Investigation Note added to the investigation.",
+    "data": {
+        "event_id": 24,
+        "replayed": false,
+        "audit": {
+            "unique_id": "EAU-OGCY-RAHN",
+            "reference": "EA-00004",
+            "title": "Skid Steer Audit",
+            "category": {
+                "id": 4,
+                "title": "Skid Steer"
+            },
+            "status": "active",
+            "started_at": "2026-12-07T21:29:17+00:00",
+            "lead": {
+                "id": 11,
+                "name": "Yard Walker"
+            },
+            "summary": {
+                "total": 7,
+                "verified": 2,
+                "needs_verification": 4,
+                "unresolved": 1,
+                "discrepancies": 1,
+                "percentage": 28.57
+            },
+            "completion": {
+                "ready": false,
+                "needs_verification": 4,
+                "unresolved": 1,
+                "can_complete": false,
+                "can_close_incomplete": false,
+                "blocked_by_unresolved": true,
+                "blocked_reason": "Audit Closure Blocked — there is 1 unresolved equipment investigation that must be resolved before this audit can be completed or closed incomplete.",
+                "complete_on": "web"
+            }
+        },
+        "unit": {
+            "equipment": {
+                "unique_id": "EQP-LD1W-P4UP",
+                "equipment_id": "SS-8",
+                "name": "Bobcat E35",
+                "status": {
+                    "value": "available",
+                    "label": "Available"
+                }
+            },
+            "expected_key": "store:8",
+            "section_key": "unresolved",
+            "system": {
+                "kind": "store",
+                "label": "Waverly",
+                "store_id": 8,
+                "section_key": "store:8"
+            },
+            "state": "unresolved",
+            "state_label": "Unresolved — Investigation Required",
+            "indicator": "attention",
+            "verification": null,
+            "unresolved": {
+                "note": "Unable to establish actual location.",
+                "by": {
+                    "id": 12,
+                    "name": "John Yard"
+                },
+                "at": "2026-12-07T21:29:17+00:00",
+                "legacy": false,
+                "departed_reason": null,
+                "investigation": {
+                    "id": 4,
+                    "reference": "INV-00004",
+                    "status": "open",
+                    "audit": {
+                        "unique_id": "EAU-OGCY-RAHN",
+                        "reference": "EA-00004",
+                        "title": "Skid Steer Audit",
+                        "active": true
+                    },
+                    "equipment": {
+                        "unique_id": "EQP-LD1W-P4UP",
+                        "equipment_id": "SS-8",
+                        "name": "Bobcat E35"
+                    },
+                    "reason": {
+                        "value": "not_at_expected_location",
+                        "label": "Not found where Kabba expects it"
+                    },
+                    "follow_up_actions": "Call the last renter; check the Waverly yard.",
+                    "responsible": {
+                        "id": 11,
+                        "name": "Yard Walker"
+                    },
+                    "due_date": "2026-12-08",
+                    "overdue": false,
+                    "task_id": 4,
+                    "task_open": true
+                }
+            },
+            "path": "Waverly → Unresolved",
+            "discrepancy": null,
+            "verified_by_default": {
+                "id": 12,
+                "name": "John Yard"
+            },
+            "verifier_override": false,
+            "rental": null,
+            "actions": {
+                "verify": false,
+                "verify_type": "physical",
+                "found_at_store": false,
+                "correct_location": false,
+                "move_off_site": false,
+                "mark_unresolved": false,
+                "observe": false,
+                "move_to_unresolved": false,
+                "open_investigation": false,
+                "view_investigation": true,
+                "change_verifier": false
+            }
+        },
+        "investigation": {
+            "id": 4,
+            "reference": "INV-00004",
+            "status": "open",
+            "audit": {
+                "unique_id": "EAU-OGCY-RAHN",
+                "reference": "EA-00004",
+                "title": "Skid Steer Audit",
+                "active": true
+            },
+            "equipment": {
+                "unique_id": "EQP-LD1W-P4UP",
+                "equipment_id": "SS-8",
+                "name": "Bobcat E35"
+            },
+            "reason": {
+                "value": "not_at_expected_location",
+                "label": "Not found where Kabba expects it"
+            },
+            "follow_up_actions": "Call the last renter; check the Waverly yard.",
+            "responsible": {
+                "id": 11,
+                "name": "Yard Walker"
+            },
+            "due_date": "2026-12-08",
+            "overdue": false,
+            "task_id": 4,
+            "task_open": true,
+            "circumstances": "Unable to establish actual location.",
+            "attempted": "Walked the Bon Aqua lot and the wash bay.",
+            "opened_at": "2026-12-07T21:29:17+00:00",
+            "opened_by": {
+                "id": 12,
+                "name": "John Yard"
+            },
+            "adopted_legacy": false,
+            "original": {
+                "location_label": "Waverly",
+                "status_label": "Available",
+                "order_number": null,
+                "customer_name": null,
+                "seen_at": null
+            },
+            "current": {
+                "location_label": "Waverly",
+                "kind": "store",
+                "store_id": 8,
+                "status_label": "Available",
+                "expected_key": "store:8"
+            },
+            "departed_reason": null,
+            "task": {
+                "id": 4,
+                "title": "Locate Equipment — SS-8",
+                "status": "open",
+                "status_label": "Open",
+                "assigned_to": {
+                    "id": 11,
+                    "name": "Yard Walker"
+                }
+            },
+            "task_unavailable": false,
+            "loss_determination": null,
+            "resolution": null,
+            "history": [
+                {
+                    "id": 20,
+                    "type": "unresolved",
+                    "label": "Moved to Unresolved",
+                    "detail": "Original expected location: Waverly",
+                    "notes": "Unable to establish actual location.",
+                    "at": "2026-12-07T21:29:17+00:00",
+                    "by": {
+                        "id": 12,
+                        "name": "John Yard"
+                    },
+                    "entered_by": {
+                        "id": 10,
+                        "name": "Terminal Account"
+                    }
+                },
+                {
+                    "id": 21,
+                    "type": "investigation_task_linked",
+                    "label": "Investigation Task Linked",
+                    "detail": "Task #4",
+                    "notes": "Task #4 created: \"Locate Equipment — SS-8\", assigned to Yard Walker, due Dec 8, 2026.",
+                    "at": "2026-12-07T21:29:17+00:00",
+                    "by": {
+                        "id": 12,
+                        "name": "John Yard"
+                    },
+                    "entered_by": {
+                        "id": 10,
+                        "name": "Terminal Account"
+                    }
+                },
+                {
+                    "id": 24,
+                    "type": "investigation_note",
+                    "label": "Investigation Note",
+                    "detail": null,
+                    "notes": "Called the driver.",
+                    "at": "2026-12-07T21:29:17+00:00",
+                    "by": {
+                        "id": 12,
+                        "name": "John Yard"
+                    },
+                    "entered_by": null
+                }
+            ],
+            "can": {
+                "add_entry": true,
+                "reassign": false,
+                "resolve": true,
+                "replace_task": false,
+                "resolve_lost_stolen": false
+            },
+            "entry_kinds": [
+                {
+                    "value": "investigation_action",
+                    "label": "Action Taken"
+                },
+                {
+                    "value": "investigation_finding",
+                    "label": "Finding"
+                },
+                {
+                    "value": "investigation_note",
+                    "label": "Investigation Note"
+                }
+            ],
+            "options": {
+                "unresolved_reasons": [
+                    {
+                        "value": "customer_unconfirmed",
+                        "label": "Customer location could not be confirmed"
+                    },
+                    {
+                        "value": "identity_uncertain",
+                        "label": "Equipment ID / identity cannot be confirmed"
+                    },
+                    {
+                        "value": "not_found_anywhere",
+                        "label": "Not found at any location checked"
+                    },
+                    {
+                        "value": "not_at_expected_location",
+                        "label": "Not found where Kabba expects it"
+                    },
+                    {
+                        "value": "off_site_unconfirmed",
+                        "label": "Off-Site location could not be confirmed"
+                    },
+                    {
+                        "value": "other",
+                        "label": "Other"
+                    }
+                ],
+                "verification_methods": [
+                    {
+                        "value": "customer_confirmed",
+                        "label": "Confirmed with the customer"
+                    },
+                    {
+                        "value": "employee_report",
+                        "label": "Employee / driver report"
+                    },
+                    {
+                        "value": "gps_telematics",
+                        "label": "GPS / telematics"
+                    },
+                    {
+                        "value": "documentation",
+                        "label": "Order, delivery or supplier documentation"
+                    },
+                    {
+                        "value": "photo_video",
+                        "label": "Photo or video evidence"
+                    },
+                    {
+                        "value": "physical_inspection",
+                        "label": "Physically inspected"
+                    },
+                    {
+                        "value": "other",
+                        "label": "Other (explain in notes)"
+                    }
+                ],
+                "location_types": [
+                    {
+                        "value": "store",
+                        "label": "Store"
+                    },
+                    {
+                        "value": "customer",
+                        "label": "Customer Location"
+                    },
+                    {
+                        "value": "off_site",
+                        "label": "Off-Site"
+                    }
+                ]
+            },
+            "stores": [
+                {
+                    "id": 7,
+                    "name": "Bon Aqua"
+                },
+                {
+                    "id": 8,
+                    "name": "Waverly"
+                }
+            ],
+            "employees": [
+                {
+                    "id": 12,
+                    "name": "John Yard"
+                },
+                {
+                    "id": 10,
+                    "name": "Terminal Account"
+                },
+                {
+                    "id": 11,
+                    "name": "Yard Walker"
+                }
+            ]
+        }
+    },
+    "request_id": "47792191-4d56-46f0-9dbf-d31ddb73729c"
+}

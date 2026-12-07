@@ -10,7 +10,8 @@
 //    A  Home tile / list / board landing, canonical sort, filters, search (read-only)
 //    B  scrolling smoothness (XCTOSSignpost scroll metrics)
 //    C  write flows on STAGING data: one-tap verify, Verified By override,
-//       Location Mismatch → Verify & Move, Mark Unresolved, Move Off-Site form
+//       Found Elsewhere → Verified — Discrepancy (nothing moved), Move to
+//       Unresolved with the full investigation form (1.0.33, contract 2)
 //    D  pull to refresh, background → foreground, 30 s refresh with a
 //       colleague's verification arriving — the list must not jump
 //    E  real Airplane Mode (Control Center): an audit action says nothing
@@ -18,7 +19,7 @@
 //       was queued — the unit still needs verification
 //    F  server unreachable drill (opt-in, KABBA_SERVER_DRILL=1): the Mac stops
 //       Laravel when it sees the marker request, restarts it 20 s later
-//    G  Off-Site form keyboard flow (Return walks the fields; Cancel moves nothing)
+//    G  Move to Unresolved form keyboard flow (Done clears the keyboard; Cancel records nothing)
 //    P  PRODUCTION smoke on a Release build with the session already signed in on
 //       the phone — read-only walkthrough (P1) and offline wording (P2, then Z)
 //
@@ -168,51 +169,37 @@ final class EquipmentAuditDeviceAcceptanceUITests: XCTestCase {
         XCTAssertFalse(detail(of: "TAK-SS-12").contains("By Billy"), "only that unit")
         shoot("C3-override-one-unit")
 
-        // A Waverly unit standing in Bon Aqua: explicit mismatch, then the canonical move.
+        // A Waverly unit standing in Bon Aqua: recorded where it was found — never moved.
         search("SS-88")
         tap(app.buttons["equipmentAudit.verify.SS-88"])
-        let mismatch = app.alerts["Location Mismatch"]
-        XCTAssertTrue(mismatch.waitForExistence(timeout: 10))
-        XCTAssertTrue(mismatch.staticTexts.matching(NSPredicate(format: "label CONTAINS 'Verified By: John Yard'")).firstMatch.exists)
-        shoot("C4-mismatch")
-        mismatch.buttons["Verify & Move to Bon Aqua"].tap()
-        waitForState("SS-88", "Verified")
+        let found = app.alerts["Found Elsewhere"]
+        XCTAssertTrue(found.waitForExistence(timeout: 10))
+        XCTAssertTrue(found.staticTexts.matching(NSPredicate(format: "label CONTAINS 'Verified By: John Yard'")).firstMatch.exists)
+        XCTAssertFalse(found.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Verify & Move'")).firstMatch.exists)
+        shoot("C4-found-elsewhere")
+        found.buttons["Record Where It Was Found…"].tap()
+        pick("equipmentAudit.form.verification_method", "Physically inspected")
+        shoot("C5-where-found-form")
+        tap(app.buttons["equipmentAudit.form.submit"])
+        waitForState("SS-88", "Verified — Discrepancy")
         clearSearch()
 
-        // Mark Unresolved: note required.
+        // Move to Unresolved: the full investigation documentation, typed with the keyboard up.
         tap(app.buttons["equipmentAudit.more.TAK-SS-9"])
-        choose("Mark Unresolved…")
-        let note = app.alerts["Mark Unresolved"]
-        XCTAssertTrue(note.waitForExistence(timeout: 5))
-        XCTAssertFalse(note.buttons["Mark Unresolved"].isEnabled)
-        note.textFields.firstMatch.tap()
-        note.textFields.firstMatch.typeText("Not on the Bon Aqua lot; checking with Waverly.")
-        shoot("C5-unresolved-note-keyboard")
-        note.buttons["Mark Unresolved"].tap()
+        choose("Move to Unresolved…")
+        XCTAssertTrue(app.buttons["equipmentAudit.form.submit"].waitForExistence(timeout: 10))
+        pick("equipmentAudit.form.reason", "Not found where Kabba expects it")
+        typeIntoView("equipmentAudit.form.notes", "Not on the Bon Aqua lot.")
+        shoot("C6-unresolved-keyboard")
+        typeIntoView("equipmentAudit.form.attempted", "Walked the lot and the wash bay.")
+        typeIntoView("equipmentAudit.form.follow_up_actions", "Check with Waverly.")
+        pick("equipmentAudit.form.responsible_employee_id", "John Yard")
+        tap(app.buttons["equipmentAudit.form.due_date"])
+        tap(app.buttons["equipmentAudit.date.done"])
+        shoot("C7-unresolved-form")
+        tap(app.buttons["equipmentAudit.form.submit"])
         waitForState("TAK-SS-9", "Unresolved")
-
-        // Move Off-Site: supplier picker, reason and notes with the keyboard up.
-        search("TAK-SS-3")
-        tap(app.buttons["equipmentAudit.more.TAK-SS-3"])
-        choose("Move Off-Site…")
-        XCTAssertTrue(app.buttons["equipmentAudit.offSite.submit"].waitForExistence(timeout: 20))
-        shoot("C6-off-site-form")
-        app.buttons["equipmentAudit.offSite.supplier"].tap()
-        XCTAssertTrue(app.tables["equipmentAudit.picker"].waitForExistence(timeout: 5))
-        app.tables["equipmentAudit.picker"].staticTexts["Parman Tractor"].tap()
-        let reason = app.textFields["equipmentAudit.offSite.reason"]
-        reason.tap(); reason.typeText("Hydraulic hose repair")
-        shoot("C7-off-site-reason-keyboard")
-        let notes = app.textFields["equipmentAudit.offSite.notes"]
-        if !notes.isHittable { app.swipeUp() }
-        notes.tap(); notes.typeText("Back by Friday")
-        shoot("C8-off-site-notes-keyboard")
-        app.keyboards.buttons.matching(NSPredicate(format: "label ==[c] 'return' OR label ==[c] 'done'")).firstMatch.tap()
-        tap(app.buttons["equipmentAudit.offSite.submit"])
-        waitForState("TAK-SS-3", "Verified")
-        XCTAssertTrue(app.staticTexts["Off-Site — No Section Auditor"].waitForExistence(timeout: 10))
-        shoot("C9-moved-off-site")
-        clearSearch()
+        shoot("C8-unresolved-with-task")
     }
 
     // MARK: - D. Refresh, background, the 30 s refresh with a colleague's work
@@ -314,25 +301,22 @@ final class EquipmentAuditDeviceAcceptanceUITests: XCTestCase {
         shoot("F2-server-back")
     }
 
-    // MARK: - G. Off-Site form keyboard flow (opens the form, cancels — no movement)
+    // MARK: - G. Move to Unresolved form keyboard flow (opens the form, cancels — nothing recorded)
 
-    func test_G_off_site_form_keyboard_flow() {
+    func test_G_unresolved_form_keyboard_flow() {
         signIn("john@audit.local")
         openSkidAudit()
         search("TAK-SS-5")
         tap(app.buttons["equipmentAudit.more.TAK-SS-5"])
-        choose("Move Off-Site…")
-        XCTAssertTrue(app.buttons["equipmentAudit.offSite.submit"].waitForExistence(timeout: 20))
-        let reason = app.textFields["equipmentAudit.offSite.reason"]
-        reason.tap()
-        reason.typeText("Hydraulic hose repair\n")          // Return → Notes
-        let notes = app.textFields["equipmentAudit.offSite.notes"]
-        XCTAssertTrue(waitFor { (notes.value(forKey: "hasKeyboardFocus") as? Bool) == true }, "Return moved to Notes")
-        notes.typeText("Back by Friday\n")                  // Done → keyboard away
+        choose("Move to Unresolved…")
+        XCTAssertTrue(app.buttons["equipmentAudit.form.submit"].waitForExistence(timeout: 20))
+        typeIntoView("equipmentAudit.form.notes", "Hydraulic hose repair")
         XCTAssertTrue(waitFor { self.app.keyboards.count == 0 }, "Done puts the keyboard away")
-        XCTAssertTrue(app.buttons["equipmentAudit.offSite.submit"].isHittable, "Move Off-Site is clear to tap")
-        shoot("G1-off-site-keyboard-done")
-        app.navigationBars.buttons.element(boundBy: 0).tap()   // Cancel — nothing moved
+        let submit = app.buttons["equipmentAudit.form.submit"]
+        for _ in 0..<4 where !submit.isHittable { app.swipeUp() }
+        XCTAssertTrue(submit.isHittable, "Move to Unresolved is clear to tap")
+        shoot("G1-unresolved-keyboard-done")
+        app.navigationBars.buttons.element(boundBy: 0).tap()   // Cancel — nothing recorded
         XCTAssertTrue(app.cells["equipmentAudit.row.TAK-SS-5"].waitForExistence(timeout: 10))
         XCTAssertEqual(detailState("TAK-SS-5"), "Needs Verification")
     }
@@ -340,7 +324,7 @@ final class EquipmentAuditDeviceAcceptanceUITests: XCTestCase {
     // MARK: - P. Production smoke (Release build, the session signed in on the phone)
     //
     // Harness-free — no launch arguments, so it runs on a Release build — and
-    // read-only: filters, search and the Off-Site form are opened and dismissed,
+    // read-only: filters, search and a row menu are opened and dismissed,
     // nothing is submitted. P2 taps Verify only after proving the phone has no
     // connection (Equipment Audit never queues), then Z restores the network —
     // run P2 and Z in ONE invocation (a reinstalled runner cannot launch offline).
@@ -388,33 +372,22 @@ final class EquipmentAuditDeviceAcceptanceUITests: XCTestCase {
         }
         clearSearch()
 
-        // Off-Site form: open it from the first unit that offers it, look, Cancel.
-        var opened = false
-        for candidate in rows.allElementsBoundByIndex.prefix(8) where !opened {
+        // A row menu: what this server offers, and never a flow that moves equipment.
+        for candidate in rows.allElementsBoundByIndex.prefix(8) {
             let unit = String(candidate.identifier.dropFirst("equipmentAudit.row.".count))
             let more = app.buttons["equipmentAudit.more.\(unit)"]
             guard more.exists, more.isHittable else { continue }
-            let stateBefore = detailState(unit)
             more.tap()
-            let item = app.sheets.buttons["Move Off-Site…"]
-            if item.waitForExistence(timeout: 4) {
-                choose("Move Off-Site…")
-                XCTAssertTrue(app.buttons["equipmentAudit.offSite.submit"].waitForExistence(timeout: 20), "the Off-Site form opened")
-                XCTAssertTrue(app.descendants(matching: .any)["equipmentAudit.offSite.source"].exists, "Drivable Supplier / Manual Entry")
-                XCTAssertTrue(app.textFields["equipmentAudit.offSite.reason"].exists, "Reason")
-                XCTAssertTrue(app.textFields["equipmentAudit.offSite.notes"].exists, "Notes")
-                note("off-site form for \(unit)")
-                shoot("P7-off-site-form")
-                app.navigationBars.buttons.element(boundBy: 0).tap()        // Cancel — nothing moved
-                XCTAssertTrue(app.cells["equipmentAudit.row.\(unit)"].waitForExistence(timeout: 10))
-                XCTAssertEqual(detailState(unit), stateBefore, "cancelling changed nothing")
-                opened = true
-            } else {
-                app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.04)).tap()   // dismiss the menu
-                sleep(1)
-            }
+            guard app.sheets.firstMatch.waitForExistence(timeout: 4) else { continue }
+            let titles = app.sheets.buttons.allElementsBoundByIndex.map(\.label)
+            note("menu for \(unit): \(titles)")
+            XCTAssertFalse(titles.contains { $0.hasPrefix("Move Off-Site") || $0.hasPrefix("Verify & Move") || $0.hasPrefix("Return On-Site") },
+                           "the audit never moves equipment")
+            shoot("P7-row-menu")
+            if app.sheets.buttons["Cancel"].exists { app.sheets.buttons["Cancel"].tap() }
+            else { app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.04)).tap() }
+            break
         }
-        if !opened { note("no unit on screen offers Move Off-Site (permission or location)") }
     }
 
     func test_P2_production_offline_wording() throws {
@@ -506,6 +479,25 @@ final class EquipmentAuditDeviceAcceptanceUITests: XCTestCase {
     }
 
     // MARK: - Helpers
+
+    /// Opens a form choice and picks an option.
+    private func pick(_ id: String, _ option: String) {
+        tap(app.buttons[id])
+        let picker = app.tables["equipmentAudit.picker"]
+        XCTAssertTrue(picker.waitForExistence(timeout: 5), "picker for \(id)")
+        XCTAssertTrue(picker.staticTexts[option].waitForExistence(timeout: 5), "\(option) not offered")
+        picker.staticTexts[option].tap()
+        XCTAssertTrue(waitFor { self.app.buttons[id].label.hasPrefix(option) })
+    }
+
+    /// Types into a multi-line form field, then puts the keyboard away (its toolbar's Done).
+    private func typeIntoView(_ id: String, _ text: String) {
+        let view = app.textViews[id]
+        tap(view)
+        view.typeText(text)
+        if app.toolbars.buttons["Done"].exists { app.toolbars.buttons["Done"].tap() }
+        else if app.keyboards.buttons["Done"].exists { app.keyboards.buttons["Done"].tap() }
+    }
 
     private var table: XCUIElement { app.tables["equipmentAudit.rows"] }
 

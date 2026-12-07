@@ -1,9 +1,9 @@
 {
     "success": false,
-    "message": "Location Discrepancy — System Location: Bon Aqua, Observed Location: Waverly. Confirm how to record it.",
+    "message": "Location Discrepancy — System Location: Bon Aqua, Observed Location: Waverly. Confirm to record it as Verified — Discrepancy; nothing in Kabba is changed.",
     "error": {
         "code": "DISCREPANCY_CONFIRMATION_REQUIRED",
-        "message": "Location Discrepancy — System Location: Bon Aqua, Observed Location: Waverly. Confirm how to record it.",
+        "message": "Location Discrepancy — System Location: Bon Aqua, Observed Location: Waverly. Confirm to record it as Verified — Discrepancy; nothing in Kabba is changed.",
         "retryable": false,
         "context": {
             "system_location": "Bon Aqua",
@@ -11,5 +11,5 @@
         }
     },
     "errors": [],
-    "request_id": "7432e96f-d0d4-49bd-bc35-42766b5558d8"
+    "request_id": "d0a53584-b070-4cd5-a9eb-2ebdf2119cd5"
 }

@@ -1,16 +1,31 @@
 {
     "success": false,
-    "message": "A note is required to mark equipment Unresolved.",
+    "message": "Describe the circumstances. (and 5 more errors)",
     "error": {
         "code": "VALIDATION_FAILED",
-        "message": "A note is required to mark equipment Unresolved.",
+        "message": "Describe the circumstances. (and 5 more errors)",
         "retryable": false
     },
     "errors": {
         "notes": [
-            "A note is required to mark equipment Unresolved."
+            "Describe the circumstances."
+        ],
+        "reason": [
+            "Choose why the equipment cannot be accounted for."
+        ],
+        "attempted": [
+            "Describe what has already been checked or attempted."
+        ],
+        "follow_up_actions": [
+            "Describe the follow-up actions required."
+        ],
+        "responsible_employee_id": [
+            "Choose the employee responsible for the investigation."
+        ],
+        "due_date": [
+            "Choose the investigation due date."
         ]
     },
     "error_code": "VALIDATION_FAILED",
-    "request_id": "bac66080-0815-42f1-96ac-09d70d957d0c"
+    "request_id": "0d8af09b-d375-4cbc-83c2-38512c20f0ca"
 }

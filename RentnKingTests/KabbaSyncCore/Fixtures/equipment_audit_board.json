@@ -2,7 +2,7 @@
     "success": true,
     "data": {
         "audit": {
-            "unique_id": "EAU-RKUD-ZBYH",
+            "unique_id": "EAU-ES8M-MYOA",
             "reference": "EA-00002",
             "title": "Skid Steer Audit",
             "category": {
@@ -10,7 +10,7 @@
                 "title": "Skid Steer"
             },
             "status": "active",
-            "started_at": "2026-10-05T11:17:53+00:00",
+            "started_at": "2026-12-07T21:29:17+00:00",
             "lead": {
                 "id": 5,
                 "name": "Yard Walker"
@@ -19,18 +19,24 @@
                 "total": 7,
                 "verified": 1,
                 "needs_verification": 5,
-                "unresolved": 1
+                "unresolved": 1,
+                "discrepancies": 0,
+                "percentage": 14.29
             },
             "completion": {
                 "ready": false,
                 "needs_verification": 5,
                 "unresolved": 1,
+                "can_complete": false,
+                "can_close_incomplete": false,
+                "blocked_by_unresolved": true,
+                "blocked_reason": "Audit Closure Blocked — there is 1 unresolved equipment investigation that must be resolved before this audit can be completed or closed incomplete.",
                 "complete_on": "web"
             }
         },
         "me": {
             "id": 6,
-            "unique_id": "PER-BJXC-ZSJN",
+            "unique_id": "PER-KLG3-PNAC",
             "name": "John Yard",
             "is_employee": true
         },
@@ -38,11 +44,86 @@
             "view": true,
             "start": true,
             "verify": true,
-            "correct_location": true,
             "complete": true,
             "history": true,
             "assign_lead": true,
-            "assign_work": true
+            "assign_work": true,
+            "correct_location": false
+        },
+        "capabilities": {
+            "contract": 2
+        },
+        "options": {
+            "unresolved_reasons": [
+                {
+                    "value": "customer_unconfirmed",
+                    "label": "Customer location could not be confirmed"
+                },
+                {
+                    "value": "identity_uncertain",
+                    "label": "Equipment ID / identity cannot be confirmed"
+                },
+                {
+                    "value": "not_found_anywhere",
+                    "label": "Not found at any location checked"
+                },
+                {
+                    "value": "not_at_expected_location",
+                    "label": "Not found where Kabba expects it"
+                },
+                {
+                    "value": "off_site_unconfirmed",
+                    "label": "Off-Site location could not be confirmed"
+                },
+                {
+                    "value": "other",
+                    "label": "Other"
+                }
+            ],
+            "verification_methods": [
+                {
+                    "value": "customer_confirmed",
+                    "label": "Confirmed with the customer"
+                },
+                {
+                    "value": "employee_report",
+                    "label": "Employee / driver report"
+                },
+                {
+                    "value": "gps_telematics",
+                    "label": "GPS / telematics"
+                },
+                {
+                    "value": "documentation",
+                    "label": "Order, delivery or supplier documentation"
+                },
+                {
+                    "value": "photo_video",
+                    "label": "Photo or video evidence"
+                },
+                {
+                    "value": "physical_inspection",
+                    "label": "Physically inspected"
+                },
+                {
+                    "value": "other",
+                    "label": "Other (explain in notes)"
+                }
+            ],
+            "location_types": [
+                {
+                    "value": "store",
+                    "label": "Store"
+                },
+                {
+                    "value": "customer",
+                    "label": "Customer Location"
+                },
+                {
+                    "value": "off_site",
+                    "label": "Off-Site"
+                }
+            ]
         },
         "my_section_keys": [
             "store:3",
@@ -63,13 +144,15 @@
                     "total": 4,
                     "verified": 1,
                     "needs_verification": 3,
-                    "unresolved": 0
+                    "unresolved": 0,
+                    "discrepancies": 0,
+                    "percentage": 25
                 },
                 "unresolved_elsewhere": 0,
                 "rows": [
                     {
                         "equipment": {
-                            "unique_id": "EQP-1ZCX-JRQ2",
+                            "unique_id": "EQP-0F6V-WOWX",
                             "equipment_id": "SS-1",
                             "name": "Bobcat S70",
                             "status": {
@@ -87,6 +170,7 @@
                         },
                         "state": "verified",
                         "state_label": "Verified — Bon Aqua",
+                        "indicator": "verified",
                         "verification": {
                             "type": "physical",
                             "observed_label": "Bon Aqua",
@@ -98,8 +182,14 @@
                                 "id": 4,
                                 "name": "Terminal Account"
                             },
-                            "at": "2026-10-05T11:17:53+00:00",
+                            "at": "2026-12-07T21:29:17+00:00",
                             "location_corrected": false,
+                            "discrepancy": false,
+                            "method": null,
+                            "method_label": null,
+                            "location_type": "store",
+                            "expected_label": "Bon Aqua",
+                            "investigation_resolved": false,
                             "notes": null
                         },
                         "unresolved": null,
@@ -118,12 +208,16 @@
                             "correct_location": false,
                             "move_off_site": false,
                             "mark_unresolved": false,
+                            "observe": false,
+                            "move_to_unresolved": true,
+                            "open_investigation": false,
+                            "view_investigation": false,
                             "change_verifier": false
                         }
                     },
                     {
                         "equipment": {
-                            "unique_id": "EQP-3ZFB-NYJD",
+                            "unique_id": "EQP-UVPR-UM3J",
                             "equipment_id": "TAK-SS-14",
                             "name": "Cab - Tak TL8",
                             "status": {
@@ -141,6 +235,7 @@
                         },
                         "state": "needs_verification",
                         "state_label": "Needs Verification",
+                        "indicator": "needs_verification",
                         "verification": null,
                         "unresolved": null,
                         "path": null,
@@ -154,16 +249,20 @@
                         "actions": {
                             "verify": true,
                             "verify_type": "physical",
-                            "found_at_store": true,
-                            "correct_location": true,
-                            "move_off_site": true,
-                            "mark_unresolved": true,
+                            "found_at_store": false,
+                            "correct_location": false,
+                            "move_off_site": false,
+                            "mark_unresolved": false,
+                            "observe": true,
+                            "move_to_unresolved": true,
+                            "open_investigation": false,
+                            "view_investigation": false,
                             "change_verifier": true
                         }
                     },
                     {
                         "equipment": {
-                            "unique_id": "EQP-ROPF-BRIF",
+                            "unique_id": "EQP-WFWB-CQM1",
                             "equipment_id": "TAK-SS-16",
                             "name": "Cab - Tak TL8",
                             "status": {
@@ -181,6 +280,7 @@
                         },
                         "state": "needs_verification",
                         "state_label": "Needs Verification",
+                        "indicator": "needs_verification",
                         "verification": null,
                         "unresolved": null,
                         "path": null,
@@ -194,16 +294,20 @@
                         "actions": {
                             "verify": true,
                             "verify_type": "physical",
-                            "found_at_store": true,
-                            "correct_location": true,
-                            "move_off_site": true,
-                            "mark_unresolved": true,
+                            "found_at_store": false,
+                            "correct_location": false,
+                            "move_off_site": false,
+                            "mark_unresolved": false,
+                            "observe": true,
+                            "move_to_unresolved": true,
+                            "open_investigation": false,
+                            "view_investigation": false,
                             "change_verifier": true
                         }
                     },
                     {
                         "equipment": {
-                            "unique_id": "EQP-L4VU-PQ9E",
+                            "unique_id": "EQP-WPME-3CNJ",
                             "equipment_id": "SS-9",
                             "name": "Kubota SVL75",
                             "status": {
@@ -221,6 +325,7 @@
                         },
                         "state": "needs_verification",
                         "state_label": "Needs Verification",
+                        "indicator": "needs_verification",
                         "verification": null,
                         "unresolved": null,
                         "path": null,
@@ -234,10 +339,14 @@
                         "actions": {
                             "verify": true,
                             "verify_type": "physical",
-                            "found_at_store": true,
-                            "correct_location": true,
-                            "move_off_site": true,
-                            "mark_unresolved": true,
+                            "found_at_store": false,
+                            "correct_location": false,
+                            "move_off_site": false,
+                            "mark_unresolved": false,
+                            "observe": true,
+                            "move_to_unresolved": true,
+                            "open_investigation": false,
+                            "view_investigation": false,
                             "change_verifier": true
                         }
                     }
@@ -254,7 +363,9 @@
                     "total": 0,
                     "verified": 0,
                     "needs_verification": 0,
-                    "unresolved": 0
+                    "unresolved": 0,
+                    "discrepancies": 0,
+                    "percentage": 0
                 },
                 "unresolved_elsewhere": 1,
                 "rows": []
@@ -270,13 +381,15 @@
                     "total": 1,
                     "verified": 0,
                     "needs_verification": 1,
-                    "unresolved": 0
+                    "unresolved": 0,
+                    "discrepancies": 0,
+                    "percentage": 0
                 },
                 "unresolved_elsewhere": 0,
                 "rows": [
                     {
                         "equipment": {
-                            "unique_id": "EQP-THUZ-ZEVG",
+                            "unique_id": "EQP-QJBS-WLCV",
                             "equipment_id": "SS-110",
                             "name": "Cat 259D3",
                             "status": {
@@ -294,6 +407,7 @@
                         },
                         "state": "needs_verification",
                         "state_label": "Needs Verification",
+                        "indicator": "needs_verification",
                         "verification": null,
                         "unresolved": null,
                         "path": null,
@@ -303,7 +417,7 @@
                         "rental": {
                             "order_number": "77002",
                             "customer_name": "Jane Renter",
-                            "due_back": "2026-10-08",
+                            "due_back": "2026-12-10",
                             "overdue": false
                         },
                         "actions": {
@@ -312,7 +426,11 @@
                             "found_at_store": false,
                             "correct_location": false,
                             "move_off_site": false,
-                            "mark_unresolved": true,
+                            "mark_unresolved": false,
+                            "observe": true,
+                            "move_to_unresolved": true,
+                            "open_investigation": false,
+                            "view_investigation": false,
                             "change_verifier": true
                         }
                     }
@@ -329,13 +447,15 @@
                     "total": 1,
                     "verified": 0,
                     "needs_verification": 1,
-                    "unresolved": 0
+                    "unresolved": 0,
+                    "discrepancies": 0,
+                    "percentage": 0
                 },
                 "unresolved_elsewhere": 0,
                 "rows": [
                     {
                         "equipment": {
-                            "unique_id": "EQP-QB8C-V1WK",
+                            "unique_id": "EQP-9N76-7T0R",
                             "equipment_id": "SS-4",
                             "name": "Bobcat T66",
                             "status": {
@@ -353,6 +473,7 @@
                         },
                         "state": "needs_verification",
                         "state_label": "Needs Verification",
+                        "indicator": "needs_verification",
                         "verification": null,
                         "unresolved": null,
                         "path": null,
@@ -363,10 +484,14 @@
                         "actions": {
                             "verify": true,
                             "verify_type": "off_site",
-                            "found_at_store": true,
-                            "correct_location": true,
+                            "found_at_store": false,
+                            "correct_location": false,
                             "move_off_site": false,
-                            "mark_unresolved": true,
+                            "mark_unresolved": false,
+                            "observe": true,
+                            "move_to_unresolved": true,
+                            "open_investigation": false,
+                            "view_investigation": false,
                             "change_verifier": true
                         }
                     }
@@ -386,13 +511,15 @@
                     "total": 1,
                     "verified": 0,
                     "needs_verification": 0,
-                    "unresolved": 1
+                    "unresolved": 1,
+                    "discrepancies": 0,
+                    "percentage": 0
                 },
                 "unresolved_elsewhere": 0,
                 "rows": [
                     {
                         "equipment": {
-                            "unique_id": "EQP-W3XA-6HSC",
+                            "unique_id": "EQP-KGLO-GPCM",
                             "equipment_id": "SS-8",
                             "name": "Bobcat E35",
                             "status": {
@@ -409,7 +536,8 @@
                             "section_key": "store:4"
                         },
                         "state": "unresolved",
-                        "state_label": "Unresolved",
+                        "state_label": "Unresolved — Investigation Required",
+                        "indicator": "attention",
                         "verification": null,
                         "unresolved": {
                             "note": "Unable to establish actual location.",
@@ -417,12 +545,41 @@
                                 "id": 6,
                                 "name": "John Yard"
                             },
-                            "at": "2026-10-05T11:17:53+00:00",
-                            "system_then": "Waverly",
-                            "seen_at": "Bon Aqua"
+                            "at": "2026-12-07T21:29:17+00:00",
+                            "legacy": false,
+                            "departed_reason": null,
+                            "investigation": {
+                                "id": 2,
+                                "reference": "INV-00002",
+                                "status": "open",
+                                "audit": {
+                                    "unique_id": "EAU-ES8M-MYOA",
+                                    "reference": "EA-00002",
+                                    "title": "Skid Steer Audit",
+                                    "active": true
+                                },
+                                "equipment": {
+                                    "unique_id": "EQP-KGLO-GPCM",
+                                    "equipment_id": "SS-8",
+                                    "name": "Bobcat E35"
+                                },
+                                "reason": {
+                                    "value": "not_at_expected_location",
+                                    "label": "Not found where Kabba expects it"
+                                },
+                                "follow_up_actions": "Call the last renter; check the Waverly yard.",
+                                "responsible": {
+                                    "id": 5,
+                                    "name": "Yard Walker"
+                                },
+                                "due_date": "2026-12-08",
+                                "overdue": false,
+                                "task_id": 2,
+                                "task_open": true
+                            }
                         },
                         "path": "Waverly → Unresolved",
-                        "discrepancy": "System: Waverly · Observed: Bon Aqua",
+                        "discrepancy": null,
                         "verified_by_default": {
                             "id": 6,
                             "name": "John Yard"
@@ -430,13 +587,17 @@
                         "verifier_override": false,
                         "rental": null,
                         "actions": {
-                            "verify": true,
+                            "verify": false,
                             "verify_type": "physical",
-                            "found_at_store": true,
-                            "correct_location": true,
-                            "move_off_site": true,
+                            "found_at_store": false,
+                            "correct_location": false,
+                            "move_off_site": false,
                             "mark_unresolved": false,
-                            "change_verifier": true
+                            "observe": false,
+                            "move_to_unresolved": false,
+                            "open_investigation": false,
+                            "view_investigation": true,
+                            "change_verifier": false
                         }
                     }
                 ]
@@ -466,7 +627,7 @@
                 "name": "Yard Walker"
             }
         ],
-        "generated_at": "2026-10-05T11:17:53+00:00"
+        "generated_at": "2026-12-07T21:29:17+00:00"
     },
-    "request_id": "53ffd66b-c592-4bf3-b4c2-7dfafc7af42e"
+    "request_id": "4b993ef3-929c-458c-a20d-f3f8ccbc9585"
 }

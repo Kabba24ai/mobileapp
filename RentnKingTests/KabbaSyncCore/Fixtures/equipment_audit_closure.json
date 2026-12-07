@@ -1,0 +1,80 @@
+{
+    "success": true,
+    "data": {
+        "can_complete": false,
+        "can_close_incomplete": false,
+        "blocked_reason": "Audit Closure Blocked — there is 1 unresolved equipment investigation that must be resolved before this audit can be completed or closed incomplete.",
+        "summary": {
+            "total": 7,
+            "verified": 2,
+            "needs_verification": 4,
+            "unresolved": 1,
+            "discrepancies": 1,
+            "percentage": 28.57
+        },
+        "discrepancies": {
+            "found": 1,
+            "corrected": 0,
+            "open": 1
+        },
+        "needs_verification": [
+            {
+                "equipment_name": "Cab - Tak TL8",
+                "equipment_id": "TAK-SS-14",
+                "section": "Bon Aqua",
+                "responsible": null,
+                "due_date": null
+            },
+            {
+                "equipment_name": "Kubota SVL75",
+                "equipment_id": "SS-9",
+                "section": "Bon Aqua",
+                "responsible": null,
+                "due_date": null
+            },
+            {
+                "equipment_name": "Cat 259D3",
+                "equipment_id": "SS-110",
+                "section": "Customer Rentals",
+                "responsible": null,
+                "due_date": null
+            },
+            {
+                "equipment_name": "Bobcat T66",
+                "equipment_id": "SS-4",
+                "section": "Off-Site",
+                "responsible": null,
+                "due_date": null
+            }
+        ],
+        "unresolved": [
+            {
+                "equipment_name": "Bobcat E35",
+                "equipment_id": "SS-8",
+                "section": "Waverly",
+                "responsible": "Yard Walker",
+                "due_date": "2026-12-08"
+            }
+        ],
+        "lead": {
+            "id": 11,
+            "name": "Yard Walker"
+        },
+        "started_at": "2026-12-07T21:29:17+00:00",
+        "employees": [
+            {
+                "id": 12,
+                "name": "John Yard"
+            },
+            {
+                "id": 10,
+                "name": "Terminal Account"
+            },
+            {
+                "id": 11,
+                "name": "Yard Walker"
+            }
+        ]
+    },
+    "request_id": "5076884d-7f11-45de-ad95-b73708f7e93d"
+}

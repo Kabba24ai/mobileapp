@@ -1,0 +1,21 @@
+{
+    "success": false,
+    "message": "Audit Closure Blocked — 1 unresolved equipment investigation must be resolved before this audit can be closed incomplete: Bobcat E35 (SS-8).",
+    "error": {
+        "code": "AUDIT_HAS_UNRESOLVED",
+        "message": "Audit Closure Blocked — 1 unresolved equipment investigation must be resolved before this audit can be closed incomplete: Bobcat E35 (SS-8).",
+        "retryable": false,
+        "context": {
+            "unresolved": 1,
+            "units": [
+                {
+                    "equipment_name": "Bobcat E35",
+                    "equipment_id": "SS-8",
+                    "investigation_id": 4
+                }
+            ]
+        }
+    },
+    "errors": [],
+    "request_id": "e602cc14-0b7c-48b1-89b2-a2537e40ebb4"
+}

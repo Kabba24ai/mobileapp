@@ -5,7 +5,7 @@
         "event_id": 16,
         "replayed": false,
         "audit": {
-            "unique_id": "EAU-PECF-VKIB",
+            "unique_id": "EAU-RDXF-TOPR",
             "reference": "EA-00003",
             "title": "Skid Steer Audit",
             "category": {
@@ -13,7 +13,7 @@
                 "title": "Skid Steer"
             },
             "status": "active",
-            "started_at": "2026-10-05T11:17:53+00:00",
+            "started_at": "2026-12-07T21:29:17+00:00",
             "lead": {
                 "id": 8,
                 "name": "Yard Walker"
@@ -22,18 +22,24 @@
                 "total": 7,
                 "verified": 2,
                 "needs_verification": 4,
-                "unresolved": 1
+                "unresolved": 1,
+                "discrepancies": 0,
+                "percentage": 28.57
             },
             "completion": {
                 "ready": false,
                 "needs_verification": 4,
                 "unresolved": 1,
+                "can_complete": false,
+                "can_close_incomplete": false,
+                "blocked_by_unresolved": true,
+                "blocked_reason": "Audit Closure Blocked — there is 1 unresolved equipment investigation that must be resolved before this audit can be completed or closed incomplete.",
                 "complete_on": "web"
             }
         },
         "unit": {
             "equipment": {
-                "unique_id": "EQP-ZE36-AM1G",
+                "unique_id": "EQP-MCUL-RQ35",
                 "equipment_id": "TAK-SS-14",
                 "name": "Cab - Tak TL8",
                 "status": {
@@ -51,6 +57,7 @@
             },
             "state": "verified",
             "state_label": "Verified — Bon Aqua",
+            "indicator": "verified",
             "verification": {
                 "type": "physical",
                 "observed_label": "Bon Aqua",
@@ -59,8 +66,14 @@
                     "name": "John Yard"
                 },
                 "entered_by": null,
-                "at": "2026-10-05T11:17:53+00:00",
+                "at": "2026-12-07T21:29:17+00:00",
                 "location_corrected": false,
+                "discrepancy": false,
+                "method": null,
+                "method_label": null,
+                "location_type": "store",
+                "expected_label": "Bon Aqua",
+                "investigation_resolved": false,
                 "notes": null
             },
             "unresolved": null,
@@ -79,9 +92,14 @@
                 "correct_location": false,
                 "move_off_site": false,
                 "mark_unresolved": false,
+                "observe": false,
+                "move_to_unresolved": true,
+                "open_investigation": false,
+                "view_investigation": false,
                 "change_verifier": false
             }
-        }
+        },
+        "investigation": null
     },
-    "request_id": "fe5752c9-b793-4f9d-8247-1571f4e4102f"
+    "request_id": "6576183b-ad49-4de2-9757-bd7cebd0dfa4"
 }
