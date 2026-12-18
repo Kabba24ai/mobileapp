@@ -114,7 +114,19 @@ final class EquipmentDamageUITests: XCTestCase {
         tap(app.buttons["equipment.filter"])
         sleep(1)
         shoot(app, "23-damages-filter")
+        tap(app.buttons["equipment.paymentOutstanding"])
+        XCTAssertTrue(app.cells["equipment.row.TL-0021"].waitForExistence(timeout: 20))
+        sleep(1)
+        shoot(app, "33-damages-payment-outstanding")
+        XCTAssertFalse(app.cells["equipment.row.TL-0020"].exists, "a machine that still must be billed is not in it")
+        if app.buttons["equipment.paymentOutstanding"].exists == false { tap(app.buttons["equipment.filter"]) }
+        tap(app.buttons["equipment.filter.reset"])
+        sleep(1)
         tap(app.buttons["equipment.filter"])
+        search(app, "tl1")
+        sleep(1)
+        shoot(app, "34-search-by-equipment-id")
+        search(app, "TL-0001")
         tap(app.cells["equipment.row.TL-0001"])
         XCTAssertTrue(app.buttons["damage.finding.add.1"].waitForExistence(timeout: 20))
         sleep(2)
@@ -194,13 +206,15 @@ final class EquipmentDamageUITests: XCTestCase {
         mode("ok")
         app.terminate()
         // The app was closed with a report waiting: it is sent after the next start.
-        app.launch()
-        XCTAssertTrue(app.buttons["home.equipment"].waitForExistence(timeout: 60))
+        // (The test harness starts every launch at the sign-in page.)
+        let again = signIn(as: "yard@edm.test")
         sleep(8)
-        openDamages(app, "TL-0001", signedIn: true)
+        openDamages(again, "TL-0001", signedIn: true)
         sleep(4)
-        XCTAssertTrue(reach(app, app.staticTexts["Left track is loose"].firstMatch, tries: 14).exists, "the report that waited is in Kabba now")
-        shoot(app, "48-sent-after-restart")
+        shoot(again, "48-received-after-restart")
+        XCTAssertFalse(again.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS 'Not sent yet'")).firstMatch.exists, "nothing is waiting any more")
+        XCTAssertTrue(reach(again, again.staticTexts["Left track is loose"].firstMatch, tries: 14).exists, "the report that waited is in Kabba now")
+        shoot(again, "48b-sent-after-restart")
     }
 
     /// More about known damage, media for it, a part and the supplier preview.
@@ -209,6 +223,7 @@ final class EquipmentDamageUITests: XCTestCase {
         let app = signIn(as: "yard@edm.test")
         openDamages(app, "TL-0005")
         shoot(app, "49-story-monitor")
+        XCTAssertFalse(app.buttons["Manager actions"].exists, "an employee who is asked for a photo is no manager")
         back(app)
         search(app, "TL-0001")
         tap(app.cells["equipment.row.TL-0001"])
@@ -383,7 +398,39 @@ final class EquipmentDamageUITests: XCTestCase {
         tap(app.staticTexts["Start Delivery"].firstMatch)
         sleep(4)
         shoot(app, "85-delivery-checklist")
-        print(app.debugDescription)
+    }
+
+    /// The yard reports damage after the driver confirmed the machine: On My Way is refused, says why,
+    /// the map stays closed and the checklist is still there to send again later.
+    func testI_onMyWayRefused() {
+        mode("ok"); mode("clean")
+        let app = signIn(as: "driver@edm.test")
+        tap(app.buttons["home.dispatch"])
+        sleep(6)
+        tap(app.staticTexts.matching(identifier: "Start Delivery").element(boundBy: 1))
+        let confirm = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'assembly.' AND identifier ENDSWITH '.unit.available'")).firstMatch
+        tap(confirm)
+        sleep(2)
+        tap(app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'assembly.' AND identifier ENDSWITH '.continue'")).firstMatch)
+        sleep(3)
+        element(app, "driverChecklist.call.step.address").tap()
+        for _ in 0..<2 { tap(app.buttons["callWizard.primary"]); sleep(1) }
+        app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'callWizard.situation.'")).firstMatch.tap()
+        tap(app.buttons["callWizard.primary"])
+        sleep(2)
+        shoot(app, "86-ready-to-go")
+        mode("damaged")
+        let go = app.staticTexts["Load Map & Go"].firstMatch
+        XCTAssertTrue(reach(app, go).exists)
+        go.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+        let alert = app.alerts["This machine is on hold for damage"]
+        XCTAssertTrue(alert.waitForExistence(timeout: 15), "the driver is told why")
+        shoot(app, "87-on-my-way-refused")
+        alert.buttons.firstMatch.tap()
+        sleep(2)
+        XCTAssertEqual(app.state, .runningForeground, "no map was opened")
+        XCTAssertTrue(go.exists, "the checklist is still there")
+        shoot(app, "88-after-the-refusal")
     }
 
     // MARK: - Large text, dark phone, iPad: the same pages once more (run with the simulator set so)
@@ -492,6 +539,10 @@ final class EquipmentDamageUITests: XCTestCase {
         return app
     }
 
+    private func element(_ app: XCUIApplication, _ id: String) -> XCUIElement {
+        app.descendants(matching: .any).matching(identifier: id).firstMatch
+    }
+
     private func tap(_ element: XCUIElement, wait: TimeInterval = 20, file: StaticString = #filePath, line: UInt = #line) {
         XCTAssertTrue(element.waitForExistence(timeout: wait), "\(element) did not appear", file: file, line: line)
         element.tap()
@@ -500,6 +551,7 @@ final class EquipmentDamageUITests: XCTestCase {
     private func search(_ app: XCUIApplication, _ text: String) {
         let field = app.textFields["equipment.search"]
         tap(field)
+        if let old = field.value as? String, old != field.placeholderValue { field.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: old.count)) }
         field.typeText(text + "\n")
         sleep(2)
     }

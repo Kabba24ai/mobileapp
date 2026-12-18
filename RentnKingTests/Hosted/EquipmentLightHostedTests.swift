@@ -163,11 +163,14 @@ final class EquipmentLightHostedTests: XCTestCase {
         step.attempts.lastErrorCode = "DISPATCH_ASSIGNMENT_CHANGED"
         XCTAssertNil(DispatchDamageNotice.notice(for: delivery, operations: [step]), "another refusal is told as before")
         step.attempts.lastErrorCode = "DAMAGE_HOLD"
-        step.attempts.lastErrorMessage = "Skid Steer 70 (SK-0001) has open damage that keeps it off rent. It cannot leave until the damage is cleared."
+        step.attempts.lastErrorMessage = "Do not leave with SK-0001 Skid Steer 70. It has damage that keeps it off rent: Boom leaks (DMG-00007). Call the office. They can give you another machine, or a manager can clear the damage."
         let notice = try XCTUnwrap(DispatchDamageNotice.notice(for: delivery, operations: [step]))
         XCTAssertEqual(notice.title, "This machine is on hold for damage")
-        XCTAssertEqual(notice.lines.first, step.attempts.lastErrorMessage)
-        XCTAssertEqual(notice.lines.last, "Do not take it. Call the office.")
+        XCTAssertEqual(notice.lines, [step.attempts.lastErrorMessage], "Kabba's own sentence, once")
+        XCTAssertEqual(DispatchDamageNotice.alertText(refused: step).components(separatedBy: "Call the office").count, 2, "said once")
+        XCTAssertTrue(DispatchDamageNotice.alertText(refused: step).contains("On My Way was not recorded"))
+        step.attempts.lastErrorMessage = nil
+        XCTAssertEqual(DispatchDamageNotice.notice(for: delivery, operations: [step])?.lines.last, "Do not take it. Call the office.", "without a sentence from Kabba")
         XCTAssertNil(DispatchDamageNotice.notice(for: try row { $0["is_delivered"] = false; $0["unique_id"] = "ANOTHER" }, operations: [step]), "only that job")
         step.state = .synced
         XCTAssertNil(DispatchDamageNotice.notice(for: delivery, operations: [step]), "sent again and accepted")

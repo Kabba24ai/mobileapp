@@ -80,13 +80,21 @@ enum DispatchDamageNotice {
 
     private static func notice(refused op: SyncOperation) -> Notice {
         let why = DamageRejectionCatalog.dispatchHold(serverMessage: op.attempts.lastErrorMessage)
-        return Notice(title: why.headline, lines: [why.detail, "Do not take it. Call the office."])
+        return Notice(title: why.headline, lines: saysWhatToDo(op) ? [why.detail] : [why.detail, callTheOffice])
     }
 
     /// What the alert says under its title.
     static func alertText(refused op: SyncOperation) -> String {
         let why = DamageRejectionCatalog.dispatchHold(serverMessage: op.attempts.lastErrorMessage)
-        return "\(why.detail)\n\nOn My Way was not recorded. Do not take this machine. Call the office: they can clear it or give you another one. Then press Load Map & Go again."
+        return why.detail + (saysWhatToDo(op) ? "" : " " + callTheOffice)
+            + "\n\nOn My Way was not recorded. When the damage is cleared, press Load Map & Go again."
+    }
+
+    private static let callTheOffice = "Do not take it. Call the office."
+
+    /// Kabba's own sentence names the machine, the damage and the office; it is not said twice.
+    private static func saysWhatToDo(_ op: SyncOperation) -> Bool {
+        op.attempts.lastErrorMessage?.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty == false
     }
 
     // MARK: - Waiting for the answer before the map opens

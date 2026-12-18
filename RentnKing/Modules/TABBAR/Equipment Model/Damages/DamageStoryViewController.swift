@@ -320,7 +320,11 @@ final class DamageStoryViewController: UIViewController {
         })
         if finding.may(.addObservation) { buttons.append(LightButton("Add observation", size: 12, identifier: "damage.finding.observe.\(finding.id)") { [weak self] in self?.report(.observation(finding)) }) }
         card.add(LightButtonRow(buttons))
-        if !decisions(finding).isEmpty {
+        let choices = decisions(finding)
+        if choices.count == 1 {
+            // An employee who was asked for a photo may only say why there is none: no list, and no manager.
+            card.add(LightButton(choices[0].0, size: 13, identifier: "damage.finding.only.\(finding.id)") { [weak self] in self?.decide(choices[0].1) })
+        } else if !choices.isEmpty {
             card.add(LightButton("Manager actions", size: 13, identifier: "damage.finding.manage.\(finding.id)") { [weak self] in self?.manage(finding) })
         }
         return card
