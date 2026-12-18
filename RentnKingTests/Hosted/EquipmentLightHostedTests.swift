@@ -88,6 +88,90 @@ final class EquipmentLightHostedTests: XCTestCase {
         }
     }
 
+    // MARK: The largest text sizes
+
+    /// `make` gets its views while `size` is already the phone's text size.
+    private func laidOut(_ size: UIContentSizeCategory, _ make: (UIView) -> Void) -> UIView {
+        let parent = UIViewController(), child = UIViewController()
+        let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 393, height: 852))
+        window.rootViewController = parent
+        window.isHidden = false
+        parent.addChild(child)
+        parent.setOverrideTraitCollection(UITraitCollection(preferredContentSizeCategory: size), forChild: child)
+        child.view.frame = parent.view.bounds
+        parent.view.addSubview(child.view)
+        child.didMove(toParent: parent)
+        make(child.view)
+        window.layoutIfNeeded()
+        addTeardownBlock { window.isHidden = true }
+        return child.view
+    }
+
+    func testTheIDAndTheDateStandAtTheLeftAboveTheNameAtTheLargestTextSizes() throws {
+        for (size, stacked) in [(UIContentSizeCategory.large, false), (.accessibilityMedium, true), (.accessibilityExtraExtraExtraLarge, true)] {
+            let cell = EquipmentCardCell(style: .default, reuseIdentifier: nil)
+            let view = laidOut(size) { page in
+                cell.frame = CGRect(x: 0, y: 0, width: 393, height: 800)
+                page.addSubview(cell)
+                cell.show(EquipmentCard(code: "EX-0002", date: "12/18/2026", name: "Mini Excavator 40", detail: "Mini Excavators", badges: []))
+            }
+            func frame(_ text: String) throws -> (UILabel, CGRect) {
+                let label = try XCTUnwrap(view.allSubviews.compactMap { $0 as? UILabel }.first { $0.text == text }, text)
+                return (label, label.convert(label.bounds, to: view))
+            }
+            let (_, code) = try frame("EX-0002"), (date, day) = try frame("12/18/2026"), (_, name) = try frame("Mini Excavator 40")
+            XCTAssertEqual(code.minX, name.minX, accuracy: 1, "the ID begins where the name begins at \(size.rawValue)")
+            if stacked {
+                XCTAssertEqual(day.minX, name.minX, accuracy: 1, "the date too")
+                XCTAssertGreaterThanOrEqual(day.minY, code.maxY, "the date is below the ID")
+                XCTAssertEqual(date.textAlignment, .natural)
+            } else {
+                XCTAssertGreaterThan(day.minX, code.maxX - 1, "the date is beside the ID")
+                XCTAssertEqual(date.textAlignment, .right)
+            }
+        }
+    }
+
+    func testLongWordsWrapInsteadOfBeingCutOff() throws {
+        let long = "Hydraulics and hoses · Hose, fitting or cylinder leaks"
+        for size in [UIContentSizeCategory.large, .extraExtraExtraLarge, .accessibilityExtraExtraExtraLarge] {
+            let badge = LightBadge("Open", tone: .amber)
+            let rows: [(String, UIView)] = [
+                ("beside a badge", LightSplitLine(UILabel.light(long, size: 12), badge, sideBySide: .top)),
+                ("in a closed list", LightSelect("Good, but it needs a closer look soon", name: "Engine", identifier: "x") {}),
+                ("beside a box", LightCheckbox("Show only equipment that is assigned now", isOn: true, identifier: "y") {}),
+            ]
+            for (place, row) in rows {
+                let card = LightCard()
+                card.add(row, UILabel.light("Hydraulic leak", size: 15, weight: .bold))
+                _ = laidOut(size) { page in
+                    card.translatesAutoresizingMaskIntoConstraints = false
+                    page.addSubview(card)
+                    NSLayoutConstraint.activate([card.leadingAnchor.constraint(equalTo: page.leadingAnchor), card.topAnchor.constraint(equalTo: page.topAnchor), card.widthAnchor.constraint(equalToConstant: 288)])
+                }
+                let words = try XCTUnwrap(row.allSubviews.compactMap { $0 as? UILabel }.first)
+                let needed = words.textRect(forBounds: CGRect(x: 0, y: 0, width: words.bounds.width, height: 2000), limitedToNumberOfLines: words.numberOfLines).height
+                XCTAssertGreaterThanOrEqual(words.bounds.height, needed - 1, "\(place) at \(size.rawValue), \(words.bounds.size)")
+                XCTAssertGreaterThan(words.bounds.width, 100, "\(place), not squeezed at \(size.rawValue)")
+            }
+            XCTAssertLessThanOrEqual(badge.frame.maxX, 262.5, "the badge stays inside the card at \(size.rawValue)")
+        }
+    }
+
+    func testARowOfFieldsTakesTheFullWidthWhenItIsStacked() {
+        for (size, stacked) in [(UIContentSizeCategory.large, false), (.accessibilityExtraExtraExtraLarge, true)] {
+            let row = LightButtonRow([LightButton("Category", size: 12) {}, LightButton("Product", size: 12) {}], spacing: 8)
+            row.sideBySide = .bottom
+            _ = laidOut(size) { page in
+                row.frame = CGRect(x: 0, y: 0, width: 345, height: 300)
+                page.addSubview(row)
+            }
+            XCTAssertEqual(row.axis, stacked ? .vertical : .horizontal)
+            XCTAssertEqual(row.alignment, stacked ? .fill : .bottom, "bottom is only for one row")
+            XCTAssertEqual(row.arrangedSubviews[0].frame.width, stacked ? 345 : 168.5, accuracy: 1)
+        }
+    }
+
     // MARK: The app around them stays dark
 
     func testTheStatusBarGoesBackWhenTheLastLightScreenLeaves() {

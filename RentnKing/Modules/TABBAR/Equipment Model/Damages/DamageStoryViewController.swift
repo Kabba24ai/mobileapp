@@ -278,7 +278,8 @@ final class DamageStoryViewController: UIViewController {
         card.accessibilityIdentifier = "damage.finding.\(finding.id)"
         let place = UILabel.light([finding.section, finding.question].compactMap { $0 }.joined(separator: " · "), size: 12, color: LightTheme.secondaryText)
         if (place.text ?? "").isEmpty { place.text = "Other / unknown" }
-        let top = UIStackView.light([place, LightBadge(finding.status.label, tone: finding.isOpen ? .amber : .green)], axis: .horizontal, spacing: 8, alignment: .top)
+        place.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
+        let top = LightSplitLine(place, LightBadge(finding.status.label, tone: finding.isOpen ? .amber : .green), sideBySide: .top)
         let title = UILabel.light(finding.headline, size: 15, weight: .bold)
         title.accessibilityTraits = .header
         card.add(top, title)

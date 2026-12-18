@@ -251,6 +251,11 @@ final class LightButton: UIButton {
 /// Buttons of equal width in one row; one below the other at the largest text sizes.
 final class LightButtonRow: UIStackView {
 
+    /// How they line up while they are in one row. One below the other, each takes the full width.
+    var sideBySide: UIStackView.Alignment = .fill {
+        didSet { arrange() }
+    }
+
     convenience init(_ buttons: [UIView], spacing: CGFloat = 6) {
         self.init(arrangedSubviews: buttons)
         self.spacing = spacing
@@ -261,6 +266,46 @@ final class LightButtonRow: UIStackView {
         let stacked = traitCollection.preferredContentSizeCategory.isAccessibilityCategory
         axis = stacked ? .vertical : .horizontal
         distribution = stacked ? .fill : .fillEqually
+        alignment = stacked ? .fill : sideBySide
+    }
+
+    override func traitCollectionDidChange(_ previous: UITraitCollection?) {
+        super.traitCollectionDidChange(previous)
+        arrange()
+    }
+}
+
+/// Words, and a date or a badge at the right; one below the other, at the left, at the largest text sizes.
+final class LightSplitLine: UIStackView {
+
+    private var words: UILabel?
+    private var end: UIView?
+    private var sideBySide: UIStackView.Alignment = .firstBaseline
+
+    convenience init(_ words: UILabel, _ end: UIView, sideBySide: UIStackView.Alignment) {
+        self.init(arrangedSubviews: [words, end])
+        self.words = words
+        self.end = end
+        self.sideBySide = sideBySide
+        spacing = 8
+        arrange()
+    }
+
+    private func arrange() {
+        let stacked = traitCollection.preferredContentSizeCategory.isAccessibilityCategory
+        axis = stacked ? .vertical : .horizontal
+        alignment = stacked ? .leading : sideBySide
+        (end as? UILabel)?.textAlignment = stacked ? .natural : .right
+    }
+
+    /// Beside a badge, UIKit keeps long words on one line and cuts them off, unless the label is told its width.
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        guard let words else { return }
+        let room = words.bounds.width
+        let wraps = axis == .horizontal && words.textRect(forBounds: CGRect(x: 0, y: 0, width: 10_000, height: 10_000), limitedToNumberOfLines: 1).width > room + 0.5
+        let width = wraps ? room : 0
+        if abs(words.preferredMaxLayoutWidth - width) > 0.5 { words.preferredMaxLayoutWidth = width }
     }
 
     override func traitCollectionDidChange(_ previous: UITraitCollection?) {

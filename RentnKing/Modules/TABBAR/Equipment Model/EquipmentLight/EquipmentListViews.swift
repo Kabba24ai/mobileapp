@@ -43,10 +43,10 @@ final class EquipmentCardCell: UITableViewCell {
     private let detail = UILabel.light(size: 12, color: LightTheme.secondaryText)
     private let note = UILabel.light(size: 12, color: LightTheme.text)
     private let badges = LightBadgeFlow()
-    private let first: UIStackView
+    private let first: LightSplitLine
 
     override init(style: UITableViewCell.CellStyle, reuseIdentifier: String?) {
-        first = .light([code, date], axis: .horizontal, spacing: 8, alignment: .firstBaseline)
+        first = LightSplitLine(code, date, sideBySide: .firstBaseline)
         super.init(style: style, reuseIdentifier: reuseIdentifier)
         backgroundColor = .clear
         selectionStyle = .none
@@ -58,7 +58,6 @@ final class EquipmentCardCell: UITableViewCell {
         card.pin(to: contentView, insets: UIEdgeInsets(top: 0, left: LightTheme.margin, bottom: 8, right: LightTheme.margin))
 
         code.setContentHuggingPriority(.defaultLow, for: .horizontal)
-        date.textAlignment = .right
         date.setContentHuggingPriority(.required, for: .horizontal)
         let words = UIStackView.light([first, name, detail, badges, note], spacing: 3)
         words.setCustomSpacing(6, after: detail)
@@ -87,7 +86,6 @@ final class EquipmentCardCell: UITableViewCell {
         note.text = row.note
         note.isHidden = (row.note ?? "").isEmpty
         badges.set(row.badges.map { LightBadge($0.text, tone: $0.tone) } + (row.billing.map { [LightBadge.billing($0)] } ?? []))
-        first.axis = traitCollection.preferredContentSizeCategory.isAccessibilityCategory ? .vertical : .horizontal
         accessibilityLabel = row.spoken
         accessibilityIdentifier = "equipment.row.\(row.code)"
     }
@@ -151,7 +149,7 @@ final class EquipmentFilterPanel: UIView {
         while index < fields.count {
             let pair = Array(fields[index..<min(index + 2, fields.count)])
             let row = LightButtonRow(pair.count == 2 ? pair : pair + [UIView()], spacing: 8)
-            row.alignment = row.axis == .horizontal ? .bottom : .fill
+            row.sideBySide = .bottom
             stack.addArrangedSubview(row)
             index += 2
         }
