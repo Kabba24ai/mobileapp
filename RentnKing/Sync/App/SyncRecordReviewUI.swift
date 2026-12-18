@@ -91,7 +91,7 @@ final class SyncRecordReviewViewController: UIViewController {
             }
             return
         }
-        let review = SyncRecordReview.of(op)
+        let review = SyncRecordReview.of(op, parents: op.dependsOn.compactMap { engine.operation(id: $0) })
 
         stack.addArrangedSubview(paragraph(review.title, font: theme.bold(19), color: theme.text))
         stack.addArrangedSubview(paragraph(stateLine(op, review), font: theme.bold(14),
@@ -114,6 +114,10 @@ final class SyncRecordReviewViewController: UIViewController {
             card.addArrangedSubview(paragraph("Saved on this phone. Sending is paused — \(action), and it sends to Kabba by itself.",
                                               font: theme.regular(15), color: theme.secondaryText))
             stack.addArrangedSubview(wrap(card))
+        } else if let waiting = review.waitingFor {
+            let card = cardStack()
+            card.addArrangedSubview(paragraph(waiting, font: theme.regular(15), color: theme.secondaryText))
+            stack.addArrangedSubview(wrap(card))
         } else if review.problem != .none {
             let card = cardStack()
             card.addArrangedSubview(paragraph("Saved on this phone. It sends to Kabba automatically — nothing for you to do.",
@@ -126,7 +130,7 @@ final class SyncRecordReviewViewController: UIViewController {
             card.addArrangedSubview(paragraph("Saved only on this phone", font: theme.bold(15), color: theme.text))
             card.addArrangedSubview(paragraph(review.contents.items.map { "• \($0)" }.joined(separator: "\n"),
                                               font: theme.regular(15), color: theme.secondaryText))
-            card.addArrangedSubview(paragraph(review.knowledge.sentence, font: theme.regular(13), color: theme.warning))
+            card.addArrangedSubview(paragraph(SyncRecordReview.knowledgeSentence(review.knowledge, for: op), font: theme.regular(13), color: theme.warning))
             if let strip = thumbnails(for: op, assetsDirectory: engine.store.assetsDirectory) { card.addArrangedSubview(strip) }
             stack.addArrangedSubview(wrap(card))
         }
@@ -207,7 +211,7 @@ final class SyncRecordReviewViewController: UIViewController {
 
     /// The confirmation's words: never claims Kabba has it; lists what is deleted; says what changes.
     static func removalMessage(op: SyncOperation, review: SyncRecordReview) -> String {
-        var parts = [review.knowledge.sentence]
+        var parts = [SyncRecordReview.knowledgeSentence(review.knowledge, for: op)]
         if !review.contents.items.isEmpty {
             parts.append("This permanently deletes from this phone: " + review.contents.items.joined(separator: ", ") + ".")
         }
@@ -304,7 +308,7 @@ final class SyncRecordReviewViewController: UIViewController {
     /// Small previews of the record's own images, so a person sees what removal deletes.
     private func thumbnails(for op: SyncOperation, assetsDirectory: URL) -> UIView? {
         let images: [UIImage] = op.assets.prefix(6).compactMap { asset in
-            guard asset.mimeType.lowercased().hasPrefix("image/") else { return nil }
+            guard asset.mimeType.lowercased().hasPrefix("image/"), asset.fieldName != DamageOperation.thumbnailField else { return nil }
             let url = SyncAssetWriter.url(of: asset, in: assetsDirectory)
             return UIImage(contentsOfFile: url.path)?.preparingThumbnail(of: CGSize(width: 128, height: 128))
         }

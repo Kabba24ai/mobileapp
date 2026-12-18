@@ -38,9 +38,13 @@ final class SyncBackgroundUploader: NSObject {
     /// in-process completion — i.e. it finished after a relaunch.
     var externalCompletion: ((String, SyncHTTPResult) -> Void)?
 
+    /// Called (on an arbitrary queue) when a running transfer gained at least one percent.
+    var progressChanged: ((_ operationId: String, _ fraction: Double) -> Void)?
+
     private(set) var uploadsDirectory: URL?
     private var completions: [String: (SyncHTTPResult) -> Void] = [:]
     private var buffers: [Int: Data] = [:]
+    private var progressByOperation: [String: Double] = [:]
     private var systemCompletionHandler: (() -> Void)?
     private let lock = NSLock()
     private var sessionStorage: URLSession?
@@ -94,6 +98,12 @@ final class SyncBackgroundUploader: NSObject {
         }
     }
 
+    /// How much of a running transfer has been sent, 0…1. nil when it is not running.
+    func progress(of operationId: String) -> Double? {
+        lock.lock(); defer { lock.unlock() }
+        return progressByOperation[operationId]
+    }
+
     /// AppDelegate → application(_:handleEventsForBackgroundURLSession:completionHandler:)
     func handleEvents(completionHandler: @escaping () -> Void) {
         lock.lock(); systemCompletionHandler = completionHandler; lock.unlock()
@@ -122,6 +132,18 @@ extension SyncBackgroundUploader: URLSessionDelegate, URLSessionTaskDelegate, UR
         DispatchQueue.main.async { handler?() }
     }
 
+    func urlSession(_ session: URLSession, task: URLSessionTask, didSendBodyData bytesSent: Int64,
+                    totalBytesSent: Int64, totalBytesExpectedToSend: Int64) {
+        guard totalBytesExpectedToSend > 0, let id = SyncBackgroundUploader.decode(task.taskDescription)?.operationId else { return }
+        let fraction = min(1, Double(totalBytesSent) / Double(totalBytesExpectedToSend))
+        lock.lock()
+        let before = progressByOperation[id]
+        let worthTelling = before.map { abs(fraction - $0) >= 0.01 || (fraction == 1 && $0 < 1) } ?? true
+        if worthTelling { progressByOperation[id] = fraction }
+        lock.unlock()
+        if worthTelling { progressChanged?(id, fraction) }
+    }
+
     func urlSession(_ session: URLSession, dataTask: URLSessionDataTask, didReceive data: Data) {
         lock.lock()
         buffers[dataTask.taskIdentifier, default: Data()].append(data)
@@ -134,6 +156,7 @@ extension SyncBackgroundUploader: URLSessionDelegate, URLSessionTaskDelegate, UR
         lock.lock()
         let body = buffers.removeValue(forKey: task.taskIdentifier) ?? Data()
         let completion = completions.removeValue(forKey: handoff.operationId)
+        progressByOperation[handoff.operationId] = nil
         lock.unlock()
 
         try? FileManager.default.removeItem(at: handoff.bodyFileURL)

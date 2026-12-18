@@ -259,3 +259,14 @@ The order's own notes (Order Details → "Order / Delivery Instructions" on the 
 ## Combined manual dispatches (2026-11-18)
 
 - **UI** (`RentnKingUITests/CombinedManualDispatchUITests.swift`) against a local Laravel on `:8124`, seeded with `RentnKingUITests/CombinedManualDispatchStagingSeed.php`: the two combined tasks read as one trip (`COMBINED 1/2`, `2/2`, one pickup, one destination), the separate task stays its own card, and one item goes through Mark Picked Up → Mark Delivered without touching the other.
+
+## Offline damage reporting (2026-12-18)
+`KabbaSyncCore/DamageOperationTests` runs the real Sync Engine with the damage operations against an imitation of Kabba's damage routes. `Hosted/DamageSyncHostedTests` runs `KabbaDamageSync` with the app's own network client, background uploader and review screen against a small server on the device's loopback address. Neither contacts Kabba.
+
+The rules they hold:
+
+- **Order.** A photo, video or part is not sent before its report has reached Kabba. It holds up nothing else while it waits. A video is sent beside the queue, one at a time.
+- **Nothing is deleted silently.** A finished report stays on the phone while anything waits for it. When a report is refused, its files wait and follow when it is accepted. When a report is removed, its files stay, need attention, and can be moved to another report (`KabbaDamageSync.attach`, `replaceReport`).
+- **Who and where.** Each record keeps the employee who captured it (`captured_by`) and the company it was captured for. It is never sent to another company: it is parked as "Recorded for another company" and sent after signing in to the right one.
+- **Switched off.** Work refused with `DAMAGE_MANAGEMENT_OFF` is kept, and `KabbaDamageSync.moduleIsOn()` sends it.
+- **What only the phone needs** (what a record waits for, its company, its lane) is kept in the payload under `_phone` and removed before sending. An older build that opens such a record keeps it whole.

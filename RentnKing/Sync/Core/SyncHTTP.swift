@@ -24,6 +24,9 @@ struct SyncHTTPRequest: Equatable {
     /// background URLSession that survives suspension; the Sync Engine still owns the
     /// operation, its state and the acknowledgment.
     var prefersBackgroundTransfer: Bool
+    /// The company this may go to (damage operations). The client compares it with the address it
+    /// is about to use, so a company switch between building and sending cannot misdirect it.
+    var tenantKey: String?
 
     init(method: String = "POST",
          path: String,
@@ -31,7 +34,8 @@ struct SyncHTTPRequest: Equatable {
          jsonBody: JSONValue? = nil,
          operationId: String,
          attachments: [SyncAsset] = [],
-         prefersBackgroundTransfer: Bool = false) {
+         prefersBackgroundTransfer: Bool = false,
+         tenantKey: String? = nil) {
         self.method = method
         self.path = path
         self.headers = headers
@@ -39,6 +43,7 @@ struct SyncHTTPRequest: Equatable {
         self.operationId = operationId
         self.attachments = attachments
         self.prefersBackgroundTransfer = prefersBackgroundTransfer
+        self.tenantKey = tenantKey
     }
 }
 
@@ -85,6 +90,8 @@ enum SyncHandlerError: Error, Equatable {
     case notAuthenticated(String)
     /// The stored payload cannot be turned into a request — the operation needs attention.
     case invalidPayload(String)
+    /// It must not be sent now, for a reason a person can act on (recorded for another company).
+    case parked(code: String, message: String)
 }
 
 protocol SyncOperationHandler {
@@ -99,6 +106,12 @@ protocol SyncOperationHandler {
     /// format may target a deprecated route (DeprecatedMobileEndpoints). Default false —
     /// the engine parks any other operation that tries.
     var mayUseDeprecatedEndpoint: Bool { get }
+    /// True for a transfer that may take minutes and nothing waits behind (a damage video): the
+    /// engine goes on with the next record while it runs, one such transfer at a time.
+    func transfersBesideQueue(_ operation: SyncOperation) -> Bool
+    /// True when a temporary refusal concerns only this record (its report has not arrived), so
+    /// the pass goes on with the next one. Default false: the network or the server is the cause.
+    func waitsAlone(after error: APIError) -> Bool
 }
 
 extension SyncOperationHandler {
@@ -110,6 +123,9 @@ extension SyncOperationHandler {
     var removesAssetsAfterAcknowledgment: Bool { false }
 
     var mayUseDeprecatedEndpoint: Bool { false }
+
+    func transfersBesideQueue(_ operation: SyncOperation) -> Bool { false }
+    func waitsAlone(after error: APIError) -> Bool { false }
 }
 
 enum SyncResponseInterpreter {
