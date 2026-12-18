@@ -22,9 +22,9 @@ final class EquipmentLightHostedTests: XCTestCase {
     /// WCAG contrast of two colors.
     private func contrast(_ one: UIColor, _ two: UIColor) -> CGFloat {
         func luminance(_ color: UIColor) -> CGFloat {
-            var parts: [CGFloat] = [0, 0, 0], a: CGFloat = 0
-            color.getRed(&parts[0], green: &parts[1], blue: &parts[2], alpha: &a)
-            let l = parts.map { $0 <= 0.03928 ? $0 / 12.92 : pow(($0 + 0.055) / 1.055, 2.4) }
+            var r: CGFloat = 0, g: CGFloat = 0, b: CGFloat = 0, a: CGFloat = 0
+            color.getRed(&r, green: &g, blue: &b, alpha: &a)
+            let l = [r, g, b].map { $0 <= 0.03928 ? $0 / 12.92 : pow(($0 + 0.055) / 1.055, 2.4) }
             return 0.2126 * l[0] + 0.7152 * l[1] + 0.0722 * l[2]
         }
         let values = [luminance(one), luminance(two)].sorted(by: >)
