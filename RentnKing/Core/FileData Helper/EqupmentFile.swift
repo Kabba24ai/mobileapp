@@ -16,18 +16,21 @@ struct EquipmentParameater: Codable {
     var currently_assigned : Int?
     var category : String?
     var status : String?
+    /// The product's unique id (Rental Ready only). nil leaves it out: servers before 2026-12-18 do not know it.
+    var product : String?
     var page : String?
     var per_page : String = "\(Application.PageOrderLimit)"
 }
 
 // MARK: - Get Equipment List
-func getEquipmentList(strType : String = "Checklist", int_assigned: Int = 1, strstoreid: String = "", completion: @escaping ([MachineModel]) -> Void) {
+// `failure` (optional, 2026-12-18): called when Kabba gave no usable answer. Callers without it see no difference.
+func getEquipmentList(strType : String = "Checklist", int_assigned: Int = 1, strstoreid: String = "", failure: (() -> Void)? = nil, completion: @escaping ([MachineModel]) -> Void) {
     
     if !getEquipmentData(strType: strType).isEmpty {
         completion(getEquipmentData(strType: strType))
     }
     
-    CallAPIforGetEquipmentList(EquipmentParameater: EquipmentParameater(type: strType, search: "", store_id: strstoreid, currently_assigned: int_assigned)) { isSaved in
+    CallAPIforGetEquipmentList(EquipmentParameater: EquipmentParameater(type: strType, search: "", store_id: strstoreid, currently_assigned: int_assigned), failure: failure) { isSaved in
         if isSaved {
             completion(getEquipmentData(strType: strType))
         } else if getEquipmentData(strType: strType).isEmpty {
@@ -38,14 +41,14 @@ func getEquipmentList(strType : String = "Checklist", int_assigned: Int = 1, str
     }
 }
 
-func getFilterEquipmentList(strType : String = "Checklist", str_search: String? = "", str_store_id: String = "", int_assigned: Int = 1, str_category: String = "", str_status: String = "", pageCount: Int = 1, completion: @escaping ([MachineModel]) -> Void) {
+func getFilterEquipmentList(strType : String = "Checklist", str_search: String? = "", str_store_id: String = "", int_assigned: Int = 1, str_category: String = "", str_status: String = "", str_product: String? = nil, pageCount: Int = 1, failure: (() -> Void)? = nil, completion: @escaping ([MachineModel]) -> Void) {
         
     var strCategoryValue = str_category
     if str_category == "0" {
         strCategoryValue = ""
     }
     
-    CallAPIforGetEquipmentListWithSearch(EquipmentParameater: EquipmentParameater(type: strType, search: str_search, store_id: str_store_id, currently_assigned: int_assigned, category: strCategoryValue, status: str_status, page: "\(pageCount)")) { arr_data in
+    CallAPIforGetEquipmentListWithSearch(EquipmentParameater: EquipmentParameater(type: strType, search: str_search, store_id: str_store_id, currently_assigned: int_assigned, category: strCategoryValue, status: str_status, product: str_product, page: "\(pageCount)"), failure: failure) { arr_data in
         if arr_data.count != 0 {
             completion(arr_data)
         } else {
@@ -64,7 +67,7 @@ func getEquipmentData(strType : String = "Checklist") -> [MachineModel] {
 }
 
 
-func CallAPIforGetEquipmentList(EquipmentParameater : EquipmentParameater, completion: @escaping (Bool) -> Void) {
+func CallAPIforGetEquipmentList(EquipmentParameater : EquipmentParameater, failure: (() -> Void)? = nil, completion: @escaping (Bool) -> Void) {
 
     guard var parameater = try? EquipmentParameater.asDictionary() else {
         showAlertMessage(strMessage: str.invalidRequestParamater)
@@ -103,13 +106,15 @@ func CallAPIforGetEquipmentList(EquipmentParameater : EquipmentParameater, compl
                 //SAVE ARRAY
                 SDKUserDefault.saveMappableArray(arrData, for: EquipmentParameater.type == "RentalReady" ? kFileStorageName.kERentalReadyList.rawValue : kFileStorageName.kEquipmentList.rawValue, tenantKey: tenant)
                 completion(true)
+                return
             }
         }
+        failure?()
     }
 }
 
 
-func CallAPIforGetEquipmentListWithSearch(EquipmentParameater : EquipmentParameater, completion: @escaping ([MachineModel]) -> Void) {
+func CallAPIforGetEquipmentListWithSearch(EquipmentParameater : EquipmentParameater, failure: (() -> Void)? = nil, completion: @escaping ([MachineModel]) -> Void) {
 
     guard var parameater = try? EquipmentParameater.asDictionary() else {
         showAlertMessage(strMessage: str.invalidRequestParamater)
@@ -167,8 +172,10 @@ func CallAPIforGetEquipmentListWithSearch(EquipmentParameater : EquipmentParamea
                 }
                         
                 completion(arrData)
+                return
             }
         }
+        failure?()
     }
 }
 

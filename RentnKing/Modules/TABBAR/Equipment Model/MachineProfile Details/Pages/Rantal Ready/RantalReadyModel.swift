@@ -54,40 +54,12 @@ struct RentalReadyAnswerModel: Mappable{
 
 extension RantalReadyVC :WebServiceHelperDelegate{
 
-    
-    func getAnimableSubviews() -> [UIView] {
-        return [UIView](getAllSubviews())
-    }
-    
-    private func getAllSubviews() -> [UIView] {
-        return [
-            self.lblUpdate,
-            self.lblUpdateName,
-            self.lblUpdateTime,
-            self.lblMachineHrTitle,
-            self.txtMachineHr,
-            self.lblEmployee,
-            self.viewEmployee
-            
-        ]
-    }
-  
-
-    
-    
     struct RentalIDParameater: Codable {
         var equipment_unique_id : String?
     }
 
     
     func getRentalReadyAPI(RentalIDParameater : RentalIDParameater){
-        
-        DispatchQueue.main.async {
-            if self.isLoading{
-                self.rantalReadyPlaceholderMarker.register(self.getAnimableSubviews())
-                self.rantalReadyPlaceholderMarker.startAnimation()
-            }
-        }
         
         guard let parameater = try? RentalIDParameater.asDictionary() else {
             showAlertMessage(strMessage: str.invalidRequestParamater)
@@ -139,7 +111,8 @@ extension RantalReadyVC :WebServiceHelperDelegate{
         webHelper.delegateWeb = self
         webHelper.showLogForCallingAPI = true
         webHelper.serviceWithAlert = true
-        webHelper.indicatorShowOrHide = true
+        webHelper.indicatorShowOrHide = false      // the light wait sign of this screen instead
+        LightSpinner.show(on: self.view, "Saving…", covering: true)
         webHelper.callAPI()
     }
     
@@ -174,10 +147,14 @@ extension RantalReadyVC :WebServiceHelperDelegate{
                 }
             }
             else if strRequest == "updateRantalReady"{
+                // Open damage can keep a machine off rent although the inspection passed. Kabba says so;
+                // "Updated successfully." alone would be wrong then.
+                let hold = DamageHold.from(any: data["damage_hold"])
                 self.navigationController?.popViewController(animated: true)
+                if data["damage_hold"] != nil { NotificationCenter.default.post(name: .equipmentDamageChanged, object: nil) }
 
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.5){
-                    showAlertMessage(strMessage: "Updated successfully.")
+                    RentnKing.showAlertMessage(strMessage: hold?.text ?? "Updated successfully.")
                 }
             }
         }

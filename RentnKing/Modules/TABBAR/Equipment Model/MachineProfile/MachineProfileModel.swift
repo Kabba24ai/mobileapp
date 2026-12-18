@@ -43,6 +43,8 @@ struct MachineModel: Mappable{
     internal var arrAnswerRentalCheckList: [RentalReadyModel]?//: [RentalReadyAnswerModel]?
     internal var arrAnswerCheckList: [CustomerCheckListModel]?
     internal var equipment_store: StoreOptionsModel?
+    /// Open damage (Damage Management). nil: the module is off, or this person may not see it.
+    internal var open_damage_findings: Int?
 
     internal var is_fuel: Bool?
     internal var is_key: Bool?
@@ -83,6 +85,7 @@ struct MachineModel: Mappable{
         arrAnswerCheckList <- map["checklist_qas"]
         equipment_hours <- map["equipment_hours"]
         equipment_store <- map["equipment_store"]
+        open_damage_findings <- map["damage.open_findings"]
         is_fuel <- map["is_fuel"]
         is_key <- map["is_key"]
         requires_fuel_check <- map["requires_fuel_check"]
