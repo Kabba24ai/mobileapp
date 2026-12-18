@@ -259,3 +259,10 @@ The order's own notes (Order Details → "Order / Delivery Instructions" on the 
 ## Combined manual dispatches (2026-11-18)
 
 - **UI** (`RentnKingUITests/CombinedManualDispatchUITests.swift`) against a local Laravel on `:8124`, seeded with `RentnKingUITests/CombinedManualDispatchStagingSeed.php`: the two combined tasks read as one trip (`COMBINED 1/2`, `2/2`, one pickup, one destination), the separate task stays its own card, and one item goes through Mark Picked Up → Mark Delivered without touching the other.
+
+## Machine hours on Rental Ready (2026-12-18)
+`KabbaSyncCore/MachineHoursEntryTests` covers the rules for what a person types: commas, decimals, nothing typed, text that is not a number, a reading lower than the last one, and the wording when a save is refused. `Hosted/RentalReadyMachineHoursHostedTests` drives the real screen and its Save button against a small server on the device's own loopback address, and checks the `equipment_hours` that arrives there.
+
+- Nothing typed still sends `"0"`. Kabba requires the field, and reads 0 as "no reading" on a machine that already has hours.
+- A typed reading is sent without commas and with one decimal, the same rule as Kabba's web page.
+- What cannot be read as a number is never sent. The app says so and keeps the entry.

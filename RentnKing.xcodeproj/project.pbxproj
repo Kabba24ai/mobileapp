@@ -104,6 +104,8 @@
 		5A5CFADE0000000000000015 /* TermsSyncHandler.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A5CFADE0000000000000014 /* TermsSyncHandler.swift */; };
 		5A5CFADE0000000000000021 /* PreparationLifecycle.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A5CFADE0000000000000020 /* PreparationLifecycle.swift */; };
 		5A5CFADE0000000000000022 /* PreparationLifecycle.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A5CFADE0000000000000020 /* PreparationLifecycle.swift */; };
+		5AD100000000000000000002 /* MachineHoursEntry.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5AD100000000000000000001 /* MachineHoursEntry.swift */; };
+		5AD100000000000000000003 /* MachineHoursEntry.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5AD100000000000000000001 /* MachineHoursEntry.swift */; };
 		5A5CFADE0000000000000031 /* LegCompletionRequirements.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A5CFADE0000000000000030 /* LegCompletionRequirements.swift */; };
 		5A5CFADE0000000000000032 /* LegCompletionRequirements.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A5CFADE0000000000000030 /* LegCompletionRequirements.swift */; };
 		5A5CFADE0000000000000041 /* ChecklistFinalizationPresentation.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A5CFADE0000000000000040 /* ChecklistFinalizationPresentation.swift */; };
@@ -470,6 +472,7 @@
 		5A5CFADE0000000000000010 /* EffectiveFieldStateTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A5CFADE0000000000000009 /* EffectiveFieldStateTests.swift */; };
 		5A5CFADE0000000000000017 /* TermsOperationsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A5CFADE0000000000000016 /* TermsOperationsTests.swift */; };
 		5A5CFADE0000000000000026 /* PreparationLifecycleTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A5CFADE0000000000000025 /* PreparationLifecycleTests.swift */; };
+		5AD100000000000000000005 /* MachineHoursEntryTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5AD100000000000000000004 /* MachineHoursEntryTests.swift */; };
 		5A5CFADE0000000000000036 /* LegCompletionEvaluatorTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A5CFADE0000000000000035 /* LegCompletionEvaluatorTests.swift */; };
 		5A5CBA7C0000000000000020 /* ChecklistLegCompletionTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A5CBA7C0000000000000019 /* ChecklistLegCompletionTests.swift */; };
 		5A5CFADE0000000000000046 /* ChecklistFinalizationPresentationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A5CFADE0000000000000045 /* ChecklistFinalizationPresentationTests.swift */; };
@@ -593,6 +596,7 @@
 		5A8400000000000000000007 /* HomeTileGrid.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A8400000000000000000006 /* HomeTileGrid.swift */; };
 		5A8400000000000000000009 /* CustomerPhoneNumberTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A8400000000000000000008 /* CustomerPhoneNumberTests.swift */; };
 		5A840000000000000000000B /* HomeTileGridHostedTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A840000000000000000000A /* HomeTileGridHostedTests.swift */; };
+		5AD100000000000000000007 /* RentalReadyMachineHoursHostedTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5AD100000000000000000006 /* RentalReadyMachineHoursHostedTests.swift */; };
 		5A840000000000000000000D /* CustomerPhoneActionHostedTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A840000000000000000000C /* CustomerPhoneActionHostedTests.swift */; };
 		5A8600000000000000000007 /* DeliveredByHostedTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A8600000000000000000006 /* DeliveredByHostedTests.swift */; };
 		5A840000000000000000000F /* HomeTilesUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A840000000000000000000E /* HomeTilesUITests.swift */; };
@@ -723,6 +727,7 @@
 		5A5CFADE0000000000000011 /* TermsOperations.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TermsOperations.swift; sourceTree = "<group>"; };
 		5A5CFADE0000000000000014 /* TermsSyncHandler.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TermsSyncHandler.swift; sourceTree = "<group>"; };
 		5A5CFADE0000000000000020 /* PreparationLifecycle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PreparationLifecycle.swift; sourceTree = "<group>"; };
+		5AD100000000000000000001 /* MachineHoursEntry.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MachineHoursEntry.swift; sourceTree = "<group>"; };
 		5A5CFADE0000000000000030 /* LegCompletionRequirements.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LegCompletionRequirements.swift; sourceTree = "<group>"; };
 		5A5CFADE0000000000000040 /* ChecklistFinalizationPresentation.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChecklistFinalizationPresentation.swift; sourceTree = "<group>"; };
 		5A5CFADE0000000000000050 /* AppReleaseCatalog.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppReleaseCatalog.swift; sourceTree = "<group>"; };
@@ -1058,6 +1063,7 @@
 		5A5CFADE0000000000000009 /* EffectiveFieldStateTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EffectiveFieldStateTests.swift; sourceTree = "<group>"; };
 		5A5CFADE0000000000000016 /* TermsOperationsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TermsOperationsTests.swift; sourceTree = "<group>"; };
 		5A5CFADE0000000000000025 /* PreparationLifecycleTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PreparationLifecycleTests.swift; sourceTree = "<group>"; };
+		5AD100000000000000000004 /* MachineHoursEntryTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MachineHoursEntryTests.swift; sourceTree = "<group>"; };
 		5A5CFADE0000000000000035 /* LegCompletionEvaluatorTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LegCompletionEvaluatorTests.swift; sourceTree = "<group>"; };
 		5A5CBA7C0000000000000019 /* ChecklistLegCompletionTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChecklistLegCompletionTests.swift; sourceTree = "<group>"; };
 		5A5CFADE0000000000000045 /* ChecklistFinalizationPresentationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChecklistFinalizationPresentationTests.swift; sourceTree = "<group>"; };
@@ -1138,6 +1144,7 @@
 		5A8400000000000000000006 /* HomeTileGrid.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeTileGrid.swift; sourceTree = "<group>"; };
 		5A8400000000000000000008 /* CustomerPhoneNumberTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CustomerPhoneNumberTests.swift; sourceTree = "<group>"; };
 		5A840000000000000000000A /* HomeTileGridHostedTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeTileGridHostedTests.swift; sourceTree = "<group>"; };
+		5AD100000000000000000006 /* RentalReadyMachineHoursHostedTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RentalReadyMachineHoursHostedTests.swift; sourceTree = "<group>"; };
 		5A840000000000000000000C /* CustomerPhoneActionHostedTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CustomerPhoneActionHostedTests.swift; sourceTree = "<group>"; };
 		5A8600000000000000000006 /* DeliveredByHostedTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeliveredByHostedTests.swift; sourceTree = "<group>"; };
 		5A840000000000000000000E /* HomeTilesUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeTilesUITests.swift; sourceTree = "<group>"; };
@@ -2337,6 +2344,7 @@
 				5A5CF0E10000000000000001 /* FuelCharge.swift */,
 				5A5CFADE0000000000000011 /* TermsOperations.swift */,
 				5A5CFADE0000000000000020 /* PreparationLifecycle.swift */,
+				5AD100000000000000000001 /* MachineHoursEntry.swift */,
 				5A5CFADE0000000000000030 /* LegCompletionRequirements.swift */,
 				5A5CFADE0000000000000040 /* ChecklistFinalizationPresentation.swift */,
 				5A5CFADE0000000000000050 /* AppReleaseCatalog.swift */,
@@ -2472,6 +2480,7 @@
 				5A8100000000000000000010 /* SupplierDirectoryHostedTests.swift */,
 				5A8300000000000000000008 /* OrderNotificationEntryHostedTests.swift */,
 				5A840000000000000000000A /* HomeTileGridHostedTests.swift */,
+				5AD100000000000000000006 /* RentalReadyMachineHoursHostedTests.swift */,
 				5A840000000000000000000C /* CustomerPhoneActionHostedTests.swift */,
 				5A8600000000000000000006 /* DeliveredByHostedTests.swift */,
 			);
@@ -2539,6 +2548,7 @@
 				5A5CFADE0000000000000009 /* EffectiveFieldStateTests.swift */,
 				5A5CFADE0000000000000016 /* TermsOperationsTests.swift */,
 				5A5CFADE0000000000000025 /* PreparationLifecycleTests.swift */,
+				5AD100000000000000000004 /* MachineHoursEntryTests.swift */,
 				5A5CFADE0000000000000035 /* LegCompletionEvaluatorTests.swift */,
 				5A5CBA7C0000000000000019 /* ChecklistLegCompletionTests.swift */,
 				5A5CF0E10000000000000006 /* FuelChargeCalculatorTests.swift */,
@@ -2975,6 +2985,7 @@
 				5A5CFADE0000000000000012 /* TermsOperations.swift in Sources */,
 				5A5CFADE0000000000000015 /* TermsSyncHandler.swift in Sources */,
 				5A5CFADE0000000000000021 /* PreparationLifecycle.swift in Sources */,
+				5AD100000000000000000002 /* MachineHoursEntry.swift in Sources */,
 				5A5CFADE0000000000000031 /* LegCompletionRequirements.swift in Sources */,
 				5A5CFADE0000000000000041 /* ChecklistFinalizationPresentation.swift in Sources */,
 				5A5CFADE0000000000000051 /* AppReleaseCatalog.swift in Sources */,
@@ -3321,6 +3332,7 @@
 				5A5CFADE0000000000000010 /* EffectiveFieldStateTests.swift in Sources */,
 				5A5CFADE0000000000000017 /* TermsOperationsTests.swift in Sources */,
 				5A5CFADE0000000000000026 /* PreparationLifecycleTests.swift in Sources */,
+				5AD100000000000000000005 /* MachineHoursEntryTests.swift in Sources */,
 				5A5CFADE0000000000000036 /* LegCompletionEvaluatorTests.swift in Sources */,
 				5A5CBA7C0000000000000020 /* ChecklistLegCompletionTests.swift in Sources */,
 				5A5CF0E10000000000000007 /* FuelChargeCalculatorTests.swift in Sources */,
@@ -3375,6 +3387,7 @@
 				5A5CF0E10000000000000003 /* FuelCharge.swift in Sources */,
 				5A5CFADE0000000000000013 /* TermsOperations.swift in Sources */,
 				5A5CFADE0000000000000022 /* PreparationLifecycle.swift in Sources */,
+				5AD100000000000000000003 /* MachineHoursEntry.swift in Sources */,
 				5A5CFADE0000000000000032 /* LegCompletionRequirements.swift in Sources */,
 				5A5CFADE0000000000000042 /* ChecklistFinalizationPresentation.swift in Sources */,
 				5A5CFADE0000000000000052 /* AppReleaseCatalog.swift in Sources */,
@@ -3449,6 +3462,7 @@
 				5A8100000000000000000011 /* SupplierDirectoryHostedTests.swift in Sources */,
 				5A8300000000000000000009 /* OrderNotificationEntryHostedTests.swift in Sources */,
 				5A840000000000000000000B /* HomeTileGridHostedTests.swift in Sources */,
+				5AD100000000000000000007 /* RentalReadyMachineHoursHostedTests.swift in Sources */,
 				5A840000000000000000000D /* CustomerPhoneActionHostedTests.swift in Sources */,
 				5A8600000000000000000007 /* DeliveredByHostedTests.swift in Sources */,
 			);
