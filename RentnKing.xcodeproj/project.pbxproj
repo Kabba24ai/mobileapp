@@ -2478,6 +2478,7 @@
 				5A7A00000000000000000130 /* LicenseLocalSaveHostedTests.swift */,
 				5A7A00000000000000000100 /* ChecklistOwnLineHostedTests.swift */,
 				5A7A000000000000000000F0 /* SyncStatusHostedTests.swift */,
+				5AD20000000000000000000B /* DamageSyncHostedTests.swift */,
 				5A7B000000000000000000C0 /* QueueLineBoardHostedTests.swift */,
 				5A5F0000000000000000004A /* ReleaseSafetyHostedTests.swift */,
 				5A5E000000000000000000CD /* DispatchOfflineFieldBridgeHostedTests.swift */,
@@ -2487,7 +2488,6 @@
 				5A8100000000000000000010 /* SupplierDirectoryHostedTests.swift */,
 				5A8300000000000000000008 /* OrderNotificationEntryHostedTests.swift */,
 				5A840000000000000000000A /* HomeTileGridHostedTests.swift */,
-				5AD20000000000000000000B /* DamageSyncHostedTests.swift */,
 				5A840000000000000000000C /* CustomerPhoneActionHostedTests.swift */,
 				5A8600000000000000000006 /* DeliveredByHostedTests.swift */,
 			);
@@ -3463,6 +3463,7 @@
 				5A7A00000000000000000131 /* LicenseLocalSaveHostedTests.swift in Sources */,
 				5A7A00000000000000000101 /* ChecklistOwnLineHostedTests.swift in Sources */,
 				5A7A000000000000000000F1 /* SyncStatusHostedTests.swift in Sources */,
+				5AD20000000000000000000C /* DamageSyncHostedTests.swift in Sources */,
 				5A7B000000000000000000C1 /* QueueLineBoardHostedTests.swift in Sources */,
 				5A5F0000000000000000004B /* ReleaseSafetyHostedTests.swift in Sources */,
 				5A5E000000000000000000CE /* DispatchOfflineFieldBridgeHostedTests.swift in Sources */,
@@ -3472,7 +3473,6 @@
 				5A8100000000000000000011 /* SupplierDirectoryHostedTests.swift in Sources */,
 				5A8300000000000000000009 /* OrderNotificationEntryHostedTests.swift in Sources */,
 				5A840000000000000000000B /* HomeTileGridHostedTests.swift in Sources */,
-				5AD20000000000000000000C /* DamageSyncHostedTests.swift in Sources */,
 				5A840000000000000000000D /* CustomerPhoneActionHostedTests.swift in Sources */,
 				5A8600000000000000000007 /* DeliveredByHostedTests.swift in Sources */,
 			);
