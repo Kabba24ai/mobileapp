@@ -183,6 +183,10 @@ extension RantalReadyVC :WebServiceHelperDelegate{
         }
         else{
             indicatorHide()
+            // The server refused the save. This used to show nothing at all.
+            if strRequest == "updateRantalReady", let strMessage = RentalReadySaveFailure.message(refusal: data as? [String : Any] ?? [:]) {
+                showAlertMessage(strMessage: strMessage)
+            }
         }
     }
     
@@ -193,6 +197,10 @@ extension RantalReadyVC :WebServiceHelperDelegate{
         indicatorHide()
         self.isLoading = false
 
+        if strRequest == "updateRantalReady" {
+            showAlertMessage(strMessage: RentalReadySaveFailure.notConfirmed)
+            return
+        }
         showAlertMessage(strMessage: "\(strRequest) \(str.somethingWentWrong)")
     }
 }
