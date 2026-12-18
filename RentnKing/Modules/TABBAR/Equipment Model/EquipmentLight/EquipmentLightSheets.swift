@@ -181,6 +181,7 @@ final class LightPicker: LightPanelViewController, UITableViewDataSource, UITabl
         cell.backgroundColor = LightTheme.card
         cell.tintColor = LightTheme.teal
         cell.accessoryType = isSelected ? .checkmark : .none
+        cell.accessibilityLabel = [item.title, item.detail].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: ", ")
         cell.accessibilityTraits = isSelected ? [.button, .selected] : .button
         if !item.isEnabled { cell.accessibilityTraits.insert(.notEnabled) }
         return cell
