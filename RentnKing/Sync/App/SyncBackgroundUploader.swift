@@ -48,6 +48,14 @@ final class SyncBackgroundUploader: NSObject {
     private var systemCompletionHandler: (() -> Void)?
     private let lock = NSLock()
     private var sessionStorage: URLSession?
+    /// nil = the background session. Tests give an ordinary one: an unsigned simulator build has
+    /// no access to the system's background transfer service.
+    private let testConfiguration: URLSessionConfiguration?
+
+    init(testConfiguration: URLSessionConfiguration? = nil) {
+        self.testConfiguration = testConfiguration
+        super.init()
+    }
 
     var isConfigured: Bool { uploadsDirectory != nil }
 
@@ -65,7 +73,7 @@ final class SyncBackgroundUploader: NSObject {
         cfg.allowsExpensiveNetworkAccess = true
         cfg.allowsConstrainedNetworkAccess = true
         cfg.waitsForConnectivity = true
-        let s = URLSession(configuration: cfg, delegate: self, delegateQueue: nil)
+        let s = URLSession(configuration: testConfiguration ?? cfg, delegate: self, delegateQueue: nil)
         sessionStorage = s
         return s
     }

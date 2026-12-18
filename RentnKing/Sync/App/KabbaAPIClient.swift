@@ -139,6 +139,9 @@ final class KabbaAPIClient: SyncHTTPClient {
         }
     }
 
+    /// Carries the large files.
+    var uploader = SyncBackgroundUploader.shared
+
     /// Where attachment relativePaths resolve. Set by the bootstrap to the Sync Engine store's assets directory.
     var assetsDirectory: URL?
 
@@ -171,7 +174,6 @@ final class KabbaAPIClient: SyncHTTPClient {
         // Phase 4: media operations ask for a background transfer. The body is built in the
         // protected uploads directory (it must outlive this process) and handed to the
         // background URLSession; the Sync Engine keeps owning the operation.
-        let uploader = SyncBackgroundUploader.shared
         let useBackground = background && uploader.isConfigured && operationId != nil
         let bodyDirectory = useBackground ? (uploader.uploadsDirectory ?? FileManager.default.temporaryDirectory) : FileManager.default.temporaryDirectory
 

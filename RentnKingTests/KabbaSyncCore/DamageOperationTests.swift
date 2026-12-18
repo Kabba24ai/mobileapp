@@ -365,7 +365,9 @@ final class DamageOperationTests: XCTestCase {
         let engine = try engine()
         let photo = try media(engine, .finding(id: 41, observationId: nil))
         waitUntil { self.state(photo, in: engine) == .syncing }
-        XCTAssertEqual(try item(photo, engine).status, .uploading(0))
+        XCTAssertEqual(try item(photo, engine).status, .waiting, "nothing sent yet")
+        let halfway = DamageSyncOverview.items(forEquipmentUniqueId: unit, operations: engine.snapshot(), tenantKey: company, progress: { _ in 0.5 })
+        XCTAssertEqual(halfway.map(\.status), [.uploading(0.5)])
 
         kabba.hold = nil
         let reopened = try self.engine()

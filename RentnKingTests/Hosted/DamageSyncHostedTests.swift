@@ -2,8 +2,9 @@
 //  DamageSyncHostedTests.swift
 //  RentnKingHostedTests — offline damage reporting on the phone (2026-12-18)
 //
-//  KabbaDamageSync, the app's own network client, its background uploader and its review screen,
-//  against a small server on this device's loopback address. No other server is contacted.
+//  KabbaDamageSync, the app's own network client, its uploader and its review screen, against a
+//  small server on this device's loopback address. No other server is contacted. The uploader uses
+//  an ordinary session here: an unsigned simulator build cannot use the background one.
 //
 
 import Network
@@ -21,6 +22,7 @@ final class DamageSyncHostedTests: XCTestCase {
     private var tenantKey: String? { DispatchOfflineTenant.key(baseURL: baseURL) }
     private var userId = "11"
     private var savedEnvironment: (() -> KabbaDamageSync.Environment?)!
+    private var uploader: SyncBackgroundUploader!
 
     override func setUpWithError() throws {
         try super.setUpWithError()
@@ -28,9 +30,12 @@ final class DamageSyncHostedTests: XCTestCase {
         baseURL = server.url
         root = FileManager.default.temporaryDirectory.appendingPathComponent("DamageSync-" + UUID().uuidString, isDirectory: true)
         savedEnvironment = KabbaDamageSync.environment
+        uploader = SyncBackgroundUploader(testConfiguration: .ephemeral)
+        uploader.configure(rootDirectory: root)
+        uploader.progressChanged = { id, _ in KabbaDamageSync.transferProgressed(id) }
         engine = try makeEngine()
         KabbaDamageSync.environment = { [unowned self] in
-            .init(engine: self.engine, tenantKey: self.tenantKey, userId: self.userId, progress: { SyncBackgroundUploader.shared.progress(of: $0) })
+            .init(engine: self.engine, tenantKey: self.tenantKey, userId: self.userId, progress: { self.uploader.progress(of: $0) })
         }
     }
 
@@ -52,6 +57,7 @@ final class DamageSyncHostedTests: XCTestCase {
             metadata: { MobileClientMetadata.current(installation: InstallationIdentity(directory: self.root)) }, timeout: 20)
         client = KabbaAPIClient(configuration: configuration)
         client.assetsDirectory = store.assetsDirectory
+        client.uploader = uploader
         let engine = SyncEngine(store: store, httpClient: client,
                                 handlers: DamageSyncHandler.all(hasSession: { true }, currentTenantKey: { [unowned self] in self.tenantKey },
                                                                 senderId: { [unowned self] in self.userId }),
@@ -127,7 +133,8 @@ final class DamageSyncHostedTests: XCTestCase {
         wait { if case .uploading = self.status(video) { return true } else { return false } }
         let second = try KabbaDamageSync.enqueueReport(draft("Cracked mirror"))
         wait { self.status(second) == .received }
-        guard case .uploading = status(video) else { return XCTFail("\(String(describing: status(video)))") }
+        guard case .uploading(let fraction) = status(video) else { return XCTFail("\(String(describing: status(video)))") }
+        XCTAssertEqual(fraction, 1, accuracy: 0.001, "all sent, not confirmed: still not received")
         server.releaseAll()
         wait { self.status(video) == .received }
         XCTAssertEqual(status(video), .received)

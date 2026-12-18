@@ -294,7 +294,10 @@ enum DamageSyncOverview {
         case .superseded:
             return .needsAttention("This record was retired.")   // no damage record ever is
         case .syncing:
-            return .uploading(min(1, max(0, progress(op.id) ?? 0)))
+            // The phone's uploader waits for a connection by itself: until it has sent something,
+            // a file is waiting, not uploading.
+            guard let sent = progress(op.id) else { return op.type == DamageOperation.mediaType ? .waiting : .uploading(0) }
+            return .uploading(min(1, max(0, sent)))
         case .needsAttention:
             let why = DamageRejectionCatalog.explain(op)
             return .needsAttention(why.headline + ". " + why.advice)
