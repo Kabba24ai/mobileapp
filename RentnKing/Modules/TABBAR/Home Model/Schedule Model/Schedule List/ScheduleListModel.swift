@@ -65,6 +65,10 @@ struct SchedulesModel: Mappable{
     internal var fulfillment_leg: String?
     internal var sort_key: String?
 
+    // Equipment Damage Management: the machine on this rental has known damage.
+    // Absent while the module is off and on older servers.
+    internal var return_attention: [String: Any]?
+
     init?(map:Map) {
         mapping(map: map)
     }
@@ -119,6 +123,8 @@ struct SchedulesModel: Mappable{
         dispatch_item_id <- map["dispatch_item_id"]
         fulfillment_leg <- map["fulfillment_leg"]
         sort_key <- map["sort_key"]
+
+        return_attention <- map["return_attention"]
 
     }
 }

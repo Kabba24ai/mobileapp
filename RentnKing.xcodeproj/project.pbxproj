@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		5AED857E21A2038B8FD7AE75 /* DispatchDamageNotice.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5AED9C4D5E9B6B60AFBBFF9E /* DispatchDamageNotice.swift */; };
 		5AED4D727BCCB6D837B2C3DB /* DamagePhoneRecords.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5AEDDC316BD138720A28FD71 /* DamagePhoneRecords.swift */; };
 		5AED0B644B32AC6ED5340C79 /* DamageDecisionViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5AED61B1414D4E3AF4B6869A /* DamageDecisionViewController.swift */; };
 		5AED0DDFEB7F05585C1B4552 /* DamagePartViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5AED658F7EC63FBBAFC04BC7 /* DamagePartViewController.swift */; };
@@ -666,6 +667,7 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		5AED9C4D5E9B6B60AFBBFF9E /* DispatchDamageNotice.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DispatchDamageNotice.swift; sourceTree = "<group>"; };
 		5AEDDC316BD138720A28FD71 /* DamagePhoneRecords.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DamagePhoneRecords.swift; sourceTree = "<group>"; };
 		5AED61B1414D4E3AF4B6869A /* DamageDecisionViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DamageDecisionViewController.swift; sourceTree = "<group>"; };
 		5AED658F7EC63FBBAFC04BC7 /* DamagePartViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DamagePartViewController.swift; sourceTree = "<group>"; };
@@ -2112,6 +2114,7 @@
 		C579F29D2FDBB251006C30CF /* Dispatch Model */ = {
 			isa = PBXGroup;
 			children = (
+				5AED9C4D5E9B6B60AFBBFF9E /* DispatchDamageNotice.swift */,
 				C579F29C2FDBB251006C30CF /* DispatchModel.swift */,
 				C579F29B2FDBB251006C30CF /* DispatchListViewController.swift */,
 				C53C130F2FE40DC50076E2D1 /* Assign Driver */,
@@ -3024,6 +3027,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				5AED857E21A2038B8FD7AE75 /* DispatchDamageNotice.swift in Sources */,
 				5AED4D727BCCB6D837B2C3DB /* DamagePhoneRecords.swift in Sources */,
 				5AED0B644B32AC6ED5340C79 /* DamageDecisionViewController.swift in Sources */,
 				5AED0DDFEB7F05585C1B4552 /* DamagePartViewController.swift in Sources */,

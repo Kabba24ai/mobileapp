@@ -90,6 +90,8 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
             ],
             onSessionExpired: { [weak self] in self?.handleExpiredSession() }
         )
+        // A driver whose machine is on hold for damage is told at once, in plain words.
+        DamageHoldAlert.start()
 
         //RECLAIM ALREADY-UPLOADED MEDIA (7-day grace; keeps Pending files)
 //        MediaCleanupManager.shared.purgeUploadedMedia(graceDays: 7)

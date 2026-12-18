@@ -203,6 +203,8 @@ class DriverChecklistViewController: UIViewController, UIGestureRecognizerDelega
 
     /// The header row built in code: the effective unit + Review Assembly.
     private let driverToolsRow = UIStackView()
+    /// What the line under the product name says about damage right now (DispatchDamageNotice).
+    private var damageNoticeShown: DispatchDamageNotice.Notice?
 
     
     // MARK: - Lifecycle
@@ -252,6 +254,7 @@ class DriverChecklistViewController: UIViewController, UIGestureRecognizerDelega
             if rebuilt { self.setupHeader() }
         }
         self.updateReadyToGoButton()
+        if self.showDamageNotice() { self.setupHeader(arrived: passedChecklistStage || alreadyArrived) }
     }
     
     
@@ -530,7 +533,19 @@ class DriverChecklistViewController: UIViewController, UIGestureRecognizerDelega
         
         //SET STORE NAME
         self.lblProductName.configureLable(textColor: .primary, fontName: GlobalMainConstants.APP_FONT_Roboto_Bold, fontSize: 18, text: "\(self.objDispatch?.product_name ?? "")")
-                
+        self.showDamageNotice()
+    }
+
+    /// Known damage of a machine coming back, or why On My Way was refused, under the product name.
+    /// True when what is shown changed (the header is measured by hand).
+    @discardableResult
+    func showDamageNotice() -> Bool {
+        guard let row = self.objDispatch else { return false }
+        let notice = DispatchDamageNotice.notice(for: row, operations: self.operationsSnapshot())
+        let changed = notice != self.damageNoticeShown
+        self.damageNoticeShown = notice
+        DispatchDamageNotice.apply(notice, name: row.product_name ?? "", to: self.lblProductName)
+        return changed
     }
     
     func setProduct(){
