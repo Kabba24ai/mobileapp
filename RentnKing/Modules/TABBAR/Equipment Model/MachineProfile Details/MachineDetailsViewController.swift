@@ -101,7 +101,9 @@ class MachineDetailsViewController: UIViewController, UIGestureRecognizerDelegat
         if let page = pages[mode] { return embed(page) }
         switch mode {
         case .damages:
-            let story = DamageStoryViewController(unitId: strID, known: damageUnit)
+            let story = DamageStoryViewController(unitId: strID, known: damageUnit, machine: objRentalReadyData.map {
+                DamageMachine(uniqueId: strID, code: $0.equipment_id ?? "", name: $0.equipment_name ?? "")
+            })
             story.onOpenFindings = { [weak self] in self?.pill?.setTitle(DamageWords.damagesTab(open: $0), for: .damages) }
             pages[mode] = story
             embed(story)

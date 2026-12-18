@@ -87,6 +87,58 @@ final class EquipmentDamageUITests: XCTestCase {
         shoot(app, "19-home-after")
     }
 
+    // MARK: - Damages
+
+    /// The list, its filters, the story of one machine, its photos and video.
+    func testD_damages() {
+        let app = signIn(as: "master@edm.test")
+        tap(app.buttons["home.equipment"])
+        tap(app.buttons["equipment.mode.damages"])
+        XCTAssertTrue(app.cells["equipment.row.TL-0001"].waitForExistence(timeout: 30))
+        sleep(1)
+        shoot(app, "20-damages-list")
+        tap(app.buttons["equipment.scope.damaged"])
+        sleep(2)
+        shoot(app, "21-damages-damaged-only")
+        tap(app.buttons["equipment.scope.all"])
+        tap(app.buttons["equipment.billingNeeded"])
+        XCTAssertTrue(app.cells["equipment.row.TL-0020"].waitForExistence(timeout: 20))
+        sleep(1)
+        shoot(app, "22-damages-billing-needed")
+        XCTAssertFalse(app.cells["equipment.row.TL-0021"].exists, "a machine that is billed already is not in it")
+        tap(app.cells["equipment.row.TL-0020"])
+        sleep(3)
+        shoot(app, "24-story-billing")
+        back(app)
+        tap(app.buttons["equipment.billingNeeded"])
+        tap(app.buttons["equipment.filter"])
+        sleep(1)
+        shoot(app, "23-damages-filter")
+        tap(app.buttons["equipment.filter"])
+        tap(app.cells["equipment.row.TL-0001"])
+        XCTAssertTrue(app.buttons["damage.finding.add.1"].waitForExistence(timeout: 20))
+        sleep(2)
+        shoot(app, "25-story-top")
+        let story = app.scrollViews["damage.story"]
+        for (index, name) in ["26-story-findings", "27-story-plan", "28-story-history", "29-story-parts"].enumerated() {
+            story.swipeUp(velocity: .slow)
+            sleep(1)
+            shoot(app, name)
+            _ = index
+        }
+        for _ in 0..<5 { story.swipeDown(velocity: .fast) }
+        tap(app.buttons["damage.media.view"])
+        sleep(2)
+        shoot(app, "30-media")
+        app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'damage.media.EDM'")).firstMatch.tap()
+        XCTAssertTrue(app.images["damage.viewer.photo"].waitForExistence(timeout: 20))
+        sleep(2)
+        shoot(app, "31-photo")
+        app.images["damage.viewer.photo"].doubleTap()
+        sleep(1)
+        shoot(app, "32-photo-zoomed")
+    }
+
     // MARK: - Helpers
 
     private func signIn(as email: String, extra: [String] = []) -> XCUIApplication {

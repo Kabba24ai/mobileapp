@@ -7,6 +7,14 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		5AED4D727BCCB6D837B2C3DB /* DamagePhoneRecords.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5AEDDC316BD138720A28FD71 /* DamagePhoneRecords.swift */; };
+		5AED0B644B32AC6ED5340C79 /* DamageDecisionViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5AED61B1414D4E3AF4B6869A /* DamageDecisionViewController.swift */; };
+		5AED0DDFEB7F05585C1B4552 /* DamagePartViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5AED658F7EC63FBBAFC04BC7 /* DamagePartViewController.swift */; };
+		5AED63CA263E6E14580EF6D7 /* DamageReportViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5AED292B82DE213C094C3209 /* DamageReportViewController.swift */; };
+		5AED3469ACC0B4128FDA6667 /* DamageCapture.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5AED3DD12F54351B84146951 /* DamageCapture.swift */; };
+		5AEDD0A39CCF9FC0AF2118FB /* DamageMediaViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5AEDC0F197D7EF79DC846D7E /* DamageMediaViews.swift */; };
+		5AED04A615CC3E65CA3E656E /* DamageFiles.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5AEDBBCE73B05B4E8A4CFF75 /* DamageFiles.swift */; };
+		5AED957C0ADA228FEAAB5158 /* EquipmentLightPages.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5AED91B894CB9D5462D926EC /* EquipmentLightPages.swift */; };
 		5AED782EFC2B4577E002416F /* EquipmentDamage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5AED9211071AA5B132810EC5 /* EquipmentDamage.swift */; };
 		5AEDB0690A0C0ED39C8BCF75 /* EquipmentDamage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5AED9211071AA5B132810EC5 /* EquipmentDamage.swift */; };
 		5AED38F175AE5DF38BC738BD /* DamageStoryViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5AED35EBC4A8375EE9A49606 /* DamageStoryViewController.swift */; };
@@ -658,6 +666,14 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		5AEDDC316BD138720A28FD71 /* DamagePhoneRecords.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DamagePhoneRecords.swift; sourceTree = "<group>"; };
+		5AED61B1414D4E3AF4B6869A /* DamageDecisionViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DamageDecisionViewController.swift; sourceTree = "<group>"; };
+		5AED658F7EC63FBBAFC04BC7 /* DamagePartViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DamagePartViewController.swift; sourceTree = "<group>"; };
+		5AED292B82DE213C094C3209 /* DamageReportViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DamageReportViewController.swift; sourceTree = "<group>"; };
+		5AED3DD12F54351B84146951 /* DamageCapture.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DamageCapture.swift; sourceTree = "<group>"; };
+		5AEDC0F197D7EF79DC846D7E /* DamageMediaViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DamageMediaViews.swift; sourceTree = "<group>"; };
+		5AEDBBCE73B05B4E8A4CFF75 /* DamageFiles.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DamageFiles.swift; sourceTree = "<group>"; };
+		5AED91B894CB9D5462D926EC /* EquipmentLightPages.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EquipmentLightPages.swift; sourceTree = "<group>"; };
 		5AED9211071AA5B132810EC5 /* EquipmentDamage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EquipmentDamage.swift; sourceTree = "<group>"; };
 		5AED35EBC4A8375EE9A49606 /* DamageStoryViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DamageStoryViewController.swift; sourceTree = "<group>"; };
 		5AED0F69607DDDB889F0986E /* DamageAPI.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DamageAPI.swift; sourceTree = "<group>"; };
@@ -1244,6 +1260,13 @@
 		5AEDCA3DADEB4E2C1C1BACF6 /* Damages */ = {
 			isa = PBXGroup;
 			children = (
+				5AEDDC316BD138720A28FD71 /* DamagePhoneRecords.swift */,
+				5AED61B1414D4E3AF4B6869A /* DamageDecisionViewController.swift */,
+				5AED658F7EC63FBBAFC04BC7 /* DamagePartViewController.swift */,
+				5AED292B82DE213C094C3209 /* DamageReportViewController.swift */,
+				5AED3DD12F54351B84146951 /* DamageCapture.swift */,
+				5AEDC0F197D7EF79DC846D7E /* DamageMediaViews.swift */,
+				5AEDBBCE73B05B4E8A4CFF75 /* DamageFiles.swift */,
 				5AED35EBC4A8375EE9A49606 /* DamageStoryViewController.swift */,
 				5AED0F69607DDDB889F0986E /* DamageAPI.swift */,
 			);
@@ -1253,6 +1276,7 @@
 		5AEDCEE5E834B22010E326E8 /* EquipmentLight */ = {
 			isa = PBXGroup;
 			children = (
+				5AED91B894CB9D5462D926EC /* EquipmentLightPages.swift */,
 				5AED6B47FF3527992E3CECA4 /* EquipmentListViews.swift */,
 				5AEDA6CD09F508DE287C5EBF /* EquipmentLightSheets.swift */,
 				5AED7EBA8700C6FC0CC13FE6 /* EquipmentLightControls.swift */,
@@ -3000,6 +3024,14 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				5AED4D727BCCB6D837B2C3DB /* DamagePhoneRecords.swift in Sources */,
+				5AED0B644B32AC6ED5340C79 /* DamageDecisionViewController.swift in Sources */,
+				5AED0DDFEB7F05585C1B4552 /* DamagePartViewController.swift in Sources */,
+				5AED63CA263E6E14580EF6D7 /* DamageReportViewController.swift in Sources */,
+				5AED3469ACC0B4128FDA6667 /* DamageCapture.swift in Sources */,
+				5AEDD0A39CCF9FC0AF2118FB /* DamageMediaViews.swift in Sources */,
+				5AED04A615CC3E65CA3E656E /* DamageFiles.swift in Sources */,
+				5AED957C0ADA228FEAAB5158 /* EquipmentLightPages.swift in Sources */,
 				5AEDB0690A0C0ED39C8BCF75 /* EquipmentDamage.swift in Sources */,
 				5AED38F175AE5DF38BC738BD /* DamageStoryViewController.swift in Sources */,
 				5AEDDDA54B37B4433D536654 /* DamageAPI.swift in Sources */,
@@ -3732,9 +3764,9 @@
 				INFOPLIST_KEY_CFBundleDisplayName = KABBA.AI;
 				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
 				INFOPLIST_KEY_NSCalendarsUsageDescription = "This Application need to access your calendar to add event on it";
-				INFOPLIST_KEY_NSCameraUsageDescription = "We need camera access to capture and update your driver's license photo and to record equipment status for delivery and return tracking.";
-				INFOPLIST_KEY_NSMicrophoneUsageDescription = "We need microphone access to record audio while capturing equipment details during delivery, so the equipment condition can be tracked when it is returned.";
-				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "We need this permission to get photos from library for update driver linces picture.";
+				INFOPLIST_KEY_NSCameraUsageDescription = "We need camera access to capture and update your driver's license photo, to record equipment status for delivery and return tracking, and to take photos and videos of equipment damage and parts.";
+				INFOPLIST_KEY_NSMicrophoneUsageDescription = "We need microphone access to record audio while capturing equipment details during delivery, so the equipment condition can be tracked when it is returned, and to record sound with videos of equipment damage.";
+				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "We need access to your photo library so you can choose a driver's license photo, or photos and videos of equipment damage and parts.";
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchStoryboardName = LaunchScreen;
 				INFOPLIST_KEY_UIMainStoryboardFile = Login;
@@ -3774,9 +3806,9 @@
 				INFOPLIST_KEY_CFBundleDisplayName = KABBA.AI;
 				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
 				INFOPLIST_KEY_NSCalendarsUsageDescription = "This Application need to access your calendar to add event on it";
-				INFOPLIST_KEY_NSCameraUsageDescription = "We need camera access to capture and update your driver's license photo and to record equipment status for delivery and return tracking.";
-				INFOPLIST_KEY_NSMicrophoneUsageDescription = "We need microphone access to record audio while capturing equipment details during delivery, so the equipment condition can be tracked when it is returned.";
-				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "We need this permission to get photos from library for update driver linces picture.";
+				INFOPLIST_KEY_NSCameraUsageDescription = "We need camera access to capture and update your driver's license photo, to record equipment status for delivery and return tracking, and to take photos and videos of equipment damage and parts.";
+				INFOPLIST_KEY_NSMicrophoneUsageDescription = "We need microphone access to record audio while capturing equipment details during delivery, so the equipment condition can be tracked when it is returned, and to record sound with videos of equipment damage.";
+				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "We need access to your photo library so you can choose a driver's license photo, or photos and videos of equipment damage and parts.";
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchStoryboardName = LaunchScreen;
 				INFOPLIST_KEY_UIMainStoryboardFile = Login;

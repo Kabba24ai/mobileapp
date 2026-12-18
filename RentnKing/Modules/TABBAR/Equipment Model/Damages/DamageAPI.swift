@@ -42,6 +42,8 @@ enum DamageFeature {
             case .failure(let error): answer = .from(statusCode: error.statusCode, options: nil)
             }
             let before = current
+            // What was refused while the module was off can go now.
+            if case .on = answer { KabbaDamageSync.moduleIsOn() }
             if let answer, answer != before {
                 memory.save(answer, tenant: asked.tenant, userId: asked.userId)
                 NotificationCenter.default.post(name: didChange, object: nil)
@@ -66,11 +68,14 @@ final class DamageAPI {
 
     func units(_ query: [(String, String)], _ completion: @escaping Reply<DamageUnitPage>) { get(DamagePaths.units(query), completion) }
 
-    func story(_ unit: String, _ completion: @escaping Reply<DamageStory>) { get(DamagePaths.unit(unit), completion) }
+    /// The last answer is kept for a yard without reception.
+    func story(_ unit: String, _ completion: @escaping Reply<DamageStory>) { get(DamagePaths.unit(unit), keepAs: "story-\(unit).json", completion) }
+    func keptStory(_ unit: String) -> DamageStory? { kept("story-\(unit).json") }
 
     func events(_ unit: String, page: Int, _ completion: @escaping Reply<DamageTimeline>) { get(DamagePaths.events(unit, page: page), completion) }
 
-    func reportForm(_ unit: String, _ completion: @escaping Reply<DamageReportForm>) { get(DamagePaths.reportForm(unit), completion) }
+    func reportForm(_ unit: String, _ completion: @escaping Reply<DamageReportForm>) { get(DamagePaths.reportForm(unit), keepAs: "form-\(unit).json", completion) }
+    func keptReportForm(_ unit: String) -> DamageReportForm? { kept("form-\(unit).json") }
 
     func tickets(_ unit: String, search: String, _ completion: @escaping Reply<DamageTicketList>) { get(DamagePaths.tickets(unit, search: search), completion) }
 
@@ -84,9 +89,19 @@ final class DamageAPI {
 
     // MARK: Plumbing
 
-    private func get<T: Decodable>(_ path: String, _ completion: @escaping Reply<T>) {
+    private func get<T: Decodable>(_ path: String, keepAs name: String? = nil, _ completion: @escaping Reply<T>) {
         guard let client = clientProvider() else { return finish(completion, .failure(Self.noConnection)) }
-        client.send(method: "GET", path: path) { [weak self] result in self?.finish(completion, Self.decode(result)) }
+        client.send(method: "GET", path: path) { [weak self] result in
+            let answer: Result<T, APIError> = Self.decode(result)
+            if let name, case .success = answer, case .success(let response) = result, let body = response.body {
+                DispatchQueue.main.async { DamageCache.write(body, name) }
+            }
+            self?.finish(completion, answer)
+        }
+    }
+
+    private func kept<T: Decodable>(_ name: String) -> T? {
+        DamageCache.read(name).flatMap { try? DamageDecoding.decode(T.self, envelope: $0) }
     }
 
     private func send<T: Decodable>(_ path: String, _ body: JSONValue, operationId: String, retriesLeft: Int, _ completion: @escaping Reply<T>) {

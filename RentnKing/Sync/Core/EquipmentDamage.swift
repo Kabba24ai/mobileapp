@@ -169,6 +169,8 @@ struct DamageBilling: Codable, Equatable {
     let paymentOutstanding: Bool
     /// Only for people who may see billing.
     let items: [DamageBillingItem]?
+    /// This machine on the office's website, for people who may see billing.
+    let webUrl: String?
 }
 
 /// One machine as the Damages list shows it.
@@ -876,6 +878,25 @@ enum DamageWords {
     static func damagesTab(open: Int?) -> String {
         guard let open, open > 0 else { return EquipmentMode.damages.title }
         return "\(EquipmentMode.damages.title) (\(open))"
+    }
+
+    /// How far a record from this phone is. "Received" only after Kabba confirmed it.
+    static func state(_ status: DamageSyncItem.Status) -> String {
+        switch status {
+        case .waiting: return "Waiting to send"
+        case .uploading(let part): return part > 0 ? "Sending \(Int((part * 100).rounded()))%" : "Sending"
+        case .failed: return "Not sent yet"
+        case .needsAttention: return "Needs you"
+        case .received: return "Received"
+        }
+    }
+
+    /// Why it is not there yet.
+    static func why(_ status: DamageSyncItem.Status) -> String? {
+        switch status {
+        case .failed(let reason), .needsAttention(let reason): return reason
+        case .waiting, .uploading, .received: return nil
+        }
     }
 
     /// The warning directly above the buttons of one damage. nil when nothing is missing.
