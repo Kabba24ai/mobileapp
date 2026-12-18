@@ -515,7 +515,12 @@ private final class DamageEventView: UIView {
         dot.layer.cornerRadius = 4
         let facts = [DamageDates.moment(event.occurredAt), event.actorName].compactMap { $0 }.joined(separator: " · ")
         let words = UIStackView.light([UILabel.light(facts, size: 12, color: LightTheme.secondaryText), UILabel.light(event.type.label, size: 14, weight: .bold)], spacing: 2)
-        for text in [event.summary, event.note] where !(text ?? "").isEmpty { words.addArrangedSubview(UILabel.light(text, size: 12)) }
+        // A report's note starts with the words that became its summary: said once.
+        var note = event.note ?? ""
+        if let summary = event.summary, !summary.isEmpty, note.hasPrefix(summary) { note = String(note.dropFirst(summary.count)) }
+        for text in [event.summary ?? "", note.trimmingCharacters(in: .whitespacesAndNewlines)] where !text.isEmpty {
+            words.addArrangedSubview(UILabel.light(text, size: 12))
+        }
         for change in event.changes {
             let text = [change.from, change.to].contains { $0 != nil } ? "\(change.label): \(change.from ?? "nothing") → \(change.to ?? "nothing")" : change.label
             words.addArrangedSubview(UILabel.light(text, size: 12, color: LightTheme.secondaryText))
