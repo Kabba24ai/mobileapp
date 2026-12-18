@@ -216,6 +216,9 @@ struct EquipmentCandidate: Equatable {
     /// `requires_reason`, or PreparationPolicy.switchReasonRequired for the
     /// fleet list — the same rule).
     var requiresReason: Bool
+    /// Equipment Damage Management: open damage keeps the machine from leaving. Absent (false)
+    /// while the module is off and on older servers.
+    var damageHold = false
 
     /// "Name · #TAG" — how a unit is written wherever it is displayed.
     var identityLine: String { EquipmentIdentity.line(name: name, displayId: displayId) }
@@ -254,6 +257,8 @@ enum EquipmentPickTriage: Equatable {
     case proceed
     /// A unit marked damaged / on maintenance hold: ask first (the yard may still take it).
     case askAboutStatus(String)
+    /// On hold for damage: it may be booked for later, but it cannot leave before the damage is cleared.
+    case askAboutDamage
     /// A rented unit can never be assigned.
     case refuseRented
     /// Any other status: the pick is dropped (legacy behaviour, kept as is).
@@ -267,6 +272,14 @@ enum EquipmentPickTriage: Equatable {
         if lower.contains("damage") || lower.contains("maint") { return .askAboutStatus(label) }
         return .drop
     }
+
+    static func of(_ unit: EquipmentCandidate) -> EquipmentPickTriage {
+        let triage = forStatus(unit.statusLabel)
+        guard unit.damageHold, triage != .refuseRented else { return triage }
+        return .askAboutDamage
+    }
+
+    static let damageQuestion = "This machine has open damage. It cannot leave until the damage is cleared. Assign it anyway?"
 
     static func statusQuestion(_ label: String) -> String {
         "This equipment is currently marked as \(label). Do you want to automatically change its status to Available and assign it to this order?"
