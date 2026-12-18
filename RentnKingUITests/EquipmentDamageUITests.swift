@@ -51,6 +51,7 @@ final class EquipmentDamageUITests: XCTestCase {
         sleep(4)
         XCTAssertFalse(app.buttons["rentalReady.save.ready"].exists)
         shoot(app, "81b-queue-line-machine-without-checklist")
+        XCTAssertTrue(app.buttons["equipment.mode.damages"].exists, "the pill is there without opening Equipment first")
         swipeBack(app)
         XCTAssertTrue(hold.waitForExistence(timeout: 10))
         sleep(1)
@@ -370,12 +371,13 @@ final class EquipmentDamageUITests: XCTestCase {
             guard reach(app, answer, tries: 4).exists else { break }
             answer.tap()
             sleep(1)
-            let good = app.tables["equipment.picker"].cells.matching(NSPredicate(format: "label CONTAINS[c] 'good' OR label CONTAINS[c] 'operable'")).firstMatch
-            (good.exists ? good : app.cells.element(boundBy: 0)).tap()
+            // The first answer passes, except of "Miscellaneous", which the server adds itself.
+            let operable = app.cells.matching(NSPredicate(format: "label BEGINSWITH 'Operable'")).firstMatch
+            (operable.exists ? operable : app.cells.element(boundBy: 0)).tap()
             sleep(1)
         }
-        XCTAssertTrue(app.buttons["rentalReady.save.ready"].isEnabled, "every answer passes")
         shoot(app, "73-inspection-filled")
+        XCTAssertTrue(app.buttons["rentalReady.save.ready"].isEnabled, "every answer passes")
         reach(app, app.buttons["rentalReady.save.ready"]).tap()
         sleep(4)
         shoot(app, "74-inspection-saved-still-on-hold")

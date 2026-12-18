@@ -49,14 +49,12 @@ class MachineDetailsViewController: UIViewController, UIGestureRecognizerDelegat
         })
         LightChrome.dress(navigationItem)
 
-        if DamageFeature.current.showsPill {
-            let pill = EquipmentModePill(selected: mode, damagesTitle: DamageWords.damagesTab(open: damageUnit?.openFindings ?? objRentalReadyData?.open_damage_findings))
-            pill.onSelect = { [weak self] in self?.select($0) }
-            navigationItem.titleView = pill
-            navigationItem.rightBarButtonItem = LightChrome.spacer()
-            self.pill = pill
-        } else {
-            mode = .rentalReady
+        showPill()
+        if pill == nil { mode = .rentalReady }
+        if isQueueLine {
+            // Opened without the Equipment list, which asks whether Damages is on.
+            NotificationCenter.default.addObserver(self, selector: #selector(showPill), name: DamageFeature.didChange, object: nil)
+            DamageFeature.refresh()
         }
 
         emptyView.translatesAutoresizingMaskIntoConstraints = false
@@ -65,6 +63,15 @@ class MachineDetailsViewController: UIViewController, UIGestureRecognizerDelegat
                                      emptyView.leadingAnchor.constraint(equalTo: view.leadingAnchor),
                                      emptyView.trailingAnchor.constraint(equalTo: view.trailingAnchor)])
         show(mode)
+    }
+
+    @objc private func showPill() {
+        guard pill == nil, DamageFeature.current.showsPill else { return }
+        let pill = EquipmentModePill(selected: mode, damagesTitle: DamageWords.damagesTab(open: damageUnit?.openFindings ?? objRentalReadyData?.open_damage_findings))
+        pill.onSelect = { [weak self] in self?.select($0) }
+        navigationItem.titleView = pill
+        navigationItem.rightBarButtonItem = LightChrome.spacer()
+        self.pill = pill
     }
 
     override func viewWillAppear(_ animated: Bool) {
