@@ -203,7 +203,14 @@ class DriverChecklistViewController: UIViewController, UIGestureRecognizerDelega
 
     /// The header row built in code: the effective unit + Review Assembly.
     private let driverToolsRow = UIStackView()
-    /// What the line under the product name says about damage right now (DispatchDamageNotice).
+    /// Equipment Damage Management: may Kabba refuse this departure, and its answer. Seams for tests.
+    var departureMayBeRefused: () -> Bool = DispatchDamageNotice.departureMayBeRefused
+    var waitForDepartureAnswer: (String, @escaping (Bool) -> Void) -> Void = { DispatchDamageNotice.waitForAnswer($0, done: $1) }
+    var forgetRefusedDepartures: (String) -> Void = { product in
+        guard let engine = KabbaSync.engine else { return }
+        DispatchDamageNotice.refusedDepartures(product, in: engine.snapshot()).forEach { _ = try? engine.remove(operationId: $0.id) }
+    }
+    /// What the line under the product name says about damage right now.
     private var damageNoticeShown: DispatchDamageNotice.Notice?
 
     
@@ -240,6 +247,7 @@ class DriverChecklistViewController: UIViewController, UIGestureRecognizerDelega
     func refreshDerivedState() {
         guard self.isViewLoaded else { return }
         self.applicabilityMemo = nil
+        let returned = self.takeBackRefusedDeparture()
         self.updateUnitHeader()
         if !passedChecklistStage && !alreadyArrived {
             // The fuel / keys columns follow the EFFECTIVE unit's predicates (a switch on
@@ -254,7 +262,23 @@ class DriverChecklistViewController: UIViewController, UIGestureRecognizerDelega
             if rebuilt { self.setupHeader() }
         }
         self.updateReadyToGoButton()
-        if self.showDamageNotice() { self.setupHeader(arrived: passedChecklistStage || alreadyArrived) }
+        if self.showDamageNotice() || returned { self.setupHeader(arrived: passedChecklistStage || alreadyArrived) }
+    }
+
+    /// Kabba refused On My Way because the machine is on hold for damage: the driver has not
+    /// left. The checklist comes back with everything that was answered; DamageHoldAlert says why.
+    private func takeBackRefusedDeparture() -> Bool {
+        guard isDeliveryLeg, passedChecklistStage || alreadyArrived,
+              DispatchDamageNotice.refusedDeparture(orderProductUniqueId: self.productUniqueId, in: self.operationsSnapshot()) != nil,
+              self.effectiveTrip().stage == .notStarted else { return false }
+        passedChecklistStage = false
+        alreadyArrived = false
+        syncedSnapshot = nil          // nothing of that step is in Kabba
+        self.viewArrivedMain?.isHidden = true
+        self.viewDriverCheckList.isHidden = false
+        self.setStatusLine(kDriverCheckListStatus.kOnMyWay.rawValue)
+        self.lblArrived.text = "Arrived"
+        return true
     }
     
     
@@ -1118,6 +1142,8 @@ extension DriverChecklistViewController {
                                                               driver_checks: self.wireDriverChecks(readyToGoState),
                                                               equipment_unique_id: readyToGoState.equipmentUniqueId,
                                                               call_verification: self.wireCallVerification(readyToGoState))
+        // A departure Kabba refused earlier (DAMAGE_HOLD) is this same step: the new one replaces it.
+        if readyToGoOperationId != nil { self.forgetRefusedDepartures(self.productUniqueId) }
         syncDriverChecklistWithAPI()
         KabbaSync.showStatusToast(for: readyToGoOperationId)
         passedChecklistStage = true
@@ -1142,7 +1168,15 @@ extension DriverChecklistViewController {
         // the map button stays for a retry. Never a pretend map, never a block.
         switch LoadMapAndGoDecision.outcome(reachable: self.isReachable()) {
         case .openMaps:
-            self.strOpenMap()
+            // Where Damage Management is on, Kabba may refuse this machine: its answer comes first.
+            guard self.isDeliveryLeg, let operationId = readyToGoOperationId, self.departureMayBeRefused() else {
+                self.strOpenMap()
+                return
+            }
+            self.waitForDepartureAnswer(operationId) { [weak self] refused in
+                guard let self, !refused, self.viewIfLoaded?.window != nil else { return }
+                self.strOpenMap()
+            }
         case .serviceOffline:
             self.presentServiceOfflineNotice()
         }

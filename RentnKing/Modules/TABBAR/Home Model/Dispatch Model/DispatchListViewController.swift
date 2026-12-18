@@ -185,6 +185,10 @@ class DispatchListViewController: UIViewController, UIGestureRecognizerDelegate,
         //SET LOADING
         self.setupTableView()
 
+        // Is Damage Management on? Asked quietly: only then may Kabba refuse a departure, and
+        // only then Load Map & Go waits for its answer (DispatchDamageNotice).
+        DamageFeature.refresh()
+
         //MANUAL DISPATCH CELL (programmatic — no storyboard prototype)
         self.tblView.register(ManualDispatchListCell.self, forCellReuseIdentifier: ManualDispatchListCell.reuseId)
 

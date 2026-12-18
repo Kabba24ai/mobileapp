@@ -66,23 +66,67 @@ enum DispatchDamageNotice {
 
     // MARK: - On My Way refused
 
-    static let refusalCode = "DAMAGE_HOLD"
-
     /// The departure of this delivery that Kabba refused because of damage and nobody dealt with yet.
     static func refusedDeparture(orderProductUniqueId: String, in operations: [SyncOperation]) -> SyncOperation? {
-        guard !orderProductUniqueId.isEmpty else { return nil }
-        return operations.last {
-            isRefusal($0) && $0.payload["order_product_unique_id"]?.stringValue == orderProductUniqueId
-        }
+        refusedDepartures(orderProductUniqueId, in: operations).first
     }
 
-    static func isRefusal(_ op: SyncOperation) -> Bool {
-        op.type == EffectiveFieldState.driverChecklistType && op.state == .needsAttention && op.attempts.lastErrorCode == refusalCode
+    /// On My Way first, then an Arrived that was refused with it.
+    static func refusedDepartures(_ orderProductUniqueId: String, in operations: [SyncOperation]) -> [SyncOperation] {
+        guard !orderProductUniqueId.isEmpty else { return [] }
+        return operations.filter { $0.isRefusedDeparture && $0.payload["order_product_unique_id"]?.stringValue == orderProductUniqueId }
+            .sorted { $0.capturedAt < $1.capturedAt }
     }
 
     private static func notice(refused op: SyncOperation) -> Notice {
         let why = DamageRejectionCatalog.dispatchHold(serverMessage: op.attempts.lastErrorMessage)
         return Notice(title: why.headline, lines: [why.detail, "Do not take it. Call the office."])
+    }
+
+    /// What the alert says under its title.
+    static func alertText(refused op: SyncOperation) -> String {
+        let why = DamageRejectionCatalog.dispatchHold(serverMessage: op.attempts.lastErrorMessage)
+        return "\(why.detail)\n\nOn My Way was not recorded. Do not take this machine. Call the office: they can clear it or give you another one. Then press Load Map & Go again."
+    }
+
+    // MARK: - Waiting for the answer before the map opens
+
+    /// Kabba can only refuse a departure where Damage Management is on. Everywhere else the map
+    /// opens at once, as always.
+    static func departureMayBeRefused() -> Bool {
+        switch DamageFeature.current {
+        case .on, .noAccess: return true
+        case .unknown, .off: return false
+        }
+    }
+
+    /// Calls back once, on the main queue: true when Kabba refused this step because of damage.
+    /// No answer within a few seconds (or no connection) is no refusal: the driver goes on, and
+    /// is told when the answer comes.
+    static func waitForAnswer(_ operationId: String, limit: TimeInterval = 5, done: @escaping (Bool) -> Void) {
+        var observer: NSObjectProtocol?
+        var isDone = false
+        let finish = { (refused: Bool) in
+            guard !isDone else { return }
+            isDone = true
+            if let observer { NotificationCenter.default.removeObserver(observer) }
+            done(refused)
+        }
+        let look = {
+            guard let op = KabbaSync.engine?.operation(id: operationId) else { return finish(false) }
+            switch op.state {
+            case .needsAttention: finish(op.isRefusedDeparture)
+            case .synced, .superseded: finish(false)
+            // Tried, and the connection did not carry it.
+            case .pending where op.attempts.attemptCount > 0 && op.attempts.lastAttemptedAt != nil && op.attempts.lastDisposition != nil: finish(false)
+            case .pending, .syncing: break
+            }
+        }
+        observer = NotificationCenter.default.addObserver(forName: .kabbaSyncOperationChanged, object: nil, queue: .main) { note in
+            if note.userInfo?["operationId"] as? String == operationId { look() }
+        }
+        DispatchQueue.main.async(execute: look)
+        DispatchQueue.main.asyncAfter(deadline: .now() + limit) { finish(false) }
     }
 }
 
@@ -97,7 +141,6 @@ final class DamageHoldAlert {
         shared = DamageHoldAlert()
     }
 
-    private var told: Set<String> = []
     private var waiting: [String] = []
     private var observers: [NSObjectProtocol] = []
 
@@ -105,8 +148,13 @@ final class DamageHoldAlert {
         let center = NotificationCenter.default
         observers.append(center.addObserver(forName: .kabbaSyncOperationChanged, object: nil, queue: .main) { [weak self] note in
             guard note.userInfo?["state"] as? String == SyncState.needsAttention.rawValue,
-                  let id = note.userInfo?["operationId"] as? String else { return }
-            self?.refused(id)
+                  let id = note.userInfo?["operationId"] as? String, let op = KabbaSync.engine?.operation(id: id), op.isRefusedDeparture,
+                  // Arrived is refused together with its On My Way: that is said once.
+                  op.payload["equipment_driver_status"]?.stringValue != DriverStageOverlay.arrivalStatus
+                    || DispatchDamageNotice.refusedDepartures(op.payload["order_product_unique_id"]?.stringValue ?? "", in: KabbaSync.engine?.snapshot() ?? []).first?.id == id
+            else { return }
+            if self?.waiting.contains(id) == false { self?.waiting.append(id) }
+            self?.tell()
         })
         // Refused while the driver was in Maps: said when Kabba is opened again.
         observers.append(center.addObserver(forName: UIApplication.didBecomeActiveNotification, object: nil, queue: .main) { [weak self] _ in
@@ -114,37 +162,22 @@ final class DamageHoldAlert {
         })
     }
 
-    private func refused(_ id: String) {
-        guard let op = KabbaSync.engine?.operation(id: id), DispatchDamageNotice.isRefusal(op) else {
-            return
-        }
-        if !waiting.contains(id) { waiting.append(id) }
-        tell()
-    }
-
     private func tell() {
-        guard UIApplication.shared.applicationState == .active else { return }
-        while let id = waiting.first {
-            guard let op = KabbaSync.engine?.operation(id: id), DispatchDamageNotice.isRefusal(op),
-                  told.insert("\(id)|\(op.attempts.attemptCount)").inserted else {
-                waiting.removeFirst()
-                continue
-            }
-            guard let top = UIApplication.getTopViewController(),
-                  !(top is UIAlertController), !top.isBeingDismissed, !top.isBeingPresented else {
-                // Something else is on the screen: again in a moment.
-                told.remove("\(id)|\(op.attempts.attemptCount)")
-                DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) { [weak self] in self?.tell() }
-                return
-            }
+        guard UIApplication.shared.applicationState == .active, let id = waiting.first else { return }
+        guard let op = KabbaSync.engine?.operation(id: id), op.isRefusedDeparture else {
             waiting.removeFirst()
-            let why = DamageRejectionCatalog.dispatchHold(serverMessage: op.attempts.lastErrorMessage)
-            let alert = UIAlertController(title: why.headline, message: "\(why.detail)\n\n\(why.advice)", preferredStyle: .alert)
-            alert.addAction(UIAlertAction(title: "OK", style: .default) { [weak self] _ in
-                DispatchQueue.main.async { self?.tell() }
-            })
-            top.present(alert, animated: true)
+            return tell()
+        }
+        guard let top = UIApplication.getTopViewController(), !(top is UIAlertController), !top.isBeingDismissed, !top.isBeingPresented,
+              top.presentedViewController == nil else {
+            // Something else is on the screen: again in a moment.
+            DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) { [weak self] in self?.tell() }
             return
         }
+        waiting.removeFirst()
+        let why = DamageRejectionCatalog.dispatchHold(serverMessage: op.attempts.lastErrorMessage)
+        let alert = UIAlertController(title: why.headline, message: DispatchDamageNotice.alertText(refused: op), preferredStyle: .alert)
+        alert.addAction(UIAlertAction(title: "OK", style: .default) { [weak self] _ in DispatchQueue.main.async { self?.tell() } })
+        top.present(alert, animated: true)
     }
 }
