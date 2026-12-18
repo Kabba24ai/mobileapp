@@ -21,7 +21,7 @@ final class HomeTilesUITests: XCTestCase {
     private let rows: [[(id: String, title: String, screen: String)]] = [
         [("home.queueLine", "Queue Line", "Queue Line"), ("home.dispatch", "Dispatch", "Dispatch")],
         [("home.orders", "Orders", "ORDERS"), ("home.schedule", "Schedule", "Schedule")],
-        [("home.equipmentAudit", "Equipment Audit", "Equipment Audit"), ("home.equipment", "Equipment", "Machine Profile")],
+        [("home.equipmentAudit", "Equipment Audit", "Equipment Audit"), ("home.equipment", "Equipment", "Rental Ready")],
         [("home.crm", "CRM", "Customer"), ("home.suppliers", "Suppliers", "Suppliers")],
     ]
 

@@ -1,0 +1,17 @@
+{
+    "success": true,
+    "message": "Checklist saved successfully",
+    "inspection": {
+        "uuid": "ERTL-PVVG-MBRY",
+        "lifecycle_status": "completed",
+        "result": "rental_ready",
+        "was_replay": false
+    },
+    "damage_hold": {
+        "held": true,
+        "status": "damaged",
+        "status_label": "Damaged",
+        "open_findings": 1,
+        "message": "Inspection saved. This machine stays on hold because of open damage."
+    }
+}

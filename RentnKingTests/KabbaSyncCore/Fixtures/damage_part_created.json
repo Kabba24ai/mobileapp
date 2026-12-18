@@ -1,0 +1,67 @@
+{
+    "success": true,
+    "message": "Part saved.",
+    "data": {
+        "part_id": 2,
+        "version": 1,
+        "replayed": false,
+        "unit": {
+            "unique_id": "EQP-Y4RR-JEDA",
+            "equipment_id": "TL-0001",
+            "name": "Track Loader 75",
+            "brand": "AuditBrand",
+            "model": "TL 75",
+            "status": {
+                "value": "damaged",
+                "label": "Damaged"
+            },
+            "category": {
+                "id": 3,
+                "name": "Skid Steer"
+            },
+            "product": {
+                "id": 3,
+                "name": "Track Loader 75"
+            },
+            "location": {
+                "type": "store",
+                "label": "Main Yard",
+                "store_id": 5
+            },
+            "bucket": {
+                "value": "yard",
+                "label": "On Yard"
+            },
+            "reconcile_reason": null,
+            "also": [],
+            "open_findings": 1,
+            "blocking_findings": 1,
+            "rental_blocked": true,
+            "open_since": "2026-12-18T13:00:37+00:00",
+            "headline": {
+                "finding_id": 2,
+                "reference": "DMG-00002",
+                "summary": "Hydraulic leak near the lift arm",
+                "section": "Hydraulics",
+                "observed_impact": {
+                    "value": "stop_use",
+                    "label": "Stop use / unsafe"
+                }
+            },
+            "plan": null,
+            "dealer_stage": null,
+            "next_booking": null,
+            "attention": [
+                {
+                    "code": "no_plan",
+                    "label": "No owner, next action or date"
+                }
+            ],
+            "billing": {
+                "needed": false,
+                "payment_outstanding": false
+            }
+        }
+    },
+    "request_id": "29e28cd9-e078-4d89-9490-2320bd3caa21"
+}

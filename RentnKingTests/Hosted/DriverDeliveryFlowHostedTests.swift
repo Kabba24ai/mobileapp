@@ -847,6 +847,94 @@ final class DriverDeliveryFlowHostedTests: XCTestCase {
         XCTAssertEqual(failedNotices.first?.title, LoadMapAndGoDecision.serviceOfflineTitle)
     }
 
+    // MARK: - On My Way refused because the machine is on hold for damage (2026-12-18)
+
+    private func refused(_ op: SyncOperation) -> SyncOperation {
+        var op = op
+        op.state = .needsAttention
+        op.attempts.lastStatusCode = 409
+        op.attempts.lastErrorCode = "DAMAGE_HOLD"
+        op.attempts.lastErrorMessage = "Skid Steer (SK-0001) has open damage that keeps it off rent."
+        return op
+    }
+
+    func testARefusedDepartureIsTakenBackAndTheMapStaysClosed() throws {
+        let engine = try XCTUnwrap(KabbaSync.engine, "the hosted app bootstraps the Sync Engine")
+        let vc = try screen2(try row(evidence: false), review: try review(go: true))
+        let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 390, height: 844))
+        window.rootViewController = vc
+        window.isHidden = false
+        defer { window.isHidden = true }
+        vc.operationsSnapshot = { engine.snapshot() }
+        select(vc.callCustomerSegment, 1)
+        select(vc.fuelSegment, 1)
+        select(vc.keysSegment, 1)
+
+        var openedMaps: [String] = []
+        var answer: ((Bool) -> Void)?
+        vc.isReachable = { true }
+        vc.openMaps = { address, done in openedMaps.append(address); done(true) }
+        vc.departureMayBeRefused = { true }
+        vc.waitForDepartureAnswer = { _, done in answer = done }
+        vc.btnReadytoGo_Action(UIButton())
+        XCTAssertTrue(openedMaps.isEmpty, "Kabba's answer comes before the map")
+        XCTAssertEqual(vc.effectiveStage, .onMyWay, "recorded on this phone first, as always")
+
+        let departure = try XCTUnwrap(engine.snapshot().first { $0.payload["order_product_unique_id"]?.stringValue == productId })
+        let no = refused(departure)
+        vc.operationsSnapshot = { [no] }
+        vc.refreshDerivedState()
+        answer?(true)
+        XCTAssertTrue(openedMaps.isEmpty, "a machine that may not leave gets no route")
+        XCTAssertEqual(vc.effectiveTrip().stage, .notStarted, "the driver has not left")
+        XCTAssertFalse(vc.viewDriverCheckList.isHidden, "the checklist is back")
+        XCTAssertTrue(vc.viewArrivedMain.isHidden)
+        XCTAssertEqual(vc.fuelSegment.selectedSegmentIndex, 1, "with everything that was answered")
+        XCTAssertTrue(vc.btnReadytoGo.isEnabled, "and it can be pressed again once the machine is cleared")
+        XCTAssertTrue(vc.lblProductName.attributedText?.string.contains("This machine is on hold for damage") ?? false)
+        settleHeader(vc)
+        snapshotHeader(vc, "driver-checklist-refused-for-damage-390pt")
+
+        // Pressed again after the office cleared it: the new step replaces the refused one.
+        var forgotten: [String] = []
+        vc.forgetRefusedDepartures = { forgotten.append($0) }
+        vc.btnReadytoGo_Action(UIButton())
+        XCTAssertEqual(forgotten, [productId])
+        answer?(false)
+        XCTAssertEqual(openedMaps.count, 1, "accepted: the map opens")
+    }
+
+    func testWithoutDamageManagementTheMapOpensAtOnce() throws {
+        let vc = try screen2(try row(evidence: false), review: try review(go: true))
+        select(vc.callCustomerSegment, 1)
+        select(vc.fuelSegment, 1)
+        select(vc.keysSegment, 1)
+        var openedMaps = 0, waited = 0
+        vc.isReachable = { true }
+        vc.openMaps = { _, done in openedMaps += 1; done(true) }
+        vc.departureMayBeRefused = { false }
+        vc.waitForDepartureAnswer = { _, _ in waited += 1 }
+        vc.btnReadytoGo_Action(UIButton())
+        XCTAssertEqual(openedMaps, 1)
+        XCTAssertEqual(waited, 0)
+    }
+
+    func testARefusedDepartureIsNoDepartureAnywhere() {
+        let no = refused(driverOp(status: "On My Way")), arrived = refused(driverOp(status: "Arrived", minutesAgo: 2))
+        let nothing = DriverStageServerState(readyToGoAt: nil, arrivedAt: nil, isArrived: false)
+        func stage(_ ops: [SyncOperation]) -> DriverTripStage {
+            DriverStageOverlay.from(ops).effective(orderProductUniqueId: productId, leg: "delivery", server: nothing, serverObservedAt: nil).stage
+        }
+        XCTAssertEqual(stage([no, arrived]), .notStarted)
+        XCTAssertFalse(QueueLineLocalOverlay.from([no]).isInTransitLocally(productId), "the Queue Line does not show it on the road")
+        var again = no
+        again.state = .pending
+        XCTAssertEqual(stage([again]), .onMyWay, "sent again, it counts again")
+        var other = no
+        other.attempts.lastErrorCode = "DISPATCH_ASSIGNMENT_CHANGED"
+        XCTAssertEqual(stage([other]), .onMyWay, "every other refusal is handled as before")
+    }
+
     // MARK: - Restore (§7.3, D5)
 
     func testRestoreDropsFuelAndKeysRecordedForAnotherUnitAndKeepsTheCall() throws {

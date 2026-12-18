@@ -1,0 +1,11 @@
+{
+    "success": false,
+    "message": "This was already submitted with different details. Refresh and enter it again.",
+    "error": {
+        "code": "DUPLICATE_CONFLICT",
+        "message": "This was already submitted with different details. Refresh and enter it again.",
+        "retryable": false
+    },
+    "errors": {},
+    "request_id": "a0af4d60-187f-49ad-bfe7-b8f1f44ec91f"
+}

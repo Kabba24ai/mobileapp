@@ -1,0 +1,11 @@
+{
+    "success": false,
+    "message": "The report this belongs to has not arrived yet. This will be sent again after it.",
+    "error": {
+        "code": "REPORT_NOT_RECEIVED",
+        "message": "The report this belongs to has not arrived yet. This will be sent again after it.",
+        "retryable": true
+    },
+    "errors": {},
+    "request_id": "cab444cc-9b9f-4a62-8de0-c8e17808a7de"
+}

@@ -7,6 +7,8 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		5AEDDE0C16C5DC8DCECC3C33 /* EquipmentLightHostedTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5AEDC5893DEAA994BB931661 /* EquipmentLightHostedTests.swift */; };
+		5AED13E3D2296ECAD2CD077A /* EquipmentDamageContractTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5AEDFECE5954FF2E5D151209 /* EquipmentDamageContractTests.swift */; };
 		5AED857E21A2038B8FD7AE75 /* DispatchDamageNotice.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5AED9C4D5E9B6B60AFBBFF9E /* DispatchDamageNotice.swift */; };
 		5AED4D727BCCB6D837B2C3DB /* DamagePhoneRecords.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5AEDDC316BD138720A28FD71 /* DamagePhoneRecords.swift */; };
 		5AED0B644B32AC6ED5340C79 /* DamageDecisionViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5AED61B1414D4E3AF4B6869A /* DamageDecisionViewController.swift */; };
@@ -667,6 +669,8 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		5AEDC5893DEAA994BB931661 /* EquipmentLightHostedTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EquipmentLightHostedTests.swift; sourceTree = "<group>"; };
+		5AEDFECE5954FF2E5D151209 /* EquipmentDamageContractTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EquipmentDamageContractTests.swift; sourceTree = "<group>"; };
 		5AED9C4D5E9B6B60AFBBFF9E /* DispatchDamageNotice.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DispatchDamageNotice.swift; sourceTree = "<group>"; };
 		5AEDDC316BD138720A28FD71 /* DamagePhoneRecords.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DamagePhoneRecords.swift; sourceTree = "<group>"; };
 		5AED61B1414D4E3AF4B6869A /* DamageDecisionViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DamageDecisionViewController.swift; sourceTree = "<group>"; };
@@ -2533,6 +2537,7 @@
 		5A5C00000000000000000110 /* Hosted */ = {
 			isa = PBXGroup;
 			children = (
+				5AEDC5893DEAA994BB931661 /* EquipmentLightHostedTests.swift */,
                 5A5CBA7C0000000000000001 /* ChecklistBatchIsolationHostedTests.swift */,
                 5A5CF0E10000000000000008 /* FuelDEFChecklistHostedTests.swift */,
 				5A5C00000000000000000111 /* KabbaSessionKeychainDeviceTests.swift */,
@@ -2583,6 +2588,7 @@
 		5A5C000000000000000000CA /* KabbaSyncCore */ = {
 			isa = PBXGroup;
 			children = (
+				5AEDFECE5954FF2E5D151209 /* EquipmentDamageContractTests.swift */,
 				5A8000000000000000000004 /* CustomerSiteCompletionTests.swift */,
 				5A5C000000000000000000E9 /* DispatchWorkloadTests.swift */,
 				5A5D000000000000000000F3 /* DispatchWakeTests.swift */,
@@ -3384,6 +3390,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				5AED13E3D2296ECAD2CD077A /* EquipmentDamageContractTests.swift in Sources */,
 				5AED782EFC2B4577E002416F /* EquipmentDamage.swift in Sources */,
 				5A8000000000000000000005 /* CustomerSiteCompletionTests.swift in Sources */,
 				5A8000000000000000000003 /* CapturedMediaNotice.swift in Sources */,
@@ -3535,6 +3542,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				5AEDDE0C16C5DC8DCECC3C33 /* EquipmentLightHostedTests.swift in Sources */,
 				5A5C00000000000000000112 /* KabbaSessionKeychainDeviceTests.swift in Sources */,
 				5A5CFADE0000000000000073 /* QueueLinePresentationTests.swift in Sources */,
 				5A5CFADE0000000000000077 /* QueueLineFilterTests.swift in Sources */,

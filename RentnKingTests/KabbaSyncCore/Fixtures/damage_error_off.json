@@ -1,0 +1,11 @@
+{
+    "success": false,
+    "message": "Damage Management is not turned on.",
+    "error": {
+        "code": "DAMAGE_MANAGEMENT_OFF",
+        "message": "Damage Management is not turned on.",
+        "retryable": false
+    },
+    "errors": {},
+    "request_id": "bdb115d6-6f84-49df-9fd2-887715df7e4f"
+}
