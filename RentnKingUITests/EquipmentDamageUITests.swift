@@ -25,6 +25,7 @@ final class EquipmentDamageUITests: XCTestCase {
 
     /// Queue Line (dark) → Maint. Hold → the machine → Back: the board looks the same afterwards.
     func testQ_queueLineComesBackUnchanged() {
+        mode("ok")
         let app = signIn(as: "master@edm.test")
         tap(app.buttons["home.queueLine"])
         let hold = app.buttons["Maint. Hold"].firstMatch
@@ -32,12 +33,24 @@ final class EquipmentDamageUITests: XCTestCase {
         sleep(2)
         shoot(app, "80-queue-line-before")
         hold.tap()
-        sleep(3)
+        XCTAssertTrue(app.buttons["rentalReady.save.ready"].waitForExistence(timeout: 20), "the checklist of the machine")
+        sleep(2)
         shoot(app, "81-queue-line-machine")
         back(app)
         XCTAssertTrue(hold.waitForExistence(timeout: 10))
         sleep(1)
         shoot(app, "82-queue-line-after")
+        // The same machine without a checklist: the empty page is light too.
+        mode("nochecklist")
+        defer { mode("checklist") }
+        hold.tap()
+        sleep(4)
+        XCTAssertFalse(app.buttons["rentalReady.save.ready"].exists)
+        shoot(app, "81b-queue-line-machine-without-checklist")
+        swipeBack(app)
+        XCTAssertTrue(hold.waitForExistence(timeout: 10))
+        sleep(1)
+        shoot(app, "82b-queue-line-after-swipe-back")
     }
 
     // MARK: - Rental Ready
@@ -114,16 +127,16 @@ final class EquipmentDamageUITests: XCTestCase {
         tap(app.buttons["equipment.filter"])
         sleep(1)
         shoot(app, "23-damages-filter")
-        tap(app.buttons["equipment.paymentOutstanding"])
+        tap(app.buttons["equipment.filter.payment"])
         XCTAssertTrue(app.cells["equipment.row.TL-0021"].waitForExistence(timeout: 20))
         sleep(1)
         shoot(app, "33-damages-payment-outstanding")
         XCTAssertFalse(app.cells["equipment.row.TL-0020"].exists, "a machine that still must be billed is not in it")
-        if app.buttons["equipment.paymentOutstanding"].exists == false { tap(app.buttons["equipment.filter"]) }
+        if app.buttons["equipment.filter.payment"].exists == false { tap(app.buttons["equipment.filter"]) }
         tap(app.buttons["equipment.filter.reset"])
         sleep(1)
         tap(app.buttons["equipment.filter"])
-        search(app, "tl1")
+        search(app, "tl0001")
         sleep(1)
         shoot(app, "34-search-by-equipment-id")
         search(app, "TL-0001")
@@ -182,9 +195,10 @@ final class EquipmentDamageUITests: XCTestCase {
         sleep(1)
         shoot(app, "43-report-filled")
         reach(app, app.buttons["damage.report.save"]).tap()
-        XCTAssertTrue(app.otherElements["damage.phone"].waitForExistence(timeout: 20) || app.staticTexts["From this phone"].waitForExistence(timeout: 5))
-        sleep(4)
-        shoot(app, "44-story-from-this-phone")
+        XCTAssertTrue(app.staticTexts["Received: report, 1 photo, 1 video"].waitForExistence(timeout: 30), "one short line says what Kabba has")
+        sleep(2)
+        shoot(app, "44-story-received")
+        XCTAssertFalse(app.staticTexts["From this phone"].exists, "nothing waits, so nothing is listed")
 
         // No service: the report is kept, and says so.
         mode("cut")
@@ -212,7 +226,8 @@ final class EquipmentDamageUITests: XCTestCase {
         openDamages(again, "TL-0001", signedIn: true)
         sleep(4)
         shoot(again, "48-received-after-restart")
-        XCTAssertFalse(again.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS 'Not sent yet'")).firstMatch.exists, "nothing is waiting any more")
+        XCTAssertFalse(again.staticTexts["From this phone"].exists, "nothing is waiting any more")
+        XCTAssertFalse(again.staticTexts["damage.phone.received"].exists, "what arrived earlier is not told again")
         XCTAssertTrue(reach(again, again.staticTexts["Left track is loose"].firstMatch, tries: 14).exists, "the report that waited is in Kabba now")
         shoot(again, "48b-sent-after-restart")
     }
@@ -254,9 +269,12 @@ final class EquipmentDamageUITests: XCTestCase {
         shoot(app, "55-part-form")
         tap(app.textFields["damage.part.name"])
         app.textFields["damage.part.name"].typeText("Oil filter")
+        reach(app, app.buttons["damage.capture.library"]).tap()
+        chooseFromLibrary(app, 1)
+        XCTAssertTrue(app.images["damage.capture.file.1"].waitForExistence(timeout: 40), "a part needs a photo")
         reach(app, app.buttons["damage.part.save"]).tap()
         sleep(5)
-        XCTAssertTrue(reach(app, app.staticTexts["Oil filter"].firstMatch).exists)
+        XCTAssertTrue(reach(app, app.staticTexts["Oil filter"].firstMatch, tries: 20).exists)
         shoot(app, "56-part-in-story")
         let preview = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'damage.part.preview.'")).firstMatch
         reach(app, preview).tap()

@@ -176,6 +176,51 @@ final class EquipmentLightHostedTests: XCTestCase {
         XCTAssertNil(DispatchDamageNotice.notice(for: delivery, operations: [step]), "sent again and accepted")
     }
 
+    // MARK: From this phone
+
+    private func saved(_ id: String, _ kind: DamageSyncItem.Kind, _ status: DamageSyncItem.Status, minute: Double, report: String? = nil, part: String? = nil, finding: Int? = nil) -> DamageSyncItem {
+        DamageSyncItem(id: id, operationId: "op-" + id, kind: kind, status: status, title: "Damage report · TL-0001 · " + id, equipmentUniqueId: "U1",
+                       capturedAt: Date(timeIntervalSince1970: minute * 60), capturedByUserId: nil,
+                       clientReportId: report, findingId: finding, observationId: nil, clientPartId: part, partId: nil, purpose: nil, caption: nil, fileURL: nil, thumbnailURL: nil,
+                       receivedFindingId: nil, receivedObservationId: nil, receivedPartId: nil, receivedMediaId: nil, needsAnotherReport: false)
+    }
+
+    private func order(_ records: DamagePhoneRecords) -> [[String]] { records.groups.map { ([$0.report] + $0.others).compactMap { $0?.id } } }
+
+    func testOnlyWhatStillHasToBeSentIsListedNewestFirst() {
+        let items = [
+            saved("old", .report, .failed("No connection"), minute: 1), saved("old-photo", .photo, .waiting, minute: 2, report: "old"),
+            saved("done", .report, .received, minute: 3), saved("done-photo", .photo, .received, minute: 4, report: "done"),
+            saved("refused", .observation, .needsAttention("Closed."), minute: 5),
+            saved("new", .report, .uploading(0), minute: 6), saved("new-photo", .photo, .waiting, minute: 7, report: "new"), saved("new-video", .video, .waiting, minute: 8, report: "new"),
+        ]
+        XCTAssertEqual(order(DamagePhoneRecords(items)), [["new", "new-video", "new-photo"], ["refused"], ["old", "old-photo"]])
+    }
+
+    func testWhatArrivesIsOneLineAndGoneTheNextTimeThePageOpens() {
+        let items = [
+            saved("earlier", .report, .received, minute: 1), saved("a", .report, .received, minute: 2), saved("a1", .photo, .received, minute: 3, report: "a"),
+            saved("a2", .video, .received, minute: 4, report: "a"),
+        ]
+        let open = DamagePhoneRecords(items, receivedBefore: ["op-earlier"])
+        XCTAssertTrue(open.groups.isEmpty, "nothing received takes room above the damage")
+        XCTAssertEqual(open.receivedLine, "Received: report, 1 photo, 1 video")
+        let next = DamagePhoneRecords(items, receivedBefore: Set(items.map(\.operationId)))
+        XCTAssertTrue(next.groups.isEmpty)
+        XCTAssertNil(next.receivedLine)
+        XCTAssertNil(DamagePhoneRecords([saved("w", .report, .waiting, minute: 1)]).receivedLine, "waiting is never called received")
+    }
+
+    func testAFileThatStillWaitsNamesTheReportKabbaHas() {
+        let records = DamagePhoneRecords([
+            saved("a", .report, .received, minute: 1), saved("a1", .photo, .received, minute: 2, report: "a"), saved("a2", .video, .uploading(0.4), minute: 3, report: "a"),
+            saved("p", .part, .waiting, minute: 4, finding: 7), saved("p1", .photo, .waiting, minute: 5, part: "p"),
+        ], receivedBefore: ["op-a", "op-a1"])
+        XCTAssertEqual(order(records), [["p1", "p"], ["a2"]], "a photo of a part stays with its part")
+        XCTAssertEqual(records.groups.last?.sentReport?.id, "a")
+        XCTAssertNil(records.receivedLine)
+    }
+
     func testAHeldMachineAsksInItsOwnWords() {
         var json: [String: Any] = ["unique_id": "U1", "display_id": "TL-0001", "name": "Track Loader", "status_label": "Damaged"]
         XCTAssertEqual(EquipmentCandidate(candidateJSON: json).map(EquipmentPickTriage.of), .askAboutStatus("Damaged"), "module off: as before")

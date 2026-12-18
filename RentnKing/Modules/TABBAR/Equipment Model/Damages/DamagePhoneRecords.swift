@@ -2,8 +2,9 @@
 //  DamagePhoneRecords.swift
 //  RentnKing — Equipment, Damages (2026-12-18)
 //
-//  "From this phone": the reports, photos, videos and parts of one machine that were saved
-//  here, and how far each one is. "Received" stands there only after Kabba confirmed it.
+//  "From this phone": the reports, photos, videos and parts of one machine that this phone still
+//  has to send, newest first, and how far each one is. What Kabba confirmed while the page is open
+//  is one short line, and is gone the next time: it stands in the damage story then.
 //  When Kabba refused one, the person decides here: try again, put a file on another report,
 //  report again, or remove it.
 //
@@ -17,19 +18,42 @@ struct DamagePhoneRecords {
         /// nil: files and parts whose report or damage Kabba already has.
         let report: DamageSyncItem?
         let others: [DamageSyncItem]
+        /// The report Kabba has already, when only its files still wait.
+        var sentReport: DamageSyncItem? = nil
+
+        var newest: Date { (report ?? sentReport)?.capturedAt ?? others.map(\.capturedAt).max() ?? .distantPast }
     }
 
+    /// Waiting, being sent, or refused.
     let groups: [Group]
+    /// "Received: report, 1 photo, 1 video"; nil when nothing arrived since the page was opened.
+    let receivedLine: String?
 
-    /// What is not received yet, and what was received a short time ago, so a person sees it arrive.
-    init(_ items: [DamageSyncItem], story: DamageStory?, now: Date = Date(), recent: TimeInterval = 12 * 3600) {
-        let shown = items.filter { !$0.isReceived || now.timeIntervalSince($0.capturedAt) < recent }
-        let reports = shown.filter { $0.kind == .report || $0.kind == .observation }
-        let ids = Set(reports.map(\.id))
-        var groups = reports.map { report in Group(report: report, others: shown.filter { $0.id != report.id && $0.clientReportId == report.id }) }
-        let loose = shown.filter { item in item.kind != .report && item.kind != .observation && !ids.contains(item.clientReportId ?? "") }
-        if !loose.isEmpty { groups.append(Group(report: nil, others: loose)) }
-        self.groups = groups
+    /// - Parameter receivedBefore: the operations Kabba had when the page was opened.
+    init(_ items: [DamageSyncItem], receivedBefore: Set<String> = []) {
+        let open = items.filter { !$0.isReceived }
+        let isReport = { (item: DamageSyncItem) in item.kind == .report || item.kind == .observation }
+        let reports = open.filter(isReport), ids = Set(reports.map(\.id))
+        let newestFirst = { (items: [DamageSyncItem]) in items.sorted { $0.capturedAt > $1.capturedAt } }
+        // A photo of a part goes where its part goes.
+        let partReports = Dictionary(items.filter { $0.kind == .part }.map { ($0.id, $0.clientReportId) }, uniquingKeysWith: { a, _ in a })
+        let reportId = { (item: DamageSyncItem) -> String? in item.clientReportId ?? item.clientPartId.flatMap { partReports[$0] ?? nil } }
+        var groups = reports.map { report in Group(report: report, others: newestFirst(open.filter { $0.id != report.id && reportId($0) == report.id })) }
+        let loose = open.filter { !isReport($0) && !ids.contains(reportId($0) ?? "") }
+        for (parent, files) in Dictionary(grouping: loose, by: { reportId($0) ?? $0.clientPartId ?? ($0.kind == .part ? $0.id : $0.findingId.map(String.init) ?? "") }) {
+            groups.append(Group(report: nil, others: newestFirst(files), sentReport: items.first { isReport($0) && $0.id == parent }))
+        }
+        self.groups = groups.sorted { $0.newest > $1.newest }
+        receivedLine = Self.receivedLine(items.filter { $0.isReceived && !receivedBefore.contains($0.operationId) })
+    }
+
+    private static func receivedLine(_ items: [DamageSyncItem]) -> String? {
+        let parts: [String] = [(DamageSyncItem.Kind.report, "report"), (.observation, "observation"), (.photo, "photo"), (.video, "video"), (.part, "part")].compactMap { kind, word in
+            let n = items.filter { $0.kind == kind }.count
+            guard n > 0 else { return nil }
+            return n == 1 && (kind == .report || kind == .observation) ? word : DamageWords.count(n, word)
+        }
+        return parts.isEmpty ? nil : "Received: " + parts.joined(separator: ", ")
     }
 
     static func words(_ item: DamageSyncItem) -> String {
@@ -82,10 +106,11 @@ final class DamagePhoneCard: UIView {
                 line.heightAnchor.constraint(equalToConstant: 1).isActive = true
                 card.add(line)
             }
+            if let sent = group.sentReport { card.add(UILabel.light(DamagePhoneRecords.words(sent), size: 14, weight: .medium)) }
             if let report = group.report { card.add(Self.row(report, isFirst: true, decide: actions.decide)) }
-            group.others.forEach { card.add(Self.row($0, isFirst: group.report == nil, decide: actions.decide)) }
+            group.others.forEach { card.add(Self.row($0, isFirst: group.report == nil && group.sentReport == nil, decide: actions.decide)) }
             let files = group.others.filter { ($0.kind == .photo || $0.kind == .video) && $0.fileURL != nil }
-            if let report = group.report, !report.isReceived {
+            if let report = group.report {
                 card.add(LightButtonRow([
                     LightButton("Add media", size: 12, identifier: "damage.phone.add") { actions.addMedia(report) },
                     LightButton("View media", size: 12, identifier: "damage.phone.view") { actions.viewMedia(files) },

@@ -10,7 +10,7 @@ Ready as before, in the light look, without the pill and without any damage word
 
 | Screen | What it does | Code (`RentnKing/Modules/TABBAR/Equipment Model/`) |
 |---|---|---|
-| Equipment list | Pill "Rental Ready \| Damages", search by equipment ID or name, filter funnel (Category, Product, Reset; Status in Rental Ready, Payment outstanding in Damages), Customer Billing Needed with its count | `MachineProfile/`, `EquipmentLight/EquipmentListViews.swift` |
+| Equipment list | Pill "Rental Ready \| Damages", search by equipment ID or name, filter funnel (Category, Product, Status, Reset; in Damages also Location and Payment outstanding), Customer Billing Needed with its count | `MachineProfile/`, `EquipmentLight/EquipmentListViews.swift` |
 | One machine | The pill switches the same machine between its inspection and its damage story. A rented machine opens in Damages | `MachineProfile Details/MachineDetailsViewController.swift` |
 | Inspection | The Rental Ready checklist. Same questions, rules, calls and order of saving as 1.0.33; only the look changed | `MachineProfile Details/Pages/Rantal Ready/` |
 | Damage story | Damage, photos and videos, action plan, history, parts, and what this phone still has to send | `Damages/DamageStoryViewController.swift` |

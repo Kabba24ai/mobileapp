@@ -31,6 +31,8 @@ final class DamageStoryViewController: UIViewController {
     private var isLoading = false
     private var question = 0
     private var items: [DamageSyncItem] = []
+    /// What Kabba had already when this page was opened: not shown again.
+    private var receivedBefore: Set<String> = []
 
     private let scroll = UIScrollView()
     private let stack = UIStackView.light(spacing: 0)
@@ -81,6 +83,7 @@ final class DamageStoryViewController: UIViewController {
         NotificationCenter.default.addObserver(self, selector: #selector(phoneRecordsChanged(_:)), name: KabbaDamageSync.didChange, object: nil)
         if let kept = api.keptStory(unitId) { take(kept, kept: true) }
         items = KabbaDamageSync.items(forEquipmentUniqueId: unitId)
+        receivedBefore = Set(items.filter(\.isReceived).map(\.operationId))
         render()
         load()
     }
@@ -127,8 +130,6 @@ final class DamageStoryViewController: UIViewController {
         NotificationCenter.default.post(name: .equipmentDamageChanged, object: nil)
         if let words { LightAlert.show(on: self, message: words) }
     }
-
-    private var lastReceived = 0
 
     @objc private func phoneRecordsChanged(_ note: Notification) {
         if let unit = note.userInfo?["equipmentUniqueId"] as? String, unit != unitId { return }
@@ -193,11 +194,16 @@ final class DamageStoryViewController: UIViewController {
         if unit?.isWithCustomer ?? false {
             content.addArrangedSubview(LightNote("With customer: flag for attention on return. Urgent safety issues require immediate escalation.", tone: .warning))
         }
-        let records = DamagePhoneRecords(items, story: story)
+        let records = DamagePhoneRecords(items, receivedBefore: receivedBefore)
         if !records.groups.isEmpty {
             content.addArrangedSubview(DamagePhoneCard(records, actions: .init(decide: { [weak self] in self?.decide($0) }, addMedia: { [weak self] in self?.addMedia(to: $0) }, viewMedia: { [weak self] in
                 self?.open($0.map { .phone($0, context: "From this phone") }, "From this phone", add: nil)
             })))
+        }
+        if let received = records.receivedLine {
+            let line = UILabel.light(received, size: 13, weight: .medium, color: LightTone.green.foreground)
+            line.accessibilityIdentifier = "damage.phone.received"
+            content.addArrangedSubview(line)
         }
         if let story {
             story.details.findings.forEach { content.addArrangedSubview(findingCard($0, story)) }
