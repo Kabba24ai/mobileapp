@@ -31,6 +31,8 @@ struct MachineModel: Mappable{
     internal var diesel_tank_capacity: String = ""
     internal var current_order_unique_id: String = ""
     internal var current_order_id: Int = 0
+    /// The order of the place the machine is at. Kabba does not send `current_order_unique_id` in the Rental Ready list.
+    internal var location_order_unique_id: String = ""
     internal var current_status : String = ""
     internal var current_status_updated_by : String = ""
     internal var current_status_changed_at : String = ""
@@ -74,6 +76,7 @@ struct MachineModel: Mappable{
         diesel_tank_capacity <- map["diesel_tank_capacity"]
         current_order_unique_id <- map["current_order_unique_id"]
         current_order_id <- map["current_order_id"]
+        location_order_unique_id <- map["equipment_location_detail.order_unique_id"]
         overage_rate <- map["overage_rate"]
         hour_tracking <- map["is_tracked"]
         current_status <- map["current_status"]

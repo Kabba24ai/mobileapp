@@ -116,7 +116,7 @@ class MachineDetailsViewController: UIViewController, UIGestureRecognizerDelegat
     }
 
     private func rentalReadyPage() -> UIViewController {
-        if !isQueueLine, let machine = objRentalReadyData, machine.current_status == "Rented", machine.current_order_unique_id != "" {
+        if !isQueueLine, pill != nil, let machine = objRentalReadyData, machine.current_status == "Rented" {
             return RentedMachineViewController(machine)
         }
         let page = UIStoryboard(name: GlobalMainConstants.EQUIPMENT_MODEL, bundle: nil).instantiateViewController(withIdentifier: "RantalReadyVC")
@@ -248,10 +248,13 @@ final class RentedMachineViewController: UIViewController {
         let header = MachineHeaderView()
         header.show(machine)
         let words = UILabel.light("This machine is out on rent, so it cannot be inspected for Rental Ready now.\n\nIf the rental is over, close it on the order.")
-        let card = LightCard("Rented · Order ID: \(order)", [words, LightButton(str.moveToOrder, style: .primary, identifier: "equipment.moveToOrder") { [weak self] in
-            guard let self else { return }
-            RentedMachine.openOrder(self.machine, from: self.navigationController)
-        }])
+        let card = LightCard(machine.current_order_id > 0 ? "Rented · Order ID: \(order)" : "Rented", [words])
+        if !RentedMachine.orderUniqueId(machine).isEmpty {
+            card.add(LightButton(str.moveToOrder, style: .primary, identifier: "equipment.moveToOrder") { [weak self] in
+                guard let self else { return }
+                RentedMachine.openOrder(self.machine, from: self.navigationController)
+            })
+        }
         card.stack.spacing = 12
         let scroll = UIScrollView()
         scroll.pin(to: view)

@@ -176,6 +176,15 @@ final class EquipmentLightHostedTests: XCTestCase {
         XCTAssertNil(DispatchDamageNotice.notice(for: delivery, operations: [step]), "sent again and accepted")
     }
 
+    // MARK: A rented machine
+
+    func testARentedMachineFindsItsOrderInTheAnswerKabbaSends() throws {
+        func machine(_ json: [String: Any]) throws -> MachineModel { try XCTUnwrap(MachineModel(JSON: ["unique_id": "U1", "current_status": "Rented"].merging(json) { $1 })) }
+        XCTAssertEqual(RentedMachine.orderUniqueId(try machine(["current_order_id": 2, "equipment_location_detail": ["order_id": 2, "order_unique_id": "ORD-2"]])), "ORD-2")
+        XCTAssertEqual(RentedMachine.orderUniqueId(try machine(["current_order_unique_id": "ORD-1", "equipment_location_detail": ["order_unique_id": "ORD-2"]])), "ORD-1")
+        XCTAssertEqual(RentedMachine.orderUniqueId(try machine(["equipment_location_detail": ["order_unique_id": NSNull()]])), "", "no order: no button")
+    }
+
     // MARK: From this phone
 
     private func saved(_ id: String, _ kind: DamageSyncItem.Kind, _ status: DamageSyncItem.Status, minute: Double, report: String? = nil, part: String? = nil, finding: Int? = nil) -> DamageSyncItem {

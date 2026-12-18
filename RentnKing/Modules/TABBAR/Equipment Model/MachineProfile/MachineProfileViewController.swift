@@ -681,10 +681,15 @@ enum RentedMachine {
         "This \(name) - ID: \(code) is currently Rented and cannot be updated in the Rental Ready system.\n\nIf the rental is completed, please update the order to close out the rental → \(order)"
     }
 
+    /// The order to open; empty when Kabba names none.
+    static func orderUniqueId(_ machine: MachineModel) -> String {
+        machine.current_order_unique_id.isEmpty ? machine.location_order_unique_id : machine.current_order_unique_id
+    }
+
     static func openOrder(_ machine: MachineModel, from navigation: UINavigationController?) {
         let storyBoard = UIStoryboard(name: GlobalMainConstants.ORDER_MODEL, bundle: nil)
         guard let order = storyBoard.instantiateViewController(withIdentifier: "OrderDetailsViewController") as? OrderDetailsViewController else { return }
-        order.strOrderUniqueId = machine.current_order_unique_id
+        order.strOrderUniqueId = orderUniqueId(machine)
         order.strOrderID = formattedOrderID(machine.current_order_id)
         navigation?.pushViewController(order, animated: true)
     }

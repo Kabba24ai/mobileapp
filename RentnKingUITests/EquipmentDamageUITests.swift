@@ -25,7 +25,7 @@ final class EquipmentDamageUITests: XCTestCase {
 
     /// Queue Line (dark) → Maint. Hold → the machine → Back: the board looks the same afterwards.
     func testQ_queueLineComesBackUnchanged() {
-        mode("ok")
+        mode("ok"); mode("maintenance")
         let app = signIn(as: "master@edm.test")
         tap(app.buttons["home.queueLine"])
         let hold = app.buttons["Maint. Hold"].firstMatch
@@ -41,8 +41,12 @@ final class EquipmentDamageUITests: XCTestCase {
         sleep(1)
         shoot(app, "82-queue-line-after")
         // The same machine without a checklist: the empty page is light too.
+        back(app)
         mode("nochecklist")
         defer { mode("checklist") }
+        tap(app.buttons["home.queueLine"])
+        XCTAssertTrue(hold.waitForExistence(timeout: 30))
+        sleep(2)
         hold.tap()
         sleep(4)
         XCTAssertFalse(app.buttons["rentalReady.save.ready"].exists)
@@ -340,8 +344,12 @@ final class EquipmentDamageUITests: XCTestCase {
         openDamages(app, "WC-0014")
         shoot(app, "71-rented-damages")
         tap(app.buttons["equipment.mode.rentalReady"])
-        sleep(2)
+        XCTAssertTrue(app.buttons["equipment.moveToOrder"].waitForExistence(timeout: 20), "its status and the way to the order")
+        XCTAssertFalse(app.buttons["rentalReady.save.ready"].exists, "no checklist")
         shoot(app, "72-rented-rental-ready")
+        app.buttons["equipment.moveToOrder"].tap()
+        sleep(4)
+        shoot(app, "72b-the-order")
     }
 
     func testS_saveKeepsTheHold() {
@@ -349,8 +357,8 @@ final class EquipmentDamageUITests: XCTestCase {
         let app = signIn(as: "master@edm.test")
         tap(app.buttons["home.equipment"])
         tap(app.buttons["equipment.mode.rentalReady"])
-        search(app, "TL-0005")
-        tap(app.cells["equipment.row.TL-0005"])
+        search(app, "TL-0001")
+        tap(app.cells["equipment.row.TL-0001"])
         XCTAssertTrue(app.buttons["rentalReady.save.ready"].waitForExistence(timeout: 20))
         if !app.staticTexts["Yuri Yard"].exists {
             tap(app.buttons["rentalReady.employee"])
@@ -362,13 +370,16 @@ final class EquipmentDamageUITests: XCTestCase {
             guard reach(app, answer, tries: 4).exists else { break }
             answer.tap()
             sleep(1)
-            app.cells.element(boundBy: 0).tap()
+            let good = app.tables["equipment.picker"].cells.matching(NSPredicate(format: "label CONTAINS[c] 'good' OR label CONTAINS[c] 'operable'")).firstMatch
+            (good.exists ? good : app.cells.element(boundBy: 0)).tap()
             sleep(1)
         }
+        XCTAssertTrue(app.buttons["rentalReady.save.ready"].isEnabled, "every answer passes")
         shoot(app, "73-inspection-filled")
         reach(app, app.buttons["rentalReady.save.ready"]).tap()
         sleep(4)
         shoot(app, "74-inspection-saved-still-on-hold")
+        XCTAssertFalse(app.staticTexts["Updated successfully."].exists, "Kabba saved it, and the machine stays on hold")
     }
 
     // MARK: - The switch, and an older server
