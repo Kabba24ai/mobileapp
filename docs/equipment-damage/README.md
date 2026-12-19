@@ -33,7 +33,8 @@ Ready as before, in the light look, without the pill and without any damage word
   `EquipmentLight/`; no shared color or control was changed.
 - **Damage media is private.** It is requested with the sign-in token, kept protected on the phone, and removed when somebody else
   signs in.
-- **On My Way.** The server refuses it (409 `DAMAGE_HOLD`) when the machine has damage that keeps it off rent. Nothing was
+- **On My Way on an order's delivery.** The server refuses it (409 `DAMAGE_HOLD`) when the machine has damage that keeps it off rent.
+  Pickups and Manual Dispatch are never refused because of damage (owner's rule, 2026-12-19). Nothing was
   recorded, so the phone takes its own departure back, says why, and keeps the step in the list of waiting work to send again.
   Where Damage Management is on, the map opens after the server's answer (at most 5 seconds); elsewhere at once, as before.
 

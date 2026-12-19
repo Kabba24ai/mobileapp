@@ -257,7 +257,7 @@ enum EquipmentPickTriage: Equatable {
     case proceed
     /// A unit marked damaged / on maintenance hold: ask first (the yard may still take it).
     case askAboutStatus(String)
-    /// On hold for damage: it may be booked for later, but it cannot leave before the damage is cleared.
+    /// On hold for damage: it may be booked, but no rental can start with it before the damage is cleared.
     case askAboutDamage
     /// A rented unit can never be assigned.
     case refuseRented
@@ -279,7 +279,7 @@ enum EquipmentPickTriage: Equatable {
         return .askAboutDamage
     }
 
-    static let damageQuestion = "This machine has open damage. It cannot leave until the damage is cleared. Assign it anyway?"
+    static let damageQuestion = "This machine has open damage. No rental can start with it until the damage is cleared. Assign it anyway?"
 
     static func statusQuestion(_ label: String) -> String {
         "This equipment is currently marked as \(label). Do you want to automatically change its status to Available and assign it to this order?"
