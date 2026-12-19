@@ -1,0 +1,63 @@
+{
+    "success": true,
+    "data": {
+        "unit": {
+            "unique_id": "EQP-21ND-H1MY",
+            "equipment_id": "TL-0001",
+            "name": "Track Loader 75",
+            "brand": "AuditBrand",
+            "model": "TL 75",
+            "status": {
+                "value": "damaged",
+                "label": "Damaged"
+            }
+        },
+        "sections": [
+            {
+                "section_id": 3,
+                "section": "Hydraulics",
+                "questions": [
+                    {
+                        "id": 3,
+                        "name": "Hoses"
+                    }
+                ]
+            },
+            {
+                "section_id": 4,
+                "section": "Cab",
+                "questions": [
+                    {
+                        "id": 4,
+                        "name": "Glass"
+                    }
+                ]
+            }
+        ],
+        "open_findings": [
+            {
+                "id": 1,
+                "reference": "DMG-00001",
+                "summary": "Hydraulic leak near the lift arm",
+                "section": "Hydraulics",
+                "detected_at": "2026-12-18T13:00:35+00:00",
+                "question_id": 3,
+                "observed_impact": {
+                    "value": "stop_use",
+                    "label": "Stop use / unsafe"
+                },
+                "eligibility": {
+                    "value": "unassessed",
+                    "label": "Not assessed: rental blocked"
+                },
+                "evidence": {
+                    "photo": true,
+                    "video": false
+                },
+                "last_observed_at": "2026-12-18T13:00:35+00:00"
+            }
+        ],
+        "with_customer": false
+    },
+    "request_id": "060b9b9d-2574-42b6-b74a-dec3d07bbfc6"
+}

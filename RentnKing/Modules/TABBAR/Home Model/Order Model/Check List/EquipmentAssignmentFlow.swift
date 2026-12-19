@@ -518,14 +518,19 @@ final class EquipmentAssignmentFlow: NSObject, UIPickerViewDataSource, UIPickerV
         guard let code = EquipmentIdentity.displayId(fromPickerRow: input),
               let candidate = candidates.first(where: { $0.displayId == code }) else { return }
 
-        switch EquipmentPickTriage.forStatus(candidate.statusLabel) {
+        let ask = { [weak self] (question: String) in
+            let alert = UIAlertController(title: Application.appName, message: question, preferredStyle: .alert)
+            alert.addAction(UIAlertAction(title: str.yes, style: .default) { [weak self] _ in self?.onPicked?(candidate) })
+            alert.addAction(UIAlertAction(title: str.no, style: .default))
+            self?.host?.present(alert, animated: true)
+        }
+        switch EquipmentPickTriage.of(candidate) {
         case .proceed:
             onPicked?(candidate)
         case .askAboutStatus(let label):
-            let alert = UIAlertController(title: Application.appName, message: EquipmentPickTriage.statusQuestion(label), preferredStyle: .alert)
-            alert.addAction(UIAlertAction(title: str.yes, style: .default) { [weak self] _ in self?.onPicked?(candidate) })
-            alert.addAction(UIAlertAction(title: str.no, style: .default))
-            host?.present(alert, animated: true)
+            ask(EquipmentPickTriage.statusQuestion(label))
+        case .askAboutDamage:
+            ask(EquipmentPickTriage.damageQuestion)
         case .refuseRented:
             let alert = UIAlertController(title: Application.appName, message: EquipmentPickTriage.rentedRefusal, preferredStyle: .alert)
             alert.addAction(UIAlertAction(title: str.ok, style: .default) { [weak self] _ in self?.selectedIndex = 1 })
@@ -717,6 +722,7 @@ extension EquipmentCandidate {
                   displayId: dict["display_id"] as? String ?? "",
                   name: dict["name"] as? String ?? "",
                   statusLabel: (dict["status_label"] as? String) ?? (dict["status"] as? String) ?? "",
-                  requiresReason: (dict["requires_reason"] as? Bool) ?? ((dict["match"] as? String) != "direct"))
+                  requiresReason: (dict["requires_reason"] as? Bool) ?? ((dict["match"] as? String) != "direct"),
+                  damageHold: dict["damage_hold"] as? Bool ?? false)
     }
 }

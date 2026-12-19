@@ -246,7 +246,7 @@ struct QueueLineLocalOverlay: Equatable {
 
             case EffectiveFieldState.driverChecklistType:
                 if op.payload["checklist_type"]?.stringValue == "delivery",
-                   op.payload["equipment_driver_status"]?.stringValue == "On My Way" {
+                   op.payload["equipment_driver_status"]?.stringValue == "On My Way", !op.isRefusedDeparture {
                     overlay.inTransitLocally.insert(product)
                 }
 

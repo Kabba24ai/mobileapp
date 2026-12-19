@@ -1,0 +1,30 @@
+{
+    "success": true,
+    "message": "Added.",
+    "data": {
+        "media": {
+            "id": "EDM-MZ4A-XUGO-GPPS",
+            "media_id": 2,
+            "source": "damage",
+            "kind": "photo",
+            "mime_type": "image/jpeg",
+            "byte_size": 707,
+            "width": 20,
+            "height": 20,
+            "duration_seconds": null,
+            "purpose": {
+                "value": "close_up",
+                "label": "Close-up"
+            },
+            "caption": "Where it drips",
+            "taken_at": "2026-12-18T13:00:37+00:00",
+            "by_name": "Yuri Yard",
+            "captured_by_name": null,
+            "url": "http://api.kabba.local/api/admin/v1/damage-management/media/EDM-MZ4A-XUGO-GPPS",
+            "thumbnail_url": "http://api.kabba.local/api/admin/v1/damage-management/media/EDM-MZ4A-XUGO-GPPS/thumbnail",
+            "requires_sign_in": true
+        },
+        "replayed": false
+    },
+    "request_id": "1d559c56-d111-42db-bcdd-65a784db9f1b"
+}

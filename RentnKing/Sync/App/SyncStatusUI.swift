@@ -205,7 +205,9 @@ enum SyncStatusToast {
                 layer.borderColor = theme.success.withAlphaComponent(0.7).cgColor
                 scheduleDismiss(after: 1.5)
             case .needsAttention:
-                label.text = "Saved · Needs Attention — see Settings › Sync"
+                // A machine on hold for damage did not leave: DamageHoldAlert says why.
+                let stayed = KabbaSync.engine?.operation(id: operationId)?.isRefusedDeparture == true
+                label.text = stayed ? "On My Way was not recorded" : "Saved · Needs Attention — see Settings › Sync"
                 layer.borderColor = theme.warning.withAlphaComponent(0.8).cgColor
                 scheduleDismiss(after: 6)
             case .superseded:

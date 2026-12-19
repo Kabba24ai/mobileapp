@@ -185,6 +185,10 @@ class DispatchListViewController: UIViewController, UIGestureRecognizerDelegate,
         //SET LOADING
         self.setupTableView()
 
+        // Is Damage Management on? Asked quietly: only then may Kabba refuse a departure, and
+        // only then Load Map & Go waits for its answer (DispatchDamageNotice).
+        DamageFeature.refresh()
+
         //MANUAL DISPATCH CELL (programmatic — no storyboard prototype)
         self.tblView.register(ManualDispatchListCell.self, forCellReuseIdentifier: ManualDispatchListCell.reuseId)
 
@@ -1677,6 +1681,9 @@ extension DispatchListViewController : UITableViewDelegate, UITableViewDataSourc
             
             //SET STORE NAME
             cell.lblProductName.configureLable(textColor: .primary, fontName: GlobalMainConstants.APP_FONT_Roboto_Bold, fontSize: 18, text: "\(objData.product_name ?? "")")
+            // Known damage of a machine coming back, or why On My Way was refused.
+            DispatchDamageNotice.apply(DispatchDamageNotice.notice(for: objData, operations: KabbaSync.engine?.snapshot() ?? []),
+                                       name: objData.product_name ?? "", to: cell.lblProductName)
             
                     
             // BUTTON ACTION — tags carry the ORDER-ARRAY index (not the table

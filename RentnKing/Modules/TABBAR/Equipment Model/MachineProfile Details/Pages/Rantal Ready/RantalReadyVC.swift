@@ -4,39 +4,28 @@
 //
 //  Created by Jigar Khatri on 19/03/25.
 //
+//  The Rental Ready inspection. Light since 2026-12-18: what is asked, what is sent and
+//  which button may be pressed are unchanged.
+//
 
 import UIKit
 
 class RantalReadyVC: UIViewController {
 
-    //DECLARE VARIABLE
-    @IBOutlet weak var tblView: UITableView!
-    @IBOutlet weak var lblNoData: UILabel!
-
-    @IBOutlet weak var lblUpdate: UILabel!
-    @IBOutlet weak var lblUpdateName: UILabel!
-    
-    @IBOutlet weak var lblUpdateHours: UILabel!
-    @IBOutlet weak var lblUpdateTime: UILabel!
-    
-    @IBOutlet weak var lblMachineHrTitle: UILabel!
-    @IBOutlet weak var txtMachineHr: UITextField!
-    
-    @IBOutlet weak var lblEmployee: UILabel!
-    @IBOutlet weak var viewEmployee: UIView!
-    @IBOutlet weak var txtSelctEmployee: UITextField!
-    
-    @IBOutlet weak var lblCheckListTitle: UILabel!
-
-    @IBOutlet weak var btnDamaged: UIButton!
-    @IBOutlet weak var btnMainHold: UIButton!
-    @IBOutlet weak var btnRentalReady: UIButton!
-
-    @IBOutlet weak var viewHours: UIView!
-    @IBOutlet weak var con_hours: NSLayoutConstraint!
+    // Screen (built in viewDidLoad)
+    private let head = UIStackView.light(spacing: 0)
+    private(set) lazy var tblView = LightTable(head: head)
+    private let machineHeader = MachineHeaderView()
+    private let lblUpdate = UILabel.light(size: 12, color: LightTheme.secondaryText)
+    private let emptyView = LightEmptyView()
+    private(set) var txtMachineHr: UITextField!
+    private(set) var employee: LightSelect!
+    private(set) var btnDamaged: UIButton!
+    private(set) var btnMainHold: UIButton!
+    private(set) var btnRentalReady: UIButton!
+    private let bar = UIView()
 
     //OTHER
-    let rantalReadyPlaceholderMarker = Placeholder()
     var isLoading : Bool = true
 
     var strID : String = ""
@@ -51,16 +40,9 @@ class RantalReadyVC: UIViewController {
     
     override func viewDidLoad() {
         super.viewDidLoad()
-
-        // Do any additional setup after loading the view.
-        self.lblNoData.isHidden = true
-        self.lblNoData.configureLable(textAlignment: .center, textColor: .primary.withAlphaComponent(0.6), fontName: GlobalMainConstants.APP_FONT_Roboto_Medium, fontSize: 14.0, text: str.strNoRentalReadyData)
-
-        //GET SATA
-        if self.isQueueLine{
-//            self.getRentalReadyAPI(RentalIDParameater: RentalIDParameater(equipment_unique_id: self.strID))
-        }
-        
+        overrideUserInterfaceStyle = .light
+        view.backgroundColor = LightTheme.page
+        buildScreen()
 
         //GET EMPLOYEE LIST DATA
         getEmployeeList { arr_data in
@@ -68,119 +50,47 @@ class RantalReadyVC: UIViewController {
         }
     }
     
-    
-
     override func viewWillAppear(_ animated: Bool) {
         super.viewWillAppear(animated)
         AppUtility.PortraitMode()
         syncEquipmentWithAPI()
         
-        //SET VIEW
-        self.view.backgroundColor = .background
-        setNeedsStatusBarAppearanceUpdate()
-        
         //SET THE VIEW
         self.setTheView()
     }
 
-    
     func setTheView(){
         self.isLoading = false
-        indicatorHide()
-        self.stopLoading()
+        self.indicatorHide()
 
-        //SET FONT
-        if self.objRentalReadyData != nil{
-            //CHECK DATA
-            self.tblView.isHidden = true
-            self.lblNoData.isHidden = false
-            if self.objRentalReadyData.arrCheckList.count != 0{
-                self.tblView.isHidden = false
-                self.lblNoData.isHidden = true
-            }
-            
-            
-            self.lblUpdate.configureLable(textColor: .primary, fontName: GlobalMainConstants.APP_FONT_Roboto_Bold, fontSize: 18.0, text: str.strUpdated)
-            self.lblUpdateName.configureLable(textColor: .primary, fontName: GlobalMainConstants.APP_FONT_Roboto_Medium, fontSize: 16.0, text: self.objRentalReadyData.current_status_updated_by)
-            self.lblUpdateName.textAlignment = .right
-            
-            self.lblUpdateTime.configureLable(textColor: .primary, fontName: GlobalMainConstants.APP_FONT_Roboto_Medium, fontSize: 16.0, text: self.objRentalReadyData.current_status_changed_at )
-//            self.lblUpdateHours.configureLable(textColor: .primary, fontName: GlobalMainConstants.APP_FONT_Roboto_Medium, fontSize: 16.0, text:  self.objRentalReadyData.has_machine_hour == 0 ? "" : "Hrs : \(self.objRentalReadyData.machine_hour)")
+        // As before: the inspection shows for a machine that has a checklist.
+        let hasChecklist = (self.objRentalReadyData?.arrCheckList.count ?? 0) != 0
+        self.emptyView.show(hasChecklist ? nil : str.strNoRentalReadyData)
+        self.bar.isHidden = !hasChecklist
+        for view in head.arrangedSubviews.dropFirst() where view !== emptyView { view.isHidden = !hasChecklist }
 
-            self.lblMachineHrTitle.configureLable(textColor: .primary, fontName: GlobalMainConstants.APP_FONT_Roboto_Bold, fontSize: 18.0, text: str.strMachineHours)
-            self.txtMachineHr.configureText(textAlignment: .center, keyboardTye: .numbersAndPunctuation, bgColour: .clear, textColor: .primary, fontName: GlobalMainConstants.APP_FONT_Roboto_Medium, fontSize: 16.0, text: self.strMachineHours, placeholder: self.objRentalReadyData.equipment_hours != "" ? "\(self.objRentalReadyData.equipment_hours)" : "0")
-            self.txtMachineHr.tag = 100
-            self.txtMachineHr.delegate = self
-            self.txtMachineHr.backgroundColor = .clear
-
-            self.lblEmployee.configureLable(textColor: .primary, fontName: GlobalMainConstants.APP_FONT_Roboto_Bold, fontSize: 18.0, text: str.strTechMgt)
-            self.txtSelctEmployee.configureText(bgColour: .clear, textColor: .primary, fontName: GlobalMainConstants.APP_FONT_Roboto_Medium, fontSize: 16.0, text: "", placeholder: str.strSelectTechMgt)
-
-            self.lblCheckListTitle.configureLable(textColor: .secondary, fontName: GlobalMainConstants.APP_FONT_Roboto_Bold, fontSize: 20.0, text: str.strChecklistItem)
-
-            //SET VIEW
-            self.viewEmployee.setTheTextView(bgColor: .secondary )
-            self.setTheButton()
-            
-            self.tblView.reloadData()
-            
-            //SET HOURS
-            self.viewHours.isHidden = false
-            self.con_hours.constant = 45
-//            if self.objRentalReadyData.has_machine_hour != 0 {
-//                self.viewHours.isHidden = false
-//                self.con_hours.constant = 45
-//            }
-            
-           //SET HEADER
-           DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
-               //SET TABLE HEADER
-               let vw_Table = self.tblView.tableHeaderView
-               vw_Table?.frame = CGRect(x: 0, y: 0, width: self.tblView.frame.size.width, height: self.lblCheckListTitle.frame.origin.y + self.lblCheckListTitle.frame.size.height)
-               
-               self.tblView.tableHeaderView = vw_Table
-               
-               //RELOAD TABLE
-               DispatchQueue.main.asyncAfter(deadline: .now()) {
-                   self.tblView.reloadData()
-               }
-               
-           }
+        if let machine = self.objRentalReadyData {
+            self.machineHeader.show(machine)
+            self.lblUpdate.text = [machine.current_status_updated_by.isEmpty ? nil : "Updated by \(machine.current_status_updated_by)", machine.current_status_changed_at]
+                .compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: " · ")
+            self.lblUpdate.isHidden = (self.lblUpdate.text ?? "").isEmpty
+            self.txtMachineHr.text = self.strMachineHours
+            self.txtMachineHr.attributedPlaceholder = NSAttributedString(string: machine.equipment_hours != "" ? machine.equipment_hours : "0", attributes: [.foregroundColor: LightTheme.secondaryText])
         }
-   
+        self.machineHeader.isHidden = self.objRentalReadyData == nil
+        self.employee.set(self.selectTequserName.isEmpty ? str.strSelectTechMgt : self.selectTequserName, placeholder: self.selectTequserName.isEmpty)
+        self.setTheButton()
+        self.tblView.headChanged()
+        self.tblView.reloadData()
     }
     
     func setTheButton(){
-        self.btnDamaged.accessibilityValue = "Damaged"
-        self.btnMainHold.accessibilityValue = "Maint. Hold"
-        self.btnRentalReady.accessibilityValue = "Available"
-        self.btnDamaged.configureLable(bgColour:.lightGray, textColor: .primary, fontName: GlobalMainConstants.APP_FONT_Roboto_Bold, fontSize: 16.0, text: "Damaged")
-        self.btnMainHold.configureLable(bgColour: .lightGray, textColor: .primary, fontName: GlobalMainConstants.APP_FONT_Roboto_Bold, fontSize: 16.0, text: "Maint. Hold")
-        self.btnRentalReady.configureLable(bgColour: .lightGray, textColor: .primary, fontName: GlobalMainConstants.APP_FONT_Roboto_Bold, fontSize: 16.0, text: "Rental Ready")
-    
-        
-        self.btnDamaged.viewCorneRadius(radius: 10, isRound: false)
-        self.btnMainHold.viewCorneRadius(radius: 10, isRound: false)
-        self.btnRentalReady.viewCorneRadius(radius: 10, isRound: false)
-        
-      
-        self.btnDamaged.isEnabled = false
-        self.btnMainHold.isEnabled = false
-        self.btnRentalReady.isEnabled = false
-        if self.checkType().contains(where: { $0 == "Damaged"}) == true{
-            self.btnDamaged.isEnabled = true
-            self.btnDamaged.configureLable(bgColour:  .redText, textColor: .primary, fontName: GlobalMainConstants.APP_FONT_Roboto_Bold, fontSize: 16.0, text: "Damaged")
-        }
-        else if self.checkType().contains(where: { $0 == "Maint. Hold"}) == true{
-            self.btnMainHold.isEnabled = true
-            self.btnMainHold.configureLable(bgColour: .secondaryText , textColor: .background, fontName: GlobalMainConstants.APP_FONT_Roboto_Bold, fontSize: 16.0, text: "Maint. Hold")
-
-        }
-        else if self.checkType().contains(where: { $0 == "Rental Ready"}) == true{
-            self.btnRentalReady.isEnabled = true
-            self.btnRentalReady.configureLable(bgColour: .greenText , textColor: .primary, fontName: GlobalMainConstants.APP_FONT_Roboto_Bold, fontSize: 16.0, text: "Rental Ready")
-
-        }
+        let types = self.checkType()
+        // Damage first, then maintenance: the machine is only ready when nothing else was found.
+        let allowed = ["Damaged", "Maint. Hold", "Rental Ready"].first { types.contains($0) }
+        self.btnDamaged.isEnabled = allowed == "Damaged"
+        self.btnMainHold.isEnabled = allowed == "Maint. Hold"
+        self.btnRentalReady.isEnabled = allowed == "Rental Ready"
     }
     
    
@@ -194,13 +104,6 @@ class RantalReadyVC: UIViewController {
         }
         
         return arrTrpe
-    }
-    
-    func stopLoading(){
-        indicatorHide()
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.1){
-            self.rantalReadyPlaceholderMarker.remove()
-        }
     }
 }
 
@@ -249,11 +152,11 @@ extension RantalReadyVC{
             return
         }
         
-        actionPicker(sender, strTitle: str.strSelectTechMgt, arrData: self.arrEmployesList.compactMap { $0.name}, selectValue: self.txtSelctEmployee.text ?? "") { index, selectValue in
-            
-            self.txtSelctEmployee.text = selectValue
+        let names = self.arrEmployesList.compactMap { $0.name }
+        LightPicker.present(from: self, title: str.strSelectTechMgt, items: names.map { LightPickerItem(title: $0) }, selected: names.firstIndex(of: self.selectTequserName)) { index in
             self.selectTequID = "\(self.arrEmployesList[index].id ?? 0)"
             self.selectTequserName = self.arrEmployesList[index].name ?? ""
+            self.employee.set(self.selectTequserName)
         }
     }
     
@@ -356,161 +259,140 @@ extension RantalReadyVC{
 
 
 
-class RantalReadyell : UITableViewCell{
+/// One checklist question: its words, the chosen answer, and what that answer means for the machine.
+final class RentalReadyQuestionCell: UITableViewCell {
 
-    @IBOutlet weak var lblTitle: UILabel!
-    @IBOutlet weak var lblType: UILabel!
+    static let reuse = "RentalReadyQuestionCell"
 
-    @IBOutlet weak var lblSelectText: UILabel!
-    @IBOutlet weak var imgSelect: UIImageView!
-    @IBOutlet weak var btnSelect: UIButton!
+    private let question = UILabel.light(size: 15, weight: .bold)
+    private let meaning = UILabel.light(size: 12)
+    private var select: LightSelect!
+    var onSelect: () -> Void = {}
 
-
-    @IBOutlet weak var viewLine: UIView!
-
-    
-    func getAnimableSubviews() -> [UIView] {
-        return [UIView](getAllSubviews())
+    override init(style: UITableViewCell.CellStyle, reuseIdentifier: String?) {
+        super.init(style: style, reuseIdentifier: reuseIdentifier)
+        backgroundColor = .clear
+        selectionStyle = .none
+        select = LightSelect("Select", name: "Answer", identifier: "rentalReady.answer") { [weak self] in self?.onSelect() }
+        let card = LightCard(nil, [question, select, meaning])
+        card.pin(to: contentView, insets: UIEdgeInsets(top: 0, left: LightTheme.margin, bottom: 8, right: LightTheme.margin))
     }
-    
-    private func getAllSubviews() -> [UIView] {
-        return [
-            lblTitle,
-            lblSelectText,
-            imgSelect,
-            viewLine
-        ]
+
+    required init?(coder: NSCoder) { fatalError("init(coder:) is not used") }
+
+    func show(_ model: RentalReadyModel, row: Int) {
+        let answer = model.arrAnswer?.first { $0.unique_id == model.selected_answer && $0.unique_id != nil }
+        question.text = model.question_name
+        select.set(answer?.answer_name ?? "Select", placeholder: answer == nil)
+        select.accessibilityLabel = model.question_name
+        select.accessibilityIdentifier = "rentalReady.answer.\(row)"
+        meaning.text = answer?.type
+        meaning.isHidden = (answer?.type ?? "").isEmpty
+        meaning.textColor = LightTone.status(answer?.type ?? "").foreground
+        meaning.font = LightFont.font(12, .bold)
     }
+}
+
+// MARK: - Building the screen
+
+extension RantalReadyVC {
+
+    private func buildScreen() {
+        txtMachineHr = LightTextField(keyboard: .numbersAndPunctuation, identifier: "rentalReady.hours")
+        txtMachineHr.tag = 100
+        txtMachineHr.delegate = self
+        employee = LightSelect(str.strSelectTechMgt, name: str.strTechMgt, identifier: "rentalReady.employee") { [weak self] in
+            self?.btnSelectEmployeClicked(UIButton())
+        }
+        let facts = LightCard(nil, [lblUpdate, LightField(str.strMachineHours, txtMachineHr), LightField(str.strTechMgt, employee)])
+        facts.stack.spacing = 11
+        let title = UILabel.light(str.strChecklistItem, size: 17, weight: .bold)
+        title.accessibilityTraits = .header
+        let heading = UIView()
+        title.pin(to: heading, insets: UIEdgeInsets(top: 0, left: LightTheme.margin, bottom: 10, right: LightTheme.margin))
+        [machineHeader, emptyView, UIView.padded(facts), heading].forEach(head.addArrangedSubview)
+
+        tblView.dataSource = self
+        tblView.delegate = self
+        tblView.estimatedRowHeight = 130
+        tblView.keyboardDismissMode = .interactive
+        tblView.accessibilityIdentifier = "rentalReady.list"
+        tblView.register(RentalReadyQuestionCell.self, forCellReuseIdentifier: RentalReadyQuestionCell.reuse)
+
+        // What the inspection says, always in reach. Only the one that fits the answers can be pressed.
+        let damaged = LightButton("Damaged", style: .status(.red), identifier: "rentalReady.save.damaged")
+        let hold = LightButton("Maint. Hold", style: .status(.amber), identifier: "rentalReady.save.hold")
+        let ready = LightButton("Rental Ready", style: .status(.green), identifier: "rentalReady.save.ready")
+        damaged.accessibilityValue = "Damaged"
+        hold.accessibilityValue = "Maint. Hold"
+        ready.accessibilityValue = "Available"
+        for button in [damaged, hold, ready] { button.addTarget(self, action: #selector(btnUpdateDataClicked(_:)), for: .touchUpInside) }
+        (btnDamaged, btnMainHold, btnRentalReady) = (damaged, hold, ready)
+
+        bar.backgroundColor = LightTheme.card
+        let line = UIView(), buttons = LightButtonRow([damaged, hold, ready], spacing: 8)
+        line.backgroundColor = LightTheme.divider
+        let column = UIStackView.light([tblView, bar], spacing: 0)
+        column.translatesAutoresizingMaskIntoConstraints = false
+        view.addSubview(column)
+        for part in [line, buttons] as [UIView] {
+            part.translatesAutoresizingMaskIntoConstraints = false
+            bar.addSubview(part)
+        }
+        NSLayoutConstraint.activate([
+            column.topAnchor.constraint(equalTo: view.topAnchor),
+            column.leadingAnchor.constraint(equalTo: view.leadingAnchor),
+            column.trailingAnchor.constraint(equalTo: view.trailingAnchor),
+            column.bottomAnchor.constraint(equalTo: view.bottomAnchor),
+            line.topAnchor.constraint(equalTo: bar.topAnchor),
+            line.leadingAnchor.constraint(equalTo: bar.leadingAnchor),
+            line.trailingAnchor.constraint(equalTo: bar.trailingAnchor),
+            line.heightAnchor.constraint(equalToConstant: 1),
+            buttons.topAnchor.constraint(equalTo: bar.topAnchor, constant: 10),
+            buttons.leadingAnchor.constraint(equalTo: bar.leadingAnchor, constant: LightTheme.margin),
+            buttons.trailingAnchor.constraint(equalTo: bar.trailingAnchor, constant: -LightTheme.margin),
+            buttons.bottomAnchor.constraint(equalTo: view.safeAreaLayoutGuide.bottomAnchor, constant: -10),
+        ])
+    }
+
+    // The app's shared helpers, light on this screen only. A method of the screen comes
+    // before the app-wide function of the same name, so the calls below did not change.
+
+    func showAlertMessage(strMessage: String) { LightAlert.show(on: self, message: strMessage) }
+
+    func indicatorHide() { LightSpinner.hide(on: view) }
 }
 
 
 //MARK: -- UITABEL DELEGATE --
 
 extension RantalReadyVC : UITableViewDelegate, UITableViewDataSource{
-    
-    //HEADER SECTION
-    func numberOfSections(in tableView: UITableView) -> Int {
-        return 1
 
-    }
-    
-    
     func tableView(_ tableView: UITableView, numberOfRowsInSection section: Int) -> Int {
-        if isLoading{
-            return 10
-        }
-        else{
-            if self.objRentalReadyData != nil{
-                return self.arrRentalReady.count
-            }
-            else{
-                return 0
-            }
-        }
+        // As before: no questions without a machine, or without its checklist.
+        guard !isLoading, self.objRentalReadyData != nil, !bar.isHidden else { return 0 }
+        return self.arrRentalReady.count
     }
-    
-    func tableView(_ tableView: UITableView, heightForRowAt indexPath: IndexPath) -> CGFloat {
-      
-        return UITableView.automaticDimension
-    }
-    
+
     func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
-        if let cell = tableView.dequeueReusableCell(withIdentifier: "RantalReadyell") as? RantalReadyell{
-            cell.backgroundColor = UIColor.clear
-            cell.viewLine.isHidden = false
-
-            if isLoading {
-                cell.viewLine.isHidden = true
-                self.rantalReadyPlaceholderMarker.register(cell.getAnimableSubviews())
-                self.rantalReadyPlaceholderMarker.startAnimation()
-                return cell
-            }
-            
-        
-            
-            if self.arrRentalReady.count == 0 {
-                return cell
-            }
-            
-            let  objDetails = self.arrRentalReady[indexPath.row]
-                        
-
-            cell.lblTitle.configureLable(textColor: .primary, fontName: GlobalMainConstants.APP_FONT_Roboto_Bold, fontSize: 20.0, text:  "\(objDetails.question_name ?? "")")
-
-            
-            //SET VALUE
-            cell.lblSelectText.configureLable(textAlignment: .center, textColor: .primary, fontName: GlobalMainConstants.APP_FONT_Roboto_Bold, fontSize: 16.0, text: "Select")
-
-
-            
-            let MenuID = objDetails.arrAnswer?.compactMap { $0.unique_id } ?? []
-            if let index = MenuID.firstIndex(of: objDetails.selected_answer ?? ""){
-                let objAnswer = objDetails.arrAnswer?[index]
-                
-                cell.lblSelectText.text = objAnswer?.answer_name ?? ""
-                
-                
-                cell.lblType.configureLable(textColor: .primary.withAlphaComponent(0.7), fontName: GlobalMainConstants.APP_FONT_Roboto_Regular, fontSize: 14.0, text: objAnswer?.type ?? "")
-                if objAnswer?.type == "Damaged"{
-                    cell.lblType.textColor = .redText
-                }
-            }
-            
-            
-            
-            //SET TYPE
-            imgColor(imgColor: cell.imgSelect, colorHex: .primary)
-            
-            //BUTTON ACTION
-            cell.btnSelect.tag = indexPath.row
-            cell.btnSelect.addTarget(self, action: #selector(self.btnSelectClicked(_:)), for: .touchUpInside)
-
-            return cell
+        let cell = tableView.dequeueReusableCell(withIdentifier: RentalReadyQuestionCell.reuse, for: indexPath)
+        if let cell = cell as? RentalReadyQuestionCell, indexPath.row < arrRentalReady.count {
+            cell.show(self.arrRentalReady[indexPath.row], row: indexPath.row)
+            cell.onSelect = { [weak self] in self?.chooseAnswer(row: indexPath.row) }
         }
-
-        return UITableViewCell()
+        return cell
     }
 
-    @objc func btnSelectClicked(_ sender: UIButton) {
-        if self.objRentalReadyData == nil {
-            return
-        }
-        
-        if self.arrRentalReady.count == 0 {
-            return
-        }
-        
-        var  objDetails = self.arrRentalReady[sender.tag]
-               
-        //SELECT VALUE
-        var strSelectValue : String = ""
-        let MenuID = objDetails.arrAnswer?.compactMap { $0.unique_id } ?? []
-        if let index = MenuID.firstIndex(of: objDetails.selected_answer ?? ""){
-            let objAnswer = objDetails.arrAnswer?[index]
-            strSelectValue = objAnswer?.answer_name ?? ""
-        }
-        
-        actionPicker(sender, strTitle: "", arrData: objDetails.arrAnswer?.compactMap { $0.answer_name} ?? [], selectValue: strSelectValue) { index, selectValue in
-            
-            objDetails.selected_answer = objDetails.arrAnswer?[index].unique_id ?? ""
-            
-            
-            //UPDATE
-            self.arrRentalReady.remove(at: sender.tag)
-            self.arrRentalReady.insert(objDetails, at: sender.tag)
-            
-         
-            //RELOAD TABLE
+    private func chooseAnswer(row: Int) {
+        guard self.objRentalReadyData != nil, row < self.arrRentalReady.count else { return }
+        self.view.endEditing(true)
+        let question = self.arrRentalReady[row], answers = question.arrAnswer ?? []
+        LightPicker.present(from: self, title: question.question_name ?? "", items: answers.map { LightPickerItem(title: $0.answer_name ?? "", detail: $0.type) },
+                            selected: answers.firstIndex { $0.unique_id == question.selected_answer && $0.unique_id != nil }) { index in
+            guard row < self.arrRentalReady.count else { return }
+            self.arrRentalReady[row].selected_answer = answers[index].unique_id ?? ""
             self.tblView.reloadData()
-            
-            
-            //RELOAD TABLE
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.2){
-                self.setTheButton()
-            }
+            self.setTheButton()
         }
-    }
-
-    func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
     }
 }

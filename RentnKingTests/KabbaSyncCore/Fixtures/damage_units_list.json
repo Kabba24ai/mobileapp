@@ -1,0 +1,124 @@
+{
+    "success": true,
+    "data": {
+        "units": [
+            {
+                "unique_id": "EQP-21ND-H1MY",
+                "equipment_id": "TL-0001",
+                "name": "Track Loader 75",
+                "brand": "AuditBrand",
+                "model": "TL 75",
+                "status": {
+                    "value": "damaged",
+                    "label": "Damaged"
+                },
+                "category": {
+                    "id": 2,
+                    "name": "Skid Steer"
+                },
+                "product": {
+                    "id": 2,
+                    "name": "Track Loader 75"
+                },
+                "location": {
+                    "type": "store",
+                    "label": "Main Yard",
+                    "store_id": 3
+                },
+                "bucket": {
+                    "value": "yard",
+                    "label": "On Yard"
+                },
+                "reconcile_reason": null,
+                "also": [],
+                "open_findings": 1,
+                "blocking_findings": 1,
+                "rental_blocked": true,
+                "open_since": "2026-12-18T13:00:35+00:00",
+                "headline": {
+                    "finding_id": 1,
+                    "reference": "DMG-00001",
+                    "summary": "Hydraulic leak near the lift arm",
+                    "section": "Hydraulics",
+                    "observed_impact": {
+                        "value": "stop_use",
+                        "label": "Stop use / unsafe"
+                    }
+                },
+                "plan": {
+                    "id": 1,
+                    "finding_id": null,
+                    "version": 1,
+                    "route": {
+                        "value": "assess",
+                        "label": "On Yard: assess / decide"
+                    },
+                    "next_action": "Assess the leak",
+                    "owner_id": 8,
+                    "owner_name": "Yuri Yard",
+                    "due_on": "2026-12-20",
+                    "is_overdue": false,
+                    "service_ticket": null,
+                    "supplier": null
+                },
+                "dealer_stage": null,
+                "next_booking": null,
+                "attention": [],
+                "billing": {
+                    "needed": false,
+                    "payment_outstanding": false
+                }
+            }
+        ],
+        "pagination": {
+            "current_page": 1,
+            "last_page": 1,
+            "per_page": 25,
+            "total": 1
+        },
+        "counts": {
+            "tiles": {
+                "yard": {
+                    "count": 1
+                },
+                "rent": {
+                    "count": 0
+                },
+                "service": {
+                    "count": 0
+                },
+                "dealer": {
+                    "count": 0
+                },
+                "billing": {
+                    "count": 0,
+                    "needed": 0,
+                    "unpaid": 0,
+                    "payment_outstanding": 0
+                },
+                "attention": {
+                    "count": 0
+                }
+            },
+            "views": {
+                "operational": 1,
+                "reconcile": 0,
+                "finance": 0,
+                "all": 1
+            }
+        },
+        "filters": {
+            "product": 2,
+            "view": "operational"
+        },
+        "as_of": "2026-12-18T13:00:36+00:00",
+        "can": {
+            "view": true,
+            "report": true,
+            "manage": true,
+            "verify": true,
+            "billing": true
+        }
+    },
+    "request_id": "b9b9cb5a-e5d2-4b5b-88e8-f087753d498f"
+}

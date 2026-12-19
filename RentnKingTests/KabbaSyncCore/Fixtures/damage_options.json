@@ -1,0 +1,284 @@
+{
+    "success": true,
+    "data": {
+        "contract": 2,
+        "features": [
+            "client_report_id",
+            "scope_all",
+            "thumbnails",
+            "captured_by",
+            "hour_reading"
+        ],
+        "filters": {
+            "views": [
+                {
+                    "value": "operational",
+                    "label": "Operational"
+                },
+                {
+                    "value": "reconcile",
+                    "label": "Reconcile"
+                },
+                {
+                    "value": "finance",
+                    "label": "Financial follow-up"
+                },
+                {
+                    "value": "all",
+                    "label": "All"
+                }
+            ],
+            "buckets": [
+                {
+                    "value": "yard",
+                    "label": "On Yard",
+                    "description": "Needs assessment or routing"
+                },
+                {
+                    "value": "rent",
+                    "label": "On Rent",
+                    "description": "Known damage with customer"
+                },
+                {
+                    "value": "service",
+                    "label": "Assigned to Service",
+                    "description": "Linked service ticket"
+                },
+                {
+                    "value": "dealer",
+                    "label": "Dealer / Warranty",
+                    "description": "Planned or at a dealer"
+                }
+            ],
+            "categories": [
+                {
+                    "value": "1",
+                    "label": "Skid Steer"
+                }
+            ],
+            "products": [
+                {
+                    "id": 1,
+                    "unique_id": "PRO-INVO-PQA3",
+                    "name": "Track Loader 75",
+                    "categories": [
+                        1
+                    ]
+                }
+            ],
+            "locations": [
+                {
+                    "value": "1",
+                    "label": "Main Yard"
+                },
+                {
+                    "value": "2",
+                    "label": "Waverly"
+                },
+                {
+                    "value": "customer",
+                    "label": "With customer"
+                },
+                {
+                    "value": "off_site",
+                    "label": "Off-Site"
+                }
+            ],
+            "statuses": [
+                {
+                    "value": "available",
+                    "label": "Available"
+                },
+                {
+                    "value": "rented",
+                    "label": "Rented"
+                },
+                {
+                    "value": "maintenance",
+                    "label": "Maint. Hold"
+                },
+                {
+                    "value": "damaged",
+                    "label": "Damaged"
+                }
+            ],
+            "sorts": [
+                "priority",
+                "equipment",
+                "status",
+                "location",
+                "follow_up",
+                "booking",
+                "oldest"
+            ]
+        },
+        "observed_impacts": [
+            {
+                "value": "unknown",
+                "label": "Unknown: needs assessment"
+            },
+            {
+                "value": "stop_use",
+                "label": "Stop use / unsafe"
+            },
+            {
+                "value": "cosmetic",
+                "label": "Cosmetic: manager review"
+            }
+        ],
+        "upload": {
+            "photo_max_bytes": 2031616,
+            "video_max_bytes": 2031616
+        },
+        "media_purposes": [
+            {
+                "value": "damage",
+                "label": "Damage"
+            },
+            {
+                "value": "wide",
+                "label": "Wide / context view"
+            },
+            {
+                "value": "close_up",
+                "label": "Close-up"
+            },
+            {
+                "value": "before_repair",
+                "label": "Before repair"
+            },
+            {
+                "value": "during_repair",
+                "label": "During repair"
+            },
+            {
+                "value": "after_repair",
+                "label": "After repair"
+            },
+            {
+                "value": "verification",
+                "label": "Verification"
+            },
+            {
+                "value": "warranty",
+                "label": "Warranty evidence"
+            },
+            {
+                "value": "customer_return",
+                "label": "Customer return"
+            },
+            {
+                "value": "part_location",
+                "label": "Part: installed location"
+            },
+            {
+                "value": "part_label",
+                "label": "Part: label / casting / serial"
+            },
+            {
+                "value": "part_fitment",
+                "label": "Part: fitment / measurement"
+            },
+            {
+                "value": "part_removed",
+                "label": "Part: removed from the machine"
+            }
+        ],
+        "part_number_confidences": [
+            {
+                "value": "unknown",
+                "label": "Not known yet"
+            },
+            {
+                "value": "tentative",
+                "label": "Tentative: not verified"
+            },
+            {
+                "value": "verified",
+                "label": "Verified"
+            }
+        ],
+        "employees": [
+            {
+                "id": 3,
+                "name": "Morgan Manager"
+            },
+            {
+                "id": 1,
+                "name": "Terminal Account"
+            },
+            {
+                "id": 2,
+                "name": "Yard Walker"
+            },
+            {
+                "id": 4,
+                "name": "Yuri Yard"
+            }
+        ],
+        "routes": [
+            {
+                "value": "assess",
+                "label": "On Yard: assess / decide"
+            },
+            {
+                "value": "service",
+                "label": "Assigned to Service"
+            },
+            {
+                "value": "dealer",
+                "label": "Dealer / Warranty"
+            },
+            {
+                "value": "monitor",
+                "label": "Monitor: no repair planned"
+            }
+        ],
+        "return_stores": [
+            {
+                "value": "1",
+                "label": "Main Yard"
+            },
+            {
+                "value": "2",
+                "label": "Waverly"
+            }
+        ],
+        "eligibilities": [
+            {
+                "value": "block",
+                "label": "Rental blocked"
+            },
+            {
+                "value": "monitor",
+                "label": "Non-blocking: monitor"
+            }
+        ],
+        "billing_review_outcomes": [
+            {
+                "value": "customer_responsible",
+                "label": "Customer responsible: charge still to be prepared"
+            },
+            {
+                "value": "customer_billed",
+                "label": "Customer responsible: already billed"
+            },
+            {
+                "value": "dealer_covered",
+                "label": "Covered by dealer / warranty"
+            },
+            {
+                "value": "not_customer",
+                "label": "Not customer responsibility"
+            }
+        ],
+        "can": {
+            "view": true,
+            "report": true,
+            "manage": true,
+            "verify": true,
+            "billing": true
+        }
+    },
+    "request_id": "30898a32-77fd-40cb-be8e-d143215f8b1b"
+}
