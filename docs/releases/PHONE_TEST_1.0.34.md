@@ -57,13 +57,17 @@ The phone is unlocked, Auto-Lock is set to Never, and it lies beside the Mac. `V
 ## Afterwards
 - [ ] Claude stops the test server. Delete **Kabba TEST** (only that one) from the phone.
 
+### Results, 2026-12-20
+
+iPhone 17 Pro Max, Wi-Fi, "Kabba TEST" 1.0.34 (1022), test server with the code of Kabba `main` plus #520. `VideoLengthsDeviceUITests` did every step; each file was measured on the server afterwards (size, checksum, every picture decoded).
+
 | Part | Result | Notes |
 |---|---|---|
-| 0 | | |
-| 1 | | |
-| 2 | | |
-| 3 | | |
-| 4 | | |
-| 5 | | |
-| 6 | | |
-| 7 | | |
+| 0 | Passed | Camera: 5, 6, 8, 10, 15, 20 and 30 s, each stored once and whole, then played from the server to the last moment on this iPhone. 62 and 125 s: prepared on the iPhone without loss; stored files of that length played to the end. Three recordings from the live Rent 'n King server (10, 19 and 23 s) also played to the end. The stored 20 s video plays to its end inside the app |
+| 1 | Passed in parts | Delivery checklist with signature and video, and a 10 s return video, on the iPhone. The return checklist: simulator |
+| 2 | Passed | "Yes": no second video. "No": the new video is required and counts |
+| 3 | Passed | Three videos waiting without service, app closed and reopened, all sent by themselves, once each |
+| 4 | Passed on Wi-Fi | Upload broken off halfway four to eight times, app closed in between, a file that arrived without its end (refused), 25 KB per second: every video once and whole. Mobile data: open |
+| 5 | Passed | The order deleted while its video waited: refused, kept on the phone with "This order was deleted"; after the order was restored, Try Again stored the same record once |
+| 6 | Passed in parts | Damage report with one photo and a 12 s video from the camera, received once, the video whole and in the story; module switched off: filming and sending are the same. Offline report, parts and On My Way refusal: simulator |
+| 7 | Simulator only | Passed there |

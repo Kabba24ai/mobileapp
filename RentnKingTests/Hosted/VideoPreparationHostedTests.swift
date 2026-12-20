@@ -25,8 +25,14 @@ final class VideoPreparationHostedTests: XCTestCase {
         super.tearDown()
     }
 
-    private func sample(_ name: String) -> URL {
-        URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().appendingPathComponent("KabbaSyncCore/Fixtures/videos/\(name)")
+    /// The samples are files on the Mac. A real iPhone cannot read them, so the tests that need them are skipped there.
+    private func sample(_ name: String) throws -> URL {
+        let url = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().appendingPathComponent("KabbaSyncCore/Fixtures/videos/\(name)")
+        #if !targetEnvironment(simulator)
+        throw XCTSkip("\(name) is on the Mac only")
+        #else
+        return url
+        #endif
     }
 
     /// A video of this length with ten pictures a second.
@@ -84,10 +90,10 @@ final class VideoPreparationHostedTests: XCTestCase {
     }
 
     func testSoundIsKeptAndNoSoundIsFine() throws {
-        let (withSound, spoken) = try prepare(sample("index-last.mov"))
+        let (withSound, spoken) = try prepare(try sample("index-last.mov"))
         XCTAssertNoThrow(try withSound.get())
         XCTAssertEqual(AVURLAsset(url: spoken).tracks(withMediaType: .audio).count, 1)
-        let (silent, copy) = try prepare(sample("no-sound.mov"))
+        let (silent, copy) = try prepare(try sample("no-sound.mov"))
         XCTAssertNoThrow(try silent.get())
         XCTAssertEqual(AVURLAsset(url: copy).tracks(withMediaType: .audio).count, 0)
     }
@@ -95,7 +101,7 @@ final class VideoPreparationHostedTests: XCTestCase {
     func testACutRecordingIsRefusedAndStays() throws {
         for name in ["cut-in-the-pictures.mov", "cut-index-first.mp4", "cut-before-the-index.mov"] {
             let original = folder.appendingPathComponent(name)
-            try FileManager.default.copyItem(at: sample(name), to: original)
+            try FileManager.default.copyItem(at: try sample(name), to: original)
             let (result, copy) = try prepare(original)
             XCTAssertEqual(result, .failure(.originalIncomplete), name)
             XCTAssertFalse(FileManager.default.fileExists(atPath: copy.path), name)
