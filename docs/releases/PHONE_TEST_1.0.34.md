@@ -16,7 +16,7 @@ The phone is unlocked, Auto-Lock is set to Never, and it lies beside the Mac. `V
 - [ ] Films 5, 10, 20 and 30 seconds with the camera and sends them. Claude compares size, checksum and length of what Kabba stored with what left the phone.
 - [ ] Plays every stored file on this iPhone from start to end. Each has to end by itself at its full length.
 - [ ] Opens a stored video inside the app and watches it to the end.
-- [ ] 60 and 120 seconds go through Damages (the order screen records 30 seconds at most).
+- [ ] 60 and 125 seconds: both cameras in the app stop at 30 seconds, so longer videos come only from the photo library. `VideoPreparationHostedTests` makes them on this iPhone and runs them through the same preparation. Nobody's own photo library is opened.
 - [ ] The test server stops in the middle of an upload and comes back: the video arrives once, complete.
 
 ## 1. Normal delivery and return (order 92005)
