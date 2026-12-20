@@ -44,10 +44,23 @@ enum AppReleaseCatalog {
 
     /// Every release, NEWEST FIRST (presentation order only).
     static let history: [AppRelease] = [
+        // 1.0.34 (1022) — one release of mobile PRs #14 (machine hours), #15 (Equipment Damage
+        // Management, light Rental Ready), #16 (sync: one failing record) and #17 (earlier
+        // delivery video), on top of 1.0.33 (1021) as released 2026-12-08. Text follows the
+        // owner's release instruction of 2026-12-20.
+        AppRelease(version: "1.0.34", notes: [
+            "New Equipment Damage Management: report damage, follow each machine's damage history and identify the parts it needs, with or without a connection (where your company has switched it on)",
+            "Document equipment damage with photos and videos, and view them on the phone",
+            "Rental Ready has a new light design, with search by Equipment ID and filters for category, product and status",
+            "Machine hours you enter on Rental Ready are now saved. If a reading is lower than the last one, the app asks you to confirm it",
+            "When the machine changes after you recorded the delivery video, the app asks whether that video shows the new machine instead of always asking for another one",
+            "One record that cannot be sent no longer holds back the rest of your work, and Settings › Sync shows what needs attention",
+            "Various fixes and refinements",
+        ]),
         // 1.0.33 (1021; 1020 superseded) — the one Equipment Audit architecture (Laravel PR #396,
         // issue #324), on top of 1.0.32 (1019) as released 2026-12-02. Nothing else. Equipment
         // Audit needs a server with that architecture; until then it shows the system-update
-        // message. DRAFT text for the owner's approval before it is pasted into App Store Connect.
+        // message. Released 2026-12-08, so its notes stay as they are.
         AppRelease(version: "1.0.33", notes: [
             "Equipment Audit records where equipment was actually found. Equipment found away from its Kabba location is marked Verified — Discrepancy, and nothing in Kabba is changed",
             "Move equipment that cannot be found to Unresolved with the details needed to follow up, the responsible employee and a due date; a Task Manager task is created for them",

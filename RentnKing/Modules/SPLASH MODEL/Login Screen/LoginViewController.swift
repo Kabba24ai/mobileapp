@@ -94,19 +94,6 @@ class LoginViewController: UIViewController {
      
         self.viewLogin.backgroundColor = .secondary
         self.viewLogin.viewCorneRadius(radius: 0, isRound: true)
-
-#if DEBUG
-        self.txtEmail.text = "gary.jezorski@kabba.ai"
-        self.txtPassword.text = "Gary#1234"
-//
-        self.txtEmail.text = "jigar.khatri@kabba.ai"
-        self.txtPassword.text = "12345678"
-//
-//        if UserDefaults.standard.baseURL == "https://api.rentnking.com/api/admin/v1/"{
-//            self.txtPassword.text = "Jigar#1234"
-//        }
-
-#endif
     
     }
     

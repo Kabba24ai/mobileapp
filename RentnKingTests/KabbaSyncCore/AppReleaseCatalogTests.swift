@@ -238,10 +238,28 @@ final class AppReleaseCatalogTests: XCTestCase {
         XCTAssertLessThanOrEqual(text.count, AppReleaseCatalog.appStoreWhatsNewLimit)
     }
 
-    // 7f. 1.0.33 (1020): Equipment Audit investigations only, newest first. 1.0.32 shipped
-    //     (App Store, 2026-12-02) without them. Draft text pending the owner's approval.
-    func testThe1033NotesComeFirstAndCoverOnlyTheEquipmentAudit() throws {
-        XCTAssertEqual(AppReleaseCatalog.history.first?.version, "1.0.33", "Newest first, for presentation.")
+    // 7g. 1.0.34 (1022): the four changes of the combined release, newest first. 1.0.33 shipped
+    //     (App Store, 2026-12-08) without them.
+    func testThe1034NotesComeFirstAndCoverTheFourChanges() throws {
+        XCTAssertEqual(AppReleaseCatalog.history.first?.version, "1.0.34", "Newest first, for presentation.")
+        let notes = AppReleaseCatalog.notes(for: "1.0.34")
+        for scope in ["New Equipment Damage Management", "Document equipment damage with photos and videos",
+                      "Rental Ready has a new light design", "Machine hours you enter on Rental Ready are now saved",
+                      "When the machine changes after you recorded the delivery video", "One record that cannot be sent no longer holds back"] {
+            XCTAssertTrue(notes.contains { $0.hasPrefix(scope) }, "missing: \(scope)")
+        }
+        XCTAssertTrue(notes.first?.contains("where your company has switched it on") ?? false,
+                      "every Kabba company gets this app; Damage Management is off until a company switches it on")
+        XCTAssertEqual(notes.last, "Various fixes and refinements")
+        XCTAssertFalse(AppReleaseCatalog.notes(for: "1.0.33").contains { $0.contains("damage") || $0.contains("Machine hours") },
+                       "1.0.33 shipped without them; its notes must not claim them.")
+        let text = try XCTUnwrap(AppReleaseCatalog.appStoreWhatsNew(for: "1.0.34"))
+        XCTAssertLessThanOrEqual(text.count, AppReleaseCatalog.appStoreWhatsNewLimit)
+    }
+
+    // 7f. 1.0.33 (1021): Equipment Audit investigations only. 1.0.32 shipped
+    //     (App Store, 2026-12-02) without them.
+    func testThe1033NotesCoverOnlyTheEquipmentAudit() throws {
         let notes = AppReleaseCatalog.notes(for: "1.0.33")
         for scope in ["Equipment Audit records where equipment was actually found", "Move equipment that cannot be found to Unresolved",
                       "Work each investigation from Equipment Audit", "Complete Audit and Close Incomplete from the phone"] {
