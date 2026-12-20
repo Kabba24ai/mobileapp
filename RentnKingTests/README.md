@@ -242,6 +242,17 @@ and that the `oldAPI` URL family is gone from the client), `Phase5ContractTests`
 - **Hosted** (`Hosted/CustomerPhoneActionHostedTests.swift`, `Hosted/HomeTileGridHostedTests.swift`, plus `DriverDeliveryFlowHostedTests.testTheChecklistPhoneAndTheAddressPagePhoneOfferTheSameSheetAndVerifyNothing`): Delivery Address shows the name and the number (icon + number, one ≥44 pt button inside the address card); tapping it opens the Driver Checklist's sheet (same actions), verifies and saves nothing and keeps the wizard on its page; only Verify Address verifies; no number → "No phone number on this order." with nothing to tap. Home at iPhone SE / 13 mini / 17 / 17 Pro Max: the owner's four rows (`HomeTile.rows`), equal tiles between the bars, each tile's own button under the finger (hit-tested) and opening its feature, the look kept, stable ids, installing twice changes nothing.
 - **UI** against a local Laravel on `:8124`: seed `RentnKingUITests/CustomerCallPhoneStagingSeed.php` (header; `APP_TIMEZONE` = the shop's), then `-only-testing:RentnKingUITests/HomeTilesUITests` (H1 order and fit, H2 every tile opens its feature — run on each supported size) and `-only-testing:RentnKingUITests/CustomerCallPhoneUITests` (P1 the checklist's and the address page's numbers open the same sheet; Call reaches iOS's own prompt on a physical phone and is always cancelled, Send Message opens Messages and is cancelled; the status is unchanged until Verify Address; P2 no number). Env: `TEST_RUNNER_KABBA_BASE_URL`, `TEST_RUNNER_KABBA_EMAIL=driver@callphone.local`, `TEST_RUNNER_KABBA_PASSWORD=callphone-pass-123`.
 
+## Offline damage reporting (2026-12-18)
+`KabbaSyncCore/DamageOperationTests` runs the real Sync Engine with the damage operations against an imitation of Kabba's damage routes. `Hosted/DamageSyncHostedTests` runs `KabbaDamageSync` with the app's own network client, background uploader and review screen against a small server on the device's loopback address. Neither contacts Kabba.
+
+The rules they hold:
+
+- **Order.** A photo, video or part is not sent before its report has reached Kabba. It holds up nothing else while it waits. A video is sent beside the queue, one at a time.
+- **Nothing is deleted silently.** A finished report stays on the phone while anything waits for it. When a report is refused, its files wait and follow when it is accepted. When a report is removed, its files stay, need attention, and can be moved to another report (`KabbaDamageSync.attach`, `replaceReport`).
+- **Who and where.** Each record keeps the employee who captured it (`captured_by`) and the company it was captured for. It is never sent to another company: it is parked as "Recorded for another company" and sent after signing in to the right one.
+- **Switched off.** Work refused with `DAMAGE_MANAGEMENT_OFF` is kept, and `KabbaDamageSync.moduleIsOn()` sends it.
+- **What only the phone needs** (what a record waits for, its company, its lane) is kept in the payload under `_phone` and removed before sending. An older build that opens such a record keeps it whole.
+
 ## Next tests to add
 - `DriverChecklistSyncHandler` request building (needs the app host or a small
   Foundation-only test once the handler's payload shaping is asserted end-to-end).

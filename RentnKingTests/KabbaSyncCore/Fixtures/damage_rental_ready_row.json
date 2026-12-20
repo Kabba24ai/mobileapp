@@ -1,0 +1,259 @@
+{
+    "id": 7,
+    "unique_id": "EQP-XTEY-6GYB",
+    "equipment_name": "Track Loader 75",
+    "product_category_id": 6,
+    "assigned_product_id": 6,
+    "equipment_id": "TL-0001",
+    "equipment_hours": 0,
+    "is_tracked": "",
+    "overage_rate": 0,
+    "brand": "AuditBrand",
+    "model": "TL 75",
+    "model_year": "",
+    "date_acquired": "",
+    "purchase_cost": 0,
+    "ownership_type": "",
+    "finance_company": "",
+    "term_in_months": 0,
+    "interest_rate": 0,
+    "monthly_payment": 0,
+    "vehicle_identification_number": "",
+    "serial_number": "",
+    "license_plate": "",
+    "imei": "",
+    "power_source_type": "",
+    "key_starting_mechanism": "",
+    "is_fuel": false,
+    "is_key": false,
+    "requires_fuel_check": false,
+    "requires_key_check": false,
+    "has_def": "No",
+    "diesel_tank_capacity": 0,
+    "def_tank_capacity": 0,
+    "gas_tank_capacity": 0,
+    "standard_battery_count": 0,
+    "expanded_battery_count": 0,
+    "checklist_master_id": 6,
+    "equipment_notes": "",
+    "current_status": "Damaged",
+    "current_status_updated_by": "Yuri Yard",
+    "current_status_changed_at": "18/12/2026 - 01:00 PM",
+    "product_category": {
+        "id": 6,
+        "unique_id": "PCAT-KW5J-ZRYV",
+        "title": "Skid Steer",
+        "slug": "skid-steer",
+        "short_content": "",
+        "content": "",
+        "seo_title": "Skid Steer",
+        "seo_description": "",
+        "status": "Published",
+        "is_featured": "No",
+        "sort_order": 106
+    },
+    "current_order_id": 0,
+    "current_order_product_id": 0,
+    "current_order_number": "",
+    "order_product": null,
+    "checklist_qas": [],
+    "rental_ready_checklist_questions": [
+        {
+            "id": 11,
+            "unique_id": "QST-OMRL-HF7P",
+            "category_id": 11,
+            "question_name": "Hoses",
+            "required_question": 1,
+            "answers": [
+                {
+                    "id": 31,
+                    "unique_id": "ANS-0KKR-BGFB",
+                    "answer_name": "Good",
+                    "type": "Rental Ready",
+                    "is_selected": false
+                },
+                {
+                    "id": 32,
+                    "unique_id": "ANS-EXSH-J4TD",
+                    "answer_name": "Maint. Hold",
+                    "type": "Maint. Hold",
+                    "is_selected": false
+                },
+                {
+                    "id": 33,
+                    "unique_id": "ANS-VTQ7-UYOT",
+                    "answer_name": "Damaged",
+                    "type": "Damaged",
+                    "is_selected": false
+                }
+            ],
+            "selected_answer": null,
+            "note": ""
+        },
+        {
+            "id": 12,
+            "unique_id": "QST-PFVG-QZ5X",
+            "category_id": 12,
+            "question_name": "Glass",
+            "required_question": 1,
+            "answers": [
+                {
+                    "id": 34,
+                    "unique_id": "ANS-EJHI-UEJY",
+                    "answer_name": "Good",
+                    "type": "Rental Ready",
+                    "is_selected": false
+                },
+                {
+                    "id": 35,
+                    "unique_id": "ANS-VX2X-6XOC",
+                    "answer_name": "Maint. Hold",
+                    "type": "Maint. Hold",
+                    "is_selected": false
+                },
+                {
+                    "id": 36,
+                    "unique_id": "ANS-A43K-NTBU",
+                    "answer_name": "Damaged",
+                    "type": "Damaged",
+                    "is_selected": false
+                }
+            ],
+            "selected_answer": null,
+            "note": ""
+        }
+    ],
+    "equipment_location": "Main Yard",
+    "equipment_location_detail": {
+        "state": "at_store",
+        "lost_stolen": false,
+        "state_label": "On-Site",
+        "label": "Main Yard",
+        "place_name": "Main Yard",
+        "physical_store_id": 11,
+        "anchor_store_id": 11,
+        "anchor_store_name": "Main Yard",
+        "anchor_store_unique_id": "STO-WUGB-AM4L",
+        "external_location": null,
+        "order_id": null,
+        "order_number": null,
+        "order_unique_id": null,
+        "customer_name": null,
+        "customer_unique_id": null
+    },
+    "equipment_store": {
+        "id": 11,
+        "unique_id": "STO-WUGB-AM4L",
+        "store_name": "Main Yard",
+        "phone": "",
+        "email": "",
+        "address": "",
+        "state_id": 0,
+        "city": "",
+        "zip_code": "",
+        "is_primary": "Yes",
+        "status": "Active",
+        "full_address": ""
+    },
+    "service_status": "empty",
+    "is_assigned": false,
+    "rental_ready_checklist": {
+        "success": true,
+        "questions": [
+            {
+                "main_id": 11,
+                "id": "QST-OMRL-HF7P",
+                "title": "Hoses",
+                "category_id": 11,
+                "required": true,
+                "answers": [
+                    {
+                        "id": 31,
+                        "unique_id": "ANS-0KKR-BGFB",
+                        "label": "Good",
+                        "status": "Rental Ready"
+                    },
+                    {
+                        "id": 32,
+                        "unique_id": "ANS-EXSH-J4TD",
+                        "label": "Maint. Hold",
+                        "status": "Maint. Hold"
+                    },
+                    {
+                        "id": 33,
+                        "unique_id": "ANS-VTQ7-UYOT",
+                        "label": "Damaged",
+                        "status": "Damaged"
+                    }
+                ],
+                "answer_id": null,
+                "status": null,
+                "notes": null
+            },
+            {
+                "main_id": 12,
+                "id": "QST-PFVG-QZ5X",
+                "title": "Glass",
+                "category_id": 12,
+                "required": true,
+                "answers": [
+                    {
+                        "id": 34,
+                        "unique_id": "ANS-EJHI-UEJY",
+                        "label": "Good",
+                        "status": "Rental Ready"
+                    },
+                    {
+                        "id": 35,
+                        "unique_id": "ANS-VX2X-6XOC",
+                        "label": "Maint. Hold",
+                        "status": "Maint. Hold"
+                    },
+                    {
+                        "id": 36,
+                        "unique_id": "ANS-A43K-NTBU",
+                        "label": "Damaged",
+                        "status": "Damaged"
+                    }
+                ],
+                "answer_id": null,
+                "status": null,
+                "notes": null
+            },
+            {
+                "main_id": 13,
+                "id": "QST-6AX0-WOPQ",
+                "title": "Miscellaneous",
+                "category_id": 13,
+                "required": true,
+                "answers": [
+                    {
+                        "id": 37,
+                        "unique_id": "ANS-B2WD-RERD",
+                        "label": "Inspection Required",
+                        "status": "Maint. Hold"
+                    },
+                    {
+                        "id": 38,
+                        "unique_id": "ANS-H6QK-XSRZ",
+                        "label": "Operable",
+                        "status": "Rental Ready"
+                    },
+                    {
+                        "id": 39,
+                        "unique_id": "ANS-HHOJ-CWWS",
+                        "label": "Miscellaneous Damage",
+                        "status": "Damaged"
+                    }
+                ],
+                "answer_id": null,
+                "status": null,
+                "notes": null
+            }
+        ]
+    },
+    "damage": {
+        "open_findings": 1,
+        "blocking": true
+    }
+}

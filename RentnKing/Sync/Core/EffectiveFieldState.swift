@@ -371,6 +371,17 @@ struct DriverStageEffective: Equatable {
     var recordsArrival: Bool { stage != .arrived }
 }
 
+extension SyncOperation {
+    static let damageHoldCode = "DAMAGE_HOLD"
+
+    /// On My Way (or Arrived) for a delivery that Kabba refused because the machine is on hold
+    /// for damage. Nothing was recorded: the driver has not left. The step stays on this phone
+    /// and counts again as soon as it is sent again.
+    var isRefusedDeparture: Bool {
+        type == EffectiveFieldState.driverChecklistType && state == .needsAttention && attempts.lastErrorCode == Self.damageHoldCode
+    }
+}
+
 /// Durable local evidence of every driver trip on this phone, from engine.snapshot().
 struct DriverStageOverlay: Equatable {
 
@@ -391,7 +402,7 @@ struct DriverStageOverlay: Equatable {
     static func from(_ operations: [SyncOperation]) -> DriverStageOverlay {
         var steps: [String: [Step]] = [:]
         for op in operations where op.type == EffectiveFieldState.driverChecklistType
-            && EffectiveFieldState.countsAsDurableEvidence(op.state) {
+            && EffectiveFieldState.countsAsDurableEvidence(op.state) && !op.isRefusedDeparture {
             guard let product = op.payload["order_product_unique_id"]?.stringValue, !product.isEmpty,
                   let leg = op.payload["checklist_type"]?.stringValue, !leg.isEmpty,
                   let status = op.payload["equipment_driver_status"]?.stringValue else { continue }

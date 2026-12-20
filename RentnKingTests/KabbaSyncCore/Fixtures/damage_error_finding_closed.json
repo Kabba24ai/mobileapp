@@ -1,0 +1,11 @@
+{
+    "success": false,
+    "message": "DMG-00003 is already Resolved. Reopen it, or report the damage as new.",
+    "error": {
+        "code": "FINDING_CLOSED",
+        "message": "DMG-00003 is already Resolved. Reopen it, or report the damage as new.",
+        "retryable": false
+    },
+    "errors": {},
+    "request_id": "763be0cf-5b9b-40d2-b28f-1a3dcf1315b2"
+}

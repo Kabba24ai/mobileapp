@@ -107,7 +107,9 @@ enum KabbaSync {
                                         MediaUploadSyncHandler(kind: .delivery, hasSession: hasSession),
                                         MediaUploadSyncHandler(kind: .pickup, hasSession: hasSession),
                                         MediaUploadSyncHandler(kind: .license, hasSession: hasSession),
-                                    ])
+                                    ] + DamageSyncHandler.all(hasSession: hasSession,   // Equipment Damage Management (2026-12-18)
+                                                              currentTenantKey: { KabbaTenantScope.currentKey },
+                                                              senderId: { UserDefaults.standard.user?.id }))
 
             // Per company (Dispatch offline Phase 4, Amendment B): the login api_url's tenant key.
             let contextStore = try ChecklistContextStore(rootDirectory: root, tenantKey: { KabbaTenantScope.currentKey })
@@ -170,6 +172,7 @@ enum KabbaSync {
             uploader.externalCompletion = { operationId, result in
                 engine.completeExternalTransfer(operationId: operationId, result: result)
             }
+            uploader.progressChanged = { operationId, _ in KabbaDamageSync.transferProgressed(operationId) }
             uploader.restore { inFlight in
                 inFlight.forEach { engine.holdForExternalTransfer(operationId: $0) }
                 engine.kick(reason: "launch")
@@ -211,6 +214,7 @@ enum KabbaSync {
         let trace = SyncRemovedRecord.of(removed, removedAt: Date(), byUserId: user?.id, byName: user?.full_name, reason: reason)
         try? log?.append(trace)   // the trace never blocks the person's decision
         NotificationCenter.default.post(name: .kabbaSyncQueueChanged, object: nil)
+        KabbaDamageSync.operationChanged(removed)
         return trace
     }
 
@@ -219,6 +223,7 @@ enum KabbaSync {
         engine?.authenticationRestored()
         // The tenant exists from here on: judge any Available parked before sign-in (P10).
         StaleAvailabilityReconciler.schedule(reason: "login")
+        KabbaDamageSync.sessionDidStart()
     }
 
     /// Explicit logout: stop sending (operations stay stored for the next session).
@@ -320,11 +325,13 @@ enum KabbaSync {
             center.post(name: .kabbaSyncOperationChanged, object: nil,
                         userInfo: ["operationId": op.id, "state": op.state.rawValue])
             center.post(name: .kabbaSyncQueueChanged, object: nil)
+            KabbaDamageSync.operationChanged(op)
             // A QUEUE_ASSIGNMENT_CHANGED rejection just parked an Available: judge it now against
             // the unit this phone already holds (the package usually refreshed first).
             if StaleAvailabilityReconciler.concerns(op) { StaleAvailabilityReconciler.schedule(reason: "rejection \(op.id.prefix(8))") }
         case .pauseChanged(let pause):
             center.post(name: .kabbaSyncPauseChanged, object: nil, userInfo: ["pause": pause.rawValue])
+            center.post(name: KabbaDamageSync.didChange, object: nil)
             center.post(name: .kabbaSyncQueueChanged, object: nil)
         case .drainFinished:
             center.post(name: .kabbaSyncQueueChanged, object: nil)

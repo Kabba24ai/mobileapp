@@ -195,10 +195,55 @@ struct SyncOperation: Codable, Equatable, Identifiable {
 
     /// The identity this operation shares ordering with (same order product, etc.).
     var orderingKey: String {
-        identity.orderProductUniqueId
+        local?.orderingLane
+            ?? identity.orderProductUniqueId
             ?? identity.orderUniqueId
             ?? identity.equipmentUniqueId
             ?? identity.checklistExecutionId
             ?? id
+    }
+}
+
+/// What only this phone needs to know about a record (Equipment Damage Management, 2026-12-18).
+/// Never sent. It is kept inside the payload on purpose: an older build that opens the record
+/// writes back only the fields it knows, and the payload is the one it keeps whole.
+struct SyncLocalFacts: Equatable {
+    /// Records that must have reached Kabba before this one is sent (a photo waits for its report).
+    var dependsOn: [String] = []
+    /// The company this was captured for (DispatchOfflineTenant key).
+    var tenantKey: String?
+    /// Its own ordering lane instead of the one its business identity gives it.
+    var orderingLane: String?
+}
+
+extension SyncOperation {
+    static let localFactsKey = "_phone"
+
+    /// nil for every operation type that does not use them.
+    var local: SyncLocalFacts? {
+        get {
+            guard let facts = payload[Self.localFactsKey]?.objectValue else { return nil }
+            return SyncLocalFacts(dependsOn: facts["depends_on"]?.arrayValue?.compactMap(\.stringValue) ?? [],
+                                  tenantKey: facts["company"]?.stringValue,
+                                  orderingLane: facts["lane"]?.stringValue)
+        }
+        set { payload = Self.payload(payload, with: newValue) }
+    }
+
+    var dependsOn: [String] { local?.dependsOn ?? [] }
+    var tenantKey: String? { local?.tenantKey }
+
+    /// The payload without this phone's own facts: what may be sent.
+    var payloadToSend: JSONValue { Self.payload(payload, with: nil) }
+
+    static func payload(_ payload: JSONValue, with facts: SyncLocalFacts?) -> JSONValue {
+        guard var body = payload.objectValue else { return payload }
+        body[localFactsKey] = facts.map { facts in
+            var out: [String: JSONValue] = ["depends_on": .array(facts.dependsOn.map(JSONValue.string))]
+            out["company"] = facts.tenantKey.map(JSONValue.string)
+            out["lane"] = facts.orderingLane.map(JSONValue.string)
+            return .object(out)
+        }
+        return .object(body)
     }
 }

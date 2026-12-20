@@ -129,13 +129,18 @@ final class KabbaAPIClient: SyncHTTPClient {
 
         if request.attachments.isEmpty {
             send(method: request.method, path: request.path, jsonBody: request.jsonBody,
-                 extraHeaders: request.headers, operationId: request.operationId, completion: forward)
+                 extraHeaders: request.headers, operationId: request.operationId,
+                 onlyForTenant: request.tenantKey, completion: forward)
         } else {
             sendMultipart(method: request.method, path: request.path, fields: request.jsonBody, attachments: request.attachments,
                           extraHeaders: request.headers, operationId: request.operationId,
-                          background: request.prefersBackgroundTransfer, completion: forward)
+                          background: request.prefersBackgroundTransfer,
+                          onlyForTenant: request.tenantKey, completion: forward)
         }
     }
+
+    /// Carries the large files.
+    var uploader = SyncBackgroundUploader.shared
 
     /// Where attachment relativePaths resolve. Set by the bootstrap to the Sync Engine store's assets directory.
     var assetsDirectory: URL?
@@ -149,11 +154,16 @@ final class KabbaAPIClient: SyncHTTPClient {
                        extraHeaders: [String: String] = [:],
                        operationId: String? = nil,
                        background: Bool = false,
+                       onlyForTenant tenantKey: String? = nil,
                        completion: @escaping (Result<SyncHTTPResponse, APIError>) -> Void) {
         guard let base = configuration.baseURL(), let url = KabbaAPIClient.resolve(path: path, against: base),
               let token = configuration.accessToken(), !token.isEmpty else {
             completion(.failure(APIError(kind: .http, statusCode: 401, code: "NO_SESSION",
                                          message: "Not signed in.", serverRetryable: false)))
+            return
+        }
+        if let refusal = KabbaAPIClient.otherCompany(base: base, only: tenantKey) {
+            completion(.failure(refusal))
             return
         }
         guard let assetsDirectory = assetsDirectory else {
@@ -164,7 +174,6 @@ final class KabbaAPIClient: SyncHTTPClient {
         // Phase 4: media operations ask for a background transfer. The body is built in the
         // protected uploads directory (it must outlive this process) and handed to the
         // background URLSession; the Sync Engine keeps owning the operation.
-        let uploader = SyncBackgroundUploader.shared
         let useBackground = background && uploader.isConfigured && operationId != nil
         let bodyDirectory = useBackground ? (uploader.uploadsDirectory ?? FileManager.default.temporaryDirectory) : FileManager.default.temporaryDirectory
 
@@ -230,6 +239,7 @@ final class KabbaAPIClient: SyncHTTPClient {
               jsonBody: JSONValue? = nil,
               extraHeaders: [String: String] = [:],
               operationId: String? = nil,
+              onlyForTenant tenantKey: String? = nil,
               completion: @escaping (Result<SyncHTTPResponse, APIError>) -> Void) {
         guard let base = configuration.baseURL(), let url = KabbaAPIClient.resolve(path: path, against: base) else {
             completion(.failure(APIError(kind: .http, statusCode: 401, code: "NO_SESSION",
@@ -239,6 +249,10 @@ final class KabbaAPIClient: SyncHTTPClient {
         guard let token = configuration.accessToken(), !token.isEmpty else {
             completion(.failure(APIError(kind: .http, statusCode: 401, code: "NO_SESSION",
                                          message: "Not signed in.", serverRetryable: false)))
+            return
+        }
+        if let refusal = KabbaAPIClient.otherCompany(base: base, only: tenantKey) {
+            completion(.failure(refusal))
             return
         }
 
@@ -279,6 +293,13 @@ final class KabbaAPIClient: SyncHTTPClient {
             completion(.success(SyncHTTPResponse(statusCode: http.statusCode, headers: headerMap, body: data)))
         }
         task.resume()
+    }
+
+    /// A record captured for one company is refused here, on the phone, when the address about to
+    /// be used belongs to another one (the person switched companies a moment ago).
+    private static func otherCompany(base: URL, only tenantKey: String?) -> APIError? {
+        guard let tenantKey = tenantKey, DispatchOfflineTenant.key(baseURL: base) != tenantKey else { return nil }
+        return APIError(kind: .invalidRequest, code: DamageOperationGuard.otherCompany, message: DamageOperationGuard.message)
     }
 
     // MARK: - Legacy bridging (WebServiceHelper)

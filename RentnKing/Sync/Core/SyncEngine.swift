@@ -38,9 +38,14 @@ enum SyncEngineError: Error, Equatable {
     /// remove(): only a record that has NOT reached Kabba and is not being sent right now
     /// (Needs Attention or Pending) may be removed by a person.
     case notRemovable(String, SyncState)
+    /// reassign(): Kabba already has the record, or it is being sent right now.
+    case notChangeable(String, SyncState)
 }
 
 final class SyncEngine {
+
+    /// The code on a record whose report / part was removed from this phone before Kabba had it.
+    static let dependencyRemoved = "DEPENDENCY_REMOVED"
 
     let store: SyncOperationStore
     let httpClient: SyncHTTPClient
@@ -100,7 +105,8 @@ final class SyncEngine {
                  capturedAt: Date,
                  assets: [SyncAsset] = [],
                  displayTitle: String? = nil,
-                 operationId: String = UUID().uuidString) throws -> SyncOperation {
+                 operationId: String = UUID().uuidString,
+                 local: SyncLocalFacts? = nil) throws -> SyncOperation {
         guard case .object = payload else { throw SyncEngineError.payloadMustBeObject }
         guard !isOnQueue else { throw SyncEngineError.calledOnEngineQueue }
 
@@ -110,7 +116,7 @@ final class SyncEngine {
                                           capturedAt: capturedAt,
                                           queuedAt: nextQueuedAt(),
                                           identity: identity,
-                                          payload: payload,
+                                          payload: local == nil ? payload : SyncOperation.payload(payload, with: local),
                                           assets: assets,
                                           displayTitle: displayTitle)
             try store.save(operation)              // durable BEFORE we return
@@ -175,6 +181,25 @@ final class SyncEngine {
         }
     }
 
+    /// A person corrected what a record that has not reached Kabba belongs to (a photo moved to
+    /// another report). The record keeps its id, its files and its capture time, and is sent again.
+    func reassign(operationId: String, change: (inout SyncOperation) throws -> Void) throws {
+        let changed: SyncOperation = try onQueueSync {
+            guard var op = operations[operationId] else { throw SyncEngineError.unknownOperation(operationId) }
+            guard op.state == .needsAttention || op.state == .pending else { throw SyncEngineError.notChangeable(operationId, op.state) }
+            try change(&op)
+            op.state = .pending
+            op.attentionReason = nil
+            op.attempts = SyncAttemptRecord()
+            try store.save(op)
+            operations[operationId] = op
+            return op
+        }
+        log("reassigned \(changed.type) \(short(operationId))")
+        emit(.operationChanged(changed))
+        kick(reason: "reassigned")
+    }
+
     /// Sync Now (MOBILE-QUALITY-01, item 02): clears retry gates like a real-world trigger,
     /// drains, and reports what THIS pass did once it ends — sent, refused, still waiting
     /// (and why), and what needs a person. Parked (Needs Attention) records are never
@@ -210,6 +235,7 @@ final class SyncEngine {
             }
             try deleteRecord(op)
             log("removed by a person \(op.type) \(short(operationId)) (was \(op.state.rawValue))")
+            parkOrphans()
             return op
         }
         return removed
@@ -222,6 +248,7 @@ final class SyncEngine {
             guard let op = operations[operationId] else { throw SyncEngineError.unknownOperation(operationId) }
             try deleteRecord(op)
             log("discarded \(short(operationId))")
+            parkOrphans()
         }
     }
 
@@ -368,7 +395,9 @@ final class SyncEngine {
         queue.async { [weak self] in
             guard let self = self else { return }
             let cutoff = (now ?? self.clock()).addingTimeInterval(-self.policy.syncedRetention)
-            for (_, op) in self.operations {
+            // A finished report is kept while anything on this phone still belongs to it.
+            let stillNeeded = Set(self.operations.values.filter { !$0.isTerminal }.flatMap(\.dependsOn))
+            for (_, op) in self.operations where !stillNeeded.contains(op.id) {
                 let settledAt: Date?
                 switch op.state {
                 case .synced:     settledAt = op.acknowledgment?.acknowledgedAt
@@ -388,6 +417,7 @@ final class SyncEngine {
         guard !draining else { return }
         guard _pause == .none else { emit(.drainFinished); return }
 
+        parkOrphans()
         let now = clock()
         guard var op = nextEligible(now: now) else {
             emit(.drainFinished)
@@ -436,6 +466,13 @@ final class SyncEngine {
                 emit(.operationChanged(op))
                 draining = false
                 drain()
+            case .parked(let code, let message):
+                applyFailure(&op, APIError(kind: .invalidRequest, code: code, message: message), now: now)
+                operations[op.id] = op
+                persistQuietly(op)
+                emit(.operationChanged(op))
+                draining = false
+                drain()
             }
             return
         } catch {
@@ -462,11 +499,17 @@ final class SyncEngine {
         let operationId = op.id
         log("sending \(op.type) \(short(operationId)) attempt \(op.attempts.attemptCount)")
 
+        let beside = handler.transfersBesideQueue(op)
         httpClient.perform(request) { [weak self] result in
             guard let self = self else { return }
             self.queue.async {
-                self.handle(result, operationId: operationId, handler: handler, fromDrain: true)
+                self.handle(result, operationId: operationId, handler: handler, fromDrain: !beside)
             }
+        }
+        if beside {
+            // A long video runs on its own: the queue goes on with the next record meanwhile.
+            draining = false
+            drain()
         }
     }
 
@@ -509,7 +552,7 @@ final class SyncEngine {
                 }
                 log("synced \(op.type) \(short(op.id))\(ack.replayed ? " (replayed)" : "")\(handler.removesAssetsAfterAcknowledgment && !op.assets.isEmpty ? " · local file removed" : "")")
             case .failed(let error):
-                continueDraining = applyFailure(&op, error, now: now)
+                continueDraining = applyFailure(&op, error, now: now) || handler.waitsAlone(after: error)
             }
         }
 
@@ -599,6 +642,7 @@ final class SyncEngine {
 
         var seenKeys = Set<String>()
         for op in pending {
+            if isHeld(op) { continue }     // and it holds nobody else back
             let key = op.orderingKey
             let firstForKey = !seenKeys.contains(key)
             seenKeys.insert(key)
@@ -609,6 +653,28 @@ final class SyncEngine {
         return nil
     }
 
+    /// Not sendable whatever its backoff says: what it belongs to has not reached Kabba, or
+    /// another transfer is already running beside the queue.
+    private func isHeld(_ op: SyncOperation) -> Bool {
+        if op.dependsOn.contains(where: { operations[$0]?.state != .synced }) { return true }
+        guard handlers[op.type]?.transfersBesideQueue(op) == true else { return false }
+        return operations.values.contains { $0.state == .syncing && handlers[$0.type]?.transfersBesideQueue($0) == true }
+    }
+
+    /// A record whose report or part is gone from this phone (a person removed it, or its file
+    /// could not be read) can never be sent as it is. It is parked for a person, with its files.
+    /// A finished report never goes first: pruneSynced keeps it while anything waits for it.
+    private func parkOrphans() {
+        for (id, var op) in operations where op.state == .pending {
+            guard op.dependsOn.contains(where: { operations[$0] == nil }) else { continue }
+            applyFailure(&op, APIError(kind: .invalidRequest, code: Self.dependencyRemoved,
+                                       message: "The record this belongs to was removed from this phone."), now: clock())
+            operations[id] = op
+            persistQuietly(op)
+            emit(.operationChanged(op))
+        }
+    }
+
     private func scheduleRetryTimer() {
         retryTimer?.cancel()
         retryTimer = nil
@@ -616,7 +682,7 @@ final class SyncEngine {
 
         let now = clock()
         let gates = operations.values
-            .filter { $0.state == .pending }
+            .filter { $0.state == .pending && !isHeld($0) }
             .compactMap { $0.attempts.nextAttemptAt }
         guard let earliest = gates.min() else { return }
 

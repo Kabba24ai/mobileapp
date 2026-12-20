@@ -7,6 +7,27 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		5AEDDE0C16C5DC8DCECC3C33 /* EquipmentLightHostedTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5AEDC5893DEAA994BB931661 /* EquipmentLightHostedTests.swift */; };
+		5AED13E3D2296ECAD2CD077A /* EquipmentDamageContractTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5AEDFECE5954FF2E5D151209 /* EquipmentDamageContractTests.swift */; };
+		5AED857E21A2038B8FD7AE75 /* DispatchDamageNotice.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5AED9C4D5E9B6B60AFBBFF9E /* DispatchDamageNotice.swift */; };
+		5AED4D727BCCB6D837B2C3DB /* DamagePhoneRecords.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5AEDDC316BD138720A28FD71 /* DamagePhoneRecords.swift */; };
+		5AED0B644B32AC6ED5340C79 /* DamageDecisionViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5AED61B1414D4E3AF4B6869A /* DamageDecisionViewController.swift */; };
+		5AED0DDFEB7F05585C1B4552 /* DamagePartViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5AED658F7EC63FBBAFC04BC7 /* DamagePartViewController.swift */; };
+		5AED63CA263E6E14580EF6D7 /* DamageReportViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5AED292B82DE213C094C3209 /* DamageReportViewController.swift */; };
+		5AED3469ACC0B4128FDA6667 /* DamageCapture.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5AED3DD12F54351B84146951 /* DamageCapture.swift */; };
+		5AEDD0A39CCF9FC0AF2118FB /* DamageMediaViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5AEDC0F197D7EF79DC846D7E /* DamageMediaViews.swift */; };
+		5AED04A615CC3E65CA3E656E /* DamageFiles.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5AEDBBCE73B05B4E8A4CFF75 /* DamageFiles.swift */; };
+		5AED957C0ADA228FEAAB5158 /* EquipmentLightPages.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5AED91B894CB9D5462D926EC /* EquipmentLightPages.swift */; };
+		5AED782EFC2B4577E002416F /* EquipmentDamage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5AED9211071AA5B132810EC5 /* EquipmentDamage.swift */; };
+		5AEDB0690A0C0ED39C8BCF75 /* EquipmentDamage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5AED9211071AA5B132810EC5 /* EquipmentDamage.swift */; };
+		5AED38F175AE5DF38BC738BD /* DamageStoryViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5AED35EBC4A8375EE9A49606 /* DamageStoryViewController.swift */; };
+		5AEDDDA54B37B4433D536654 /* DamageAPI.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5AED0F69607DDDB889F0986E /* DamageAPI.swift */; };
+		5AED7B27A1684F351F6CF805 /* EquipmentListViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5AED6B47FF3527992E3CECA4 /* EquipmentListViews.swift */; };
+		5AED8406318CCD6F5BB487FB /* EquipmentLightSheets.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5AEDA6CD09F508DE287C5EBF /* EquipmentLightSheets.swift */; };
+		5AED3D614C0693E2555B3969 /* EquipmentLightControls.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5AED7EBA8700C6FC0CC13FE6 /* EquipmentLightControls.swift */; };
+		5AEDEABD0E353C47087B1515 /* EquipmentLightChrome.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5AED99367794E460744FA01B /* EquipmentLightChrome.swift */; };
+		5AED8071DFEF12F9A1759EA2 /* EquipmentLightTheme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5AED013AC41BA755ED129A7C /* EquipmentLightTheme.swift */; };
+		5AED672F3FE47ED13AE2F345 /* EquipmentDamageUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5AED89279E846E97B0990308 /* EquipmentDamageUITests.swift */; };
 		5A8000000000000000000005 /* CustomerSiteCompletionTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A8000000000000000000004 /* CustomerSiteCompletionTests.swift */; };
 		5A8000000000000000000003 /* CapturedMediaNotice.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A8000000000000000000001 /* CapturedMediaNotice.swift */; };
 		5A8000000000000000000002 /* CapturedMediaNotice.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A8000000000000000000001 /* CapturedMediaNotice.swift */; };
@@ -353,7 +374,6 @@
 		C5438B322B747917005A9A2E /* MachineHoursModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = C5438B312B747917005A9A2E /* MachineHoursModel.swift */; };
 		C5438B342B747923005A9A2E /* MachineHoursViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = C5438B332B747923005A9A2E /* MachineHoursViewController.swift */; };
 		C5474A932D8A975C004277AC /* MachineDetailsViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = C5474A922D8A975C004277AC /* MachineDetailsViewController.swift */; };
-		C5474A972D8A9800004277AC /* MachinePageViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = C5474A962D8A9800004277AC /* MachinePageViewController.swift */; };
 		C5474AA12D8A996E004277AC /* RantalReadyVC.swift in Sources */ = {isa = PBXBuildFile; fileRef = C5474A9E2D8A996E004277AC /* RantalReadyVC.swift */; };
 		C5474AA32D8A9988004277AC /* PartsListVC.swift in Sources */ = {isa = PBXBuildFile; fileRef = C5474AA22D8A9988004277AC /* PartsListVC.swift */; };
 		C5474AA52D8A9993004277AC /* NotesVC.swift in Sources */ = {isa = PBXBuildFile; fileRef = C5474AA42D8A9993004277AC /* NotesVC.swift */; };
@@ -550,6 +570,13 @@
 		5A5C00000000000000000201 /* PreparationLifecycleUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A5C00000000000000000200 /* PreparationLifecycleUITests.swift */; };
 		5A5CFADE0000000000000091 /* ReleaseSmokeUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A5CFADE0000000000000090 /* ReleaseSmokeUITests.swift */; };
 		5A7C00000000000000000011 /* SyncCaptureOrderTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A7C00000000000000000010 /* SyncCaptureOrderTests.swift */; };
+		5AD200000000000000000002 /* DamageOperations.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5AD200000000000000000001 /* DamageOperations.swift */; };
+		5AD200000000000000000003 /* DamageOperations.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5AD200000000000000000001 /* DamageOperations.swift */; };
+		5AD200000000000000000005 /* DamageSyncPresentation.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5AD200000000000000000004 /* DamageSyncPresentation.swift */; };
+		5AD200000000000000000006 /* DamageSyncPresentation.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5AD200000000000000000004 /* DamageSyncPresentation.swift */; };
+		5AD200000000000000000008 /* KabbaDamageSync.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5AD200000000000000000007 /* KabbaDamageSync.swift */; };
+		5AD20000000000000000000A /* DamageOperationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5AD200000000000000000009 /* DamageOperationTests.swift */; };
+		5AD20000000000000000000C /* DamageSyncHostedTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5AD20000000000000000000B /* DamageSyncHostedTests.swift */; };
 		5A7A000000000000000000A1 /* SyncRecordReview.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A7A000000000000000000A0 /* SyncRecordReview.swift */; };
 		5A7A000000000000000000A2 /* SyncRecordReview.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A7A000000000000000000A0 /* SyncRecordReview.swift */; };
 		5A7A000000000000000000B1 /* SyncPassReport.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A7A000000000000000000B0 /* SyncPassReport.swift */; };
@@ -646,6 +673,26 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		5AEDC5893DEAA994BB931661 /* EquipmentLightHostedTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EquipmentLightHostedTests.swift; sourceTree = "<group>"; };
+		5AEDFECE5954FF2E5D151209 /* EquipmentDamageContractTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EquipmentDamageContractTests.swift; sourceTree = "<group>"; };
+		5AED9C4D5E9B6B60AFBBFF9E /* DispatchDamageNotice.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DispatchDamageNotice.swift; sourceTree = "<group>"; };
+		5AEDDC316BD138720A28FD71 /* DamagePhoneRecords.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DamagePhoneRecords.swift; sourceTree = "<group>"; };
+		5AED61B1414D4E3AF4B6869A /* DamageDecisionViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DamageDecisionViewController.swift; sourceTree = "<group>"; };
+		5AED658F7EC63FBBAFC04BC7 /* DamagePartViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DamagePartViewController.swift; sourceTree = "<group>"; };
+		5AED292B82DE213C094C3209 /* DamageReportViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DamageReportViewController.swift; sourceTree = "<group>"; };
+		5AED3DD12F54351B84146951 /* DamageCapture.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DamageCapture.swift; sourceTree = "<group>"; };
+		5AEDC0F197D7EF79DC846D7E /* DamageMediaViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DamageMediaViews.swift; sourceTree = "<group>"; };
+		5AEDBBCE73B05B4E8A4CFF75 /* DamageFiles.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DamageFiles.swift; sourceTree = "<group>"; };
+		5AED91B894CB9D5462D926EC /* EquipmentLightPages.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EquipmentLightPages.swift; sourceTree = "<group>"; };
+		5AED9211071AA5B132810EC5 /* EquipmentDamage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EquipmentDamage.swift; sourceTree = "<group>"; };
+		5AED35EBC4A8375EE9A49606 /* DamageStoryViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DamageStoryViewController.swift; sourceTree = "<group>"; };
+		5AED0F69607DDDB889F0986E /* DamageAPI.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DamageAPI.swift; sourceTree = "<group>"; };
+		5AED6B47FF3527992E3CECA4 /* EquipmentListViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EquipmentListViews.swift; sourceTree = "<group>"; };
+		5AEDA6CD09F508DE287C5EBF /* EquipmentLightSheets.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EquipmentLightSheets.swift; sourceTree = "<group>"; };
+		5AED7EBA8700C6FC0CC13FE6 /* EquipmentLightControls.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EquipmentLightControls.swift; sourceTree = "<group>"; };
+		5AED99367794E460744FA01B /* EquipmentLightChrome.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EquipmentLightChrome.swift; sourceTree = "<group>"; };
+		5AED013AC41BA755ED129A7C /* EquipmentLightTheme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EquipmentLightTheme.swift; sourceTree = "<group>"; };
+		5AED89279E846E97B0990308 /* EquipmentDamageUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EquipmentDamageUITests.swift; sourceTree = "<group>"; };
 		5A8000000000000000000004 /* CustomerSiteCompletionTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CustomerSiteCompletionTests.swift; sourceTree = "<group>"; };
 		5A8000000000000000000001 /* CapturedMediaNotice.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CapturedMediaNotice.swift; sourceTree = "<group>"; };
         5A5CBA7C0000000000000001 /* ChecklistBatchIsolationHostedTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChecklistBatchIsolationHostedTests.swift; sourceTree = "<group>"; };
@@ -964,7 +1011,6 @@
 		C5438B312B747917005A9A2E /* MachineHoursModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MachineHoursModel.swift; sourceTree = "<group>"; };
 		C5438B332B747923005A9A2E /* MachineHoursViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MachineHoursViewController.swift; sourceTree = "<group>"; };
 		C5474A922D8A975C004277AC /* MachineDetailsViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MachineDetailsViewController.swift; sourceTree = "<group>"; };
-		C5474A962D8A9800004277AC /* MachinePageViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MachinePageViewController.swift; sourceTree = "<group>"; };
 		C5474A9E2D8A996E004277AC /* RantalReadyVC.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RantalReadyVC.swift; sourceTree = "<group>"; };
 		C5474AA22D8A9988004277AC /* PartsListVC.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PartsListVC.swift; sourceTree = "<group>"; };
 		C5474AA42D8A9993004277AC /* NotesVC.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotesVC.swift; sourceTree = "<group>"; };
@@ -1107,6 +1153,11 @@
 		5A5CFADE0000000000000090 /* ReleaseSmokeUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReleaseSmokeUITests.swift; sourceTree = "<group>"; };
 		5A5C00000000000000000122 /* RentnKingUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = RentnKingUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		5A7C00000000000000000010 /* SyncCaptureOrderTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SyncCaptureOrderTests.swift; sourceTree = "<group>"; };
+		5AD200000000000000000001 /* DamageOperations.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DamageOperations.swift; sourceTree = "<group>"; };
+		5AD200000000000000000004 /* DamageSyncPresentation.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DamageSyncPresentation.swift; sourceTree = "<group>"; };
+		5AD200000000000000000007 /* KabbaDamageSync.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KabbaDamageSync.swift; sourceTree = "<group>"; };
+		5AD200000000000000000009 /* DamageOperationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DamageOperationTests.swift; sourceTree = "<group>"; };
+		5AD20000000000000000000B /* DamageSyncHostedTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DamageSyncHostedTests.swift; sourceTree = "<group>"; };
 		5A7A000000000000000000A0 /* SyncRecordReview.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SyncRecordReview.swift; sourceTree = "<group>"; };
 		5A7A000000000000000000B0 /* SyncPassReport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SyncPassReport.swift; sourceTree = "<group>"; };
 		5A7A000000000000000000C0 /* SyncRemovedRecordLog.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SyncRemovedRecordLog.swift; sourceTree = "<group>"; };
@@ -1219,6 +1270,35 @@
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
+		5AEDCA3DADEB4E2C1C1BACF6 /* Damages */ = {
+			isa = PBXGroup;
+			children = (
+				5AEDDC316BD138720A28FD71 /* DamagePhoneRecords.swift */,
+				5AED61B1414D4E3AF4B6869A /* DamageDecisionViewController.swift */,
+				5AED658F7EC63FBBAFC04BC7 /* DamagePartViewController.swift */,
+				5AED292B82DE213C094C3209 /* DamageReportViewController.swift */,
+				5AED3DD12F54351B84146951 /* DamageCapture.swift */,
+				5AEDC0F197D7EF79DC846D7E /* DamageMediaViews.swift */,
+				5AEDBBCE73B05B4E8A4CFF75 /* DamageFiles.swift */,
+				5AED35EBC4A8375EE9A49606 /* DamageStoryViewController.swift */,
+				5AED0F69607DDDB889F0986E /* DamageAPI.swift */,
+			);
+			path = Damages;
+			sourceTree = "<group>";
+		};
+		5AEDCEE5E834B22010E326E8 /* EquipmentLight */ = {
+			isa = PBXGroup;
+			children = (
+				5AED91B894CB9D5462D926EC /* EquipmentLightPages.swift */,
+				5AED6B47FF3527992E3CECA4 /* EquipmentListViews.swift */,
+				5AEDA6CD09F508DE287C5EBF /* EquipmentLightSheets.swift */,
+				5AED7EBA8700C6FC0CC13FE6 /* EquipmentLightControls.swift */,
+				5AED99367794E460744FA01B /* EquipmentLightChrome.swift */,
+				5AED013AC41BA755ED129A7C /* EquipmentLightTheme.swift */,
+			);
+			path = EquipmentLight;
+			sourceTree = "<group>";
+		};
 		5A5E000000000000000000E9 /* TermsSigning */ = {
 			isa = PBXGroup;
 			children = (
@@ -1965,7 +2045,6 @@
 			isa = PBXGroup;
 			children = (
 				C5474A922D8A975C004277AC /* MachineDetailsViewController.swift */,
-				C5474A962D8A9800004277AC /* MachinePageViewController.swift */,
 				C5474AA02D8A996E004277AC /* Pages */,
 			);
 			path = "MachineProfile Details";
@@ -2046,6 +2125,7 @@
 		C579F29D2FDBB251006C30CF /* Dispatch Model */ = {
 			isa = PBXGroup;
 			children = (
+				5AED9C4D5E9B6B60AFBBFF9E /* DispatchDamageNotice.swift */,
 				C579F29C2FDBB251006C30CF /* DispatchModel.swift */,
 				C579F29B2FDBB251006C30CF /* DispatchListViewController.swift */,
 				C53C130F2FE40DC50076E2D1 /* Assign Driver */,
@@ -2231,6 +2311,8 @@
 		C5E7E4042D897A2100D225F8 /* Equipment Model */ = {
 			isa = PBXGroup;
 			children = (
+				5AEDCA3DADEB4E2C1C1BACF6 /* Damages */,
+				5AEDCEE5E834B22010E326E8 /* EquipmentLight */,
 				C5474A8F2D8A9713004277AC /* MachineProfile Details */,
 				C5E7E4032D897A2100D225F8 /* MachineProfile */,
 			);
@@ -2298,6 +2380,7 @@
 		5A5C00000000000000000385 /* Core */ = {
 			isa = PBXGroup;
 			children = (
+				5AED9211071AA5B132810EC5 /* EquipmentDamage.swift */,
 				5A8000000000000000000001 /* CapturedMediaNotice.swift */,
 				5A5C00000000000000000021 /* ChecklistContext.swift */,
 				5A5C00000000000000000023 /* ChecklistContextStore.swift */,
@@ -2326,6 +2409,8 @@
 				5A7A000000000000000000C0 /* SyncRemovedRecordLog.swift */,
 				5A7A000000000000000000B0 /* SyncPassReport.swift */,
 				5A7A000000000000000000A0 /* SyncRecordReview.swift */,
+				5AD200000000000000000001 /* DamageOperations.swift */,
+				5AD200000000000000000004 /* DamageSyncPresentation.swift */,
 				5A7B000000000000000000A0 /* QueueLinePayment.swift */,
 				5A5D000000000000000000F0 /* DispatchWake.swift */,
 				5A5C00000000000000000041 /* ClientMetadata.swift */,
@@ -2384,6 +2469,7 @@
 		5A5C00000000000000000123 /* RentnKingUITests */ = {
 			isa = PBXGroup;
 			children = (
+				5AED89279E846E97B0990308 /* EquipmentDamageUITests.swift */,
 				5A5C00000000000000000120 /* AuthFlowUITests.swift */,
 				5A5CFADE0000000000000057 /* SettingsAboutUITests.swift */,
 				5A6000000000000000000030 /* EquipmentAuditUITests.swift */,
@@ -2428,6 +2514,7 @@
 				5A6A000000000000000000F0 /* NextStopCoordinator.swift */,
 				5A6B000000000000000000B0 /* NextStopRouteEventSyncHandler.swift */,
 				5A7A000000000000000000E0 /* SyncRecordReviewUI.swift */,
+				5AD200000000000000000007 /* KabbaDamageSync.swift */,
 				5A5CFADE0000000000000014 /* TermsSyncHandler.swift */,
 				5A5CFADE0000000000000023 /* PreparationSyncHandlers.swift */,
 				5A5CFADE0000000000000083 /* AssemblySyncHandlers.swift */,
@@ -2458,6 +2545,7 @@
 		5A5C00000000000000000110 /* Hosted */ = {
 			isa = PBXGroup;
 			children = (
+				5AEDC5893DEAA994BB931661 /* EquipmentLightHostedTests.swift */,
                 5A5CBA7C0000000000000001 /* ChecklistBatchIsolationHostedTests.swift */,
                 5A5CF0E10000000000000008 /* FuelDEFChecklistHostedTests.swift */,
 				5A5C00000000000000000111 /* KabbaSessionKeychainDeviceTests.swift */,
@@ -2471,6 +2559,7 @@
 				5A7A00000000000000000130 /* LicenseLocalSaveHostedTests.swift */,
 				5A7A00000000000000000100 /* ChecklistOwnLineHostedTests.swift */,
 				5A7A000000000000000000F0 /* SyncStatusHostedTests.swift */,
+				5AD20000000000000000000B /* DamageSyncHostedTests.swift */,
 				5A7B000000000000000000C0 /* QueueLineBoardHostedTests.swift */,
 				5A5F0000000000000000004A /* ReleaseSafetyHostedTests.swift */,
 				5A5E000000000000000000CD /* DispatchOfflineFieldBridgeHostedTests.swift */,
@@ -2508,6 +2597,7 @@
 		5A5C000000000000000000CA /* KabbaSyncCore */ = {
 			isa = PBXGroup;
 			children = (
+				5AEDFECE5954FF2E5D151209 /* EquipmentDamageContractTests.swift */,
 				5A8000000000000000000004 /* CustomerSiteCompletionTests.swift */,
 				5A5C000000000000000000E9 /* DispatchWorkloadTests.swift */,
 				5A5D000000000000000000F3 /* DispatchWakeTests.swift */,
@@ -2522,6 +2612,7 @@
 				5A7A00000000000000000140 /* NextStopRouteEventsSyncReviewTests.swift */,
 				5A7A00000000000000000120 /* LocalLicenseTests.swift */,
 				5A7A000000000000000000D0 /* SyncRecordResolutionTests.swift */,
+				5AD200000000000000000009 /* DamageOperationTests.swift */,
 				5A7B000000000000000000B0 /* QueueLinePaymentTests.swift */,
 				5A5C00000000000000000068 /* ChecklistOperationTests.swift */,
 				5A5C0000000000000000006A /* DeprecatedEndpointGuardTests.swift */,
@@ -2952,6 +3043,23 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				5AED857E21A2038B8FD7AE75 /* DispatchDamageNotice.swift in Sources */,
+				5AED4D727BCCB6D837B2C3DB /* DamagePhoneRecords.swift in Sources */,
+				5AED0B644B32AC6ED5340C79 /* DamageDecisionViewController.swift in Sources */,
+				5AED0DDFEB7F05585C1B4552 /* DamagePartViewController.swift in Sources */,
+				5AED63CA263E6E14580EF6D7 /* DamageReportViewController.swift in Sources */,
+				5AED3469ACC0B4128FDA6667 /* DamageCapture.swift in Sources */,
+				5AEDD0A39CCF9FC0AF2118FB /* DamageMediaViews.swift in Sources */,
+				5AED04A615CC3E65CA3E656E /* DamageFiles.swift in Sources */,
+				5AED957C0ADA228FEAAB5158 /* EquipmentLightPages.swift in Sources */,
+				5AEDB0690A0C0ED39C8BCF75 /* EquipmentDamage.swift in Sources */,
+				5AED38F175AE5DF38BC738BD /* DamageStoryViewController.swift in Sources */,
+				5AEDDDA54B37B4433D536654 /* DamageAPI.swift in Sources */,
+				5AED7B27A1684F351F6CF805 /* EquipmentListViews.swift in Sources */,
+				5AED8406318CCD6F5BB487FB /* EquipmentLightSheets.swift in Sources */,
+				5AED3D614C0693E2555B3969 /* EquipmentLightControls.swift in Sources */,
+				5AEDEABD0E353C47087B1515 /* EquipmentLightChrome.swift in Sources */,
+				5AED8071DFEF12F9A1759EA2 /* EquipmentLightTheme.swift in Sources */,
 				5A8000000000000000000002 /* CapturedMediaNotice.swift in Sources */,
 				5A5C00000000000000000022 /* ChecklistContext.swift in Sources */,
 				5A5C00000000000000000024 /* ChecklistContextStore.swift in Sources */,
@@ -3026,9 +3134,12 @@
 				5A7A000000000000000000C1 /* SyncRemovedRecordLog.swift in Sources */,
 				5A7A000000000000000000B1 /* SyncPassReport.swift in Sources */,
 				5A7A000000000000000000A1 /* SyncRecordReview.swift in Sources */,
+				5AD200000000000000000002 /* DamageOperations.swift in Sources */,
+				5AD200000000000000000005 /* DamageSyncPresentation.swift in Sources */,
 				5A7B000000000000000000A1 /* QueueLinePayment.swift in Sources */,
 				5A6B000000000000000000B1 /* NextStopRouteEventSyncHandler.swift in Sources */,
 				5A7A000000000000000000E1 /* SyncRecordReviewUI.swift in Sources */,
+				5AD200000000000000000008 /* KabbaDamageSync.swift in Sources */,
 				5A5C000000000000000000E6 /* ManualDispatchDetailViewController.swift in Sources */,
 				5A5C000000000000000000E8 /* ManualDispatchListCell.swift in Sources */,
 				5A5C0000000000000000001C /* KabbaSync.swift in Sources */,
@@ -3077,7 +3188,6 @@
 				C51AF5F12AD178220042589E /* LoadingPlaceholderView.swift in Sources */,
 				C51AF5FD2AD178220042589E /* LayerAnimatorGradientConfigurable.swift in Sources */,
 				C51AF60F2AD178220042589E /* CellRange.swift in Sources */,
-				C5474A972D8A9800004277AC /* MachinePageViewController.swift in Sources */,
 				C51AF6192AD178220042589E /* SpreadsheetView+Touches.swift in Sources */,
 				C5A2864A2C904DC300A1CFE9 /* CheckListViewController.swift in Sources */,
 				C56F9EBE2CA44594002BF8D9 /* ClockInViewController.swift in Sources */,
@@ -3291,6 +3401,8 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				5AED13E3D2296ECAD2CD077A /* EquipmentDamageContractTests.swift in Sources */,
+				5AED782EFC2B4577E002416F /* EquipmentDamage.swift in Sources */,
 				5A8000000000000000000005 /* CustomerSiteCompletionTests.swift in Sources */,
 				5A8000000000000000000003 /* CapturedMediaNotice.swift in Sources */,
 				5A5C00000000000000000061 /* APIEnvelopeTests.swift in Sources */,
@@ -3306,6 +3418,7 @@
 				5A7A00000000000000000141 /* NextStopRouteEventsSyncReviewTests.swift in Sources */,
 				5A7A00000000000000000121 /* LocalLicenseTests.swift in Sources */,
 				5A7A000000000000000000D1 /* SyncRecordResolutionTests.swift in Sources */,
+				5AD20000000000000000000A /* DamageOperationTests.swift in Sources */,
 				5A7B000000000000000000B1 /* QueueLinePaymentTests.swift in Sources */,
 				5A5C00000000000000000069 /* ChecklistOperationTests.swift in Sources */,
 				5A5C0000000000000000006B /* DeprecatedEndpointGuardTests.swift in Sources */,
@@ -3364,6 +3477,8 @@
 				5A7A000000000000000000C2 /* SyncRemovedRecordLog.swift in Sources */,
 				5A7A000000000000000000B2 /* SyncPassReport.swift in Sources */,
 				5A7A000000000000000000A2 /* SyncRecordReview.swift in Sources */,
+				5AD200000000000000000003 /* DamageOperations.swift in Sources */,
+				5AD200000000000000000006 /* DamageSyncPresentation.swift in Sources */,
 				5A7B000000000000000000A2 /* QueueLinePayment.swift in Sources */,
 				5A5D000000000000000000F2 /* DispatchWake.swift in Sources */,
 				5A5C000000000000000000BE /* SyncOperationStore.swift in Sources */,
@@ -3440,6 +3555,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				5AEDDE0C16C5DC8DCECC3C33 /* EquipmentLightHostedTests.swift in Sources */,
 				5A5C00000000000000000112 /* KabbaSessionKeychainDeviceTests.swift in Sources */,
 				5A5CFADE0000000000000073 /* QueueLinePresentationTests.swift in Sources */,
 				5A5CFADE0000000000000077 /* QueueLineFilterTests.swift in Sources */,
@@ -3453,6 +3569,7 @@
 				5A7A00000000000000000131 /* LicenseLocalSaveHostedTests.swift in Sources */,
 				5A7A00000000000000000101 /* ChecklistOwnLineHostedTests.swift in Sources */,
 				5A7A000000000000000000F1 /* SyncStatusHostedTests.swift in Sources */,
+				5AD20000000000000000000C /* DamageSyncHostedTests.swift in Sources */,
 				5A7B000000000000000000C1 /* QueueLineBoardHostedTests.swift in Sources */,
 				5A5F0000000000000000004B /* ReleaseSafetyHostedTests.swift in Sources */,
 				5A5E000000000000000000CE /* DispatchOfflineFieldBridgeHostedTests.swift in Sources */,
@@ -3472,6 +3589,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				5AED672F3FE47ED13AE2F345 /* EquipmentDamageUITests.swift in Sources */,
 				5A5C00000000000000000121 /* AuthFlowUITests.swift in Sources */,
 				5A5CFADE0000000000000058 /* SettingsAboutUITests.swift in Sources */,
 				5A6000000000000000000031 /* EquipmentAuditUITests.swift in Sources */,
@@ -3672,9 +3790,9 @@
 				INFOPLIST_KEY_CFBundleDisplayName = KABBA.AI;
 				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
 				INFOPLIST_KEY_NSCalendarsUsageDescription = "This Application need to access your calendar to add event on it";
-				INFOPLIST_KEY_NSCameraUsageDescription = "We need camera access to capture and update your driver's license photo and to record equipment status for delivery and return tracking.";
-				INFOPLIST_KEY_NSMicrophoneUsageDescription = "We need microphone access to record audio while capturing equipment details during delivery, so the equipment condition can be tracked when it is returned.";
-				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "We need this permission to get photos from library for update driver linces picture.";
+				INFOPLIST_KEY_NSCameraUsageDescription = "We need camera access to capture and update your driver's license photo, to record equipment status for delivery and return tracking, and to take photos and videos of equipment damage and parts.";
+				INFOPLIST_KEY_NSMicrophoneUsageDescription = "We need microphone access to record audio while capturing equipment details during delivery, so the equipment condition can be tracked when it is returned, and to record sound with videos of equipment damage.";
+				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "We need access to your photo library so you can choose a driver's license photo, or photos and videos of equipment damage and parts.";
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchStoryboardName = LaunchScreen;
 				INFOPLIST_KEY_UIMainStoryboardFile = Login;
@@ -3714,9 +3832,9 @@
 				INFOPLIST_KEY_CFBundleDisplayName = KABBA.AI;
 				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
 				INFOPLIST_KEY_NSCalendarsUsageDescription = "This Application need to access your calendar to add event on it";
-				INFOPLIST_KEY_NSCameraUsageDescription = "We need camera access to capture and update your driver's license photo and to record equipment status for delivery and return tracking.";
-				INFOPLIST_KEY_NSMicrophoneUsageDescription = "We need microphone access to record audio while capturing equipment details during delivery, so the equipment condition can be tracked when it is returned.";
-				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "We need this permission to get photos from library for update driver linces picture.";
+				INFOPLIST_KEY_NSCameraUsageDescription = "We need camera access to capture and update your driver's license photo, to record equipment status for delivery and return tracking, and to take photos and videos of equipment damage and parts.";
+				INFOPLIST_KEY_NSMicrophoneUsageDescription = "We need microphone access to record audio while capturing equipment details during delivery, so the equipment condition can be tracked when it is returned, and to record sound with videos of equipment damage.";
+				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "We need access to your photo library so you can choose a driver's license photo, or photos and videos of equipment damage and parts.";
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchStoryboardName = LaunchScreen;
 				INFOPLIST_KEY_UIMainStoryboardFile = Login;

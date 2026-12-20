@@ -137,7 +137,8 @@ enum SyncRejectionCatalog {
     }
 
     static func explain(_ op: SyncOperation) -> SyncRejectionExplanation {
-        explain(code: op.attempts.lastErrorCode, statusCode: op.attempts.lastStatusCode, serverMessage: op.attempts.lastErrorMessage)
+        if DamageOperation.isDamage(op.type) { return DamageRejectionCatalog.explain(op) }
+        return explain(code: op.attempts.lastErrorCode, statusCode: op.attempts.lastStatusCode, serverMessage: op.attempts.lastErrorMessage)
     }
 
     static func explain(code rawCode: String?, statusCode: Int?, serverMessage: String?) -> SyncRejectionExplanation {
@@ -160,6 +161,8 @@ enum SyncRejectionCatalog {
                          detail: "Kabba refused it because at least one answer belongs to a different checklist than the one this equipment uses now — for example after the equipment or its checklist changed.",
                          advice: "Kabba will not accept this copy. Check the order: if the checklist is not recorded yet, complete it again from Order Details, then remove this copy.",
                          retryMayHelp: false)
+        case "DAMAGE_HOLD":
+            return DamageRejectionCatalog.dispatchHold(serverMessage: serverMessage)
         case "DELIVERY_DEPARTED":
             return .init(headline: "The delivery had already left",
                          detail: "The equipment on a delivery is locked from On My Way until it is completed or the office recalls it.",
@@ -272,10 +275,14 @@ struct SyncRecordContents: Equatable {
     var readings = false
     var note = false
     var callSteps = false
+    /// Equipment Damage Management: what somebody saw at the machine.
+    var damageDescription = false
+    var partDetails = false
 
     /// True when the record holds work a person captured (anything besides a status tap).
     var holdsCapturedWork: Bool {
         answers > 0 || photos > 0 || videos > 0 || signature || licenseImage || readings || note || callSteps
+            || damageDescription || partDetails
     }
 
     /// "12 checklist answers · 3 photos · a signature" — empty when there is nothing besides the action itself.
@@ -289,6 +296,8 @@ struct SyncRecordContents: Equatable {
         if readings { parts.append("hours / fuel readings") }
         if note { parts.append("a note") }
         if callSteps { parts.append("customer call steps") }
+        if damageDescription { parts.append("a description of the damage") }
+        if partDetails { parts.append("the details of a part") }
         if photos > 0 { parts.append("\(photos) photo\(photos == 1 ? "" : "s")") }
         if videos > 0 { parts.append("\(videos) video\(videos == 1 ? "" : "s")") }
         if licenseImage { parts.append(licenseExpiry ? "a driver's license image and expiration date" : "a driver's license image") }
@@ -306,6 +315,8 @@ struct SyncRecordContents: Equatable {
     static func of(_ op: SyncOperation) -> SyncRecordContents {
         var c = SyncRecordContents()
         let payload = op.payload
+        if op.type == DamageOperation.reportType { c.damageDescription = true; return c }
+        if op.type == DamageOperation.partType { c.partDetails = true; return c }
 
         if let answers = payload["answers"]?.arrayValue {
             c.answers = answers.filter { !(($0["answer_id"]?.stringValue ?? "").isEmpty) }.count
@@ -315,7 +326,7 @@ struct SyncRecordContents: Equatable {
         c.callSteps = ["address_verified", "equipment_verified", "unloading_situation"].contains { payload[$0] != nil }
 
         let isLicense = op.type == EffectiveFieldState.licenseMediaType
-        for asset in op.assets {
+        for asset in op.assets where asset.fieldName != DamageOperation.thumbnailField {
             let mime = asset.mimeType.lowercased()
             if asset.fieldName == "signature_media" {
                 c.signature = true
@@ -357,8 +368,12 @@ struct SyncRecordReview: Equatable {
     /// The server's own words (sanitized), for support.
     let serverMessage: String?
     let errorCode: String?
+    /// Why a record that nothing is wrong with is not being sent: its damage report has not
+    /// reached Kabba, or was not accepted. nil for every record that waits for nothing.
+    let waitingFor: String?
 
-    static func of(_ op: SyncOperation) -> SyncRecordReview {
+    /// `parents`: the records on this phone that `op` waits for (SyncOperation.dependsOn).
+    static func of(_ op: SyncOperation, parents: [SyncOperation] = []) -> SyncRecordReview {
         let problem = SyncRecordProblem.of(op)
         return SyncRecordReview(
             operationId: op.id,
@@ -370,13 +385,34 @@ struct SyncRecordReview: Equatable {
             knowledge: SyncKabbaKnowledge.of(op),
             removalConsequence: consequence(of: op),
             canRemove: isRemovable(op),
-            canRetry: op.state == .needsAttention || op.state == .pending,
+            // What belonged to a removed record can only get another one, or be removed itself.
+            canRetry: (op.state == .needsAttention && op.attempts.lastErrorCode != SyncEngine.dependencyRemoved) || op.state == .pending,
             serverMessage: SyncDiagnostics.sanitize(op.attempts.lastErrorMessage),
-            errorCode: op.attempts.lastErrorCode)
+            errorCode: op.attempts.lastErrorCode,
+            waitingFor: op.state == .pending ? waitingNote(parents) : nil)
+    }
+
+    private static func waitingNote(_ parents: [SyncOperation]) -> String? {
+        guard let parent = parents.first(where: { $0.state != .synced }) else { return nil }
+        let name = parent.type == DamageOperation.partType ? "part" : "damage report"
+        if parent.state == .needsAttention {
+            return "Saved on this phone. It is not sent because its \(name) was not accepted: \(SyncRejectionCatalog.explain(parent).headline). Open that record in this list first."
+        }
+        return "Saved on this phone. It is sent by itself after its \(name)."
     }
 
     static func isRemovable(_ op: SyncOperation) -> Bool {
         op.state == .needsAttention || op.state == .pending
+    }
+
+    /// "Open the order" makes no sense for a record about a machine.
+    static func knowledgeSentence(_ knowledge: SyncKabbaKnowledge, for op: SyncOperation) -> String {
+        guard DamageOperation.isDamage(op.type) else { return knowledge.sentence }
+        switch knowledge {
+        case .refused:     return "Kabba did not accept this, so it is stored only on this phone."
+        case .notReceived: return knowledge.sentence
+        case .uncertain:   return "This may already have reached Kabba: the connection ended before Kabba answered. Check the machine in Damages before removing it."
+        }
     }
 
     /// Plain words for the confirmation: what the phone stops treating as done.
@@ -386,6 +422,7 @@ struct SyncRecordReview: Equatable {
             if op.type.hasPrefix("delivery_") { return "delivery" }
             return (op.payload["leg"]?.stringValue ?? op.payload["checklist_type"]?.stringValue ?? "").lowercased() == "return" ? "return" : "delivery"
         }()
+        if DamageOperation.isDamage(op.type) { return DamageRejectionCatalog.removalConsequence(op) }
         switch op.type {
         case "delivery_checklist.complete", "return_checklist.complete", "legacy_customer_checklist.submit":
             return "This phone will show the \(leg) checklist as not completed."
