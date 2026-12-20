@@ -150,7 +150,7 @@ final class LightLook1034UITests: XCTestCase {
         shoot("\(tag)-on-my-way")
         let arrived = text(app, "Arrived")
         XCTAssertTrue(arrived.exists, "the On My Way screen offers Arrived")
-        app.staticTexts["Arrived"].firstMatch.exists ? app.staticTexts["Arrived"].firstMatch.tap() : app.buttons["Arrived"].firstMatch.tap()
+        arrived.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
         sleep(5)
         shoot("\(tag)b-arrived-order")
     }
