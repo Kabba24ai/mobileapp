@@ -33,6 +33,9 @@ enum EffectiveFieldState {
     static let deliveryPrepareType = "delivery_checklist.prepare"
     static let returnPrepareType = "return_checklist.prepare"
     static let deliveryMediaType = "delivery_media.upload"
+    /// A person confirmed that an earlier delivery video shows the machine on the line now
+    /// (2026-12-19, EarlierDeliveryVideo).
+    static let deliveryVideoConfirmType = "delivery_media.confirm_unit"
     static let returnMediaType = "return_media.upload"
     static let licenseMediaType = "license_media.upload"
     static let termsAcceptedType = "terms.accept"
@@ -228,6 +231,9 @@ enum EffectiveFieldState {
     /// product and count for the active cycle (the ONE evidence rule behind
     /// `deliveryVideoSatisfied` and `MediaRequirementPolicy`, 2026-09-27).
     ///
+    /// A confirmed earlier video (`deliveryVideoConfirmType`) counts like a video that names the
+    /// cycle, unless Kabba refused the confirmation.
+    ///
     /// - `activeExecutionId`: the cycle the caller knows is active ("" = unknown).
     /// - `activeEquipmentUniqueId`: the physical unit that cycle inspects ("" = unknown).
     static func deliveryVideoEvidence(in operations: [SyncOperation],
@@ -244,10 +250,11 @@ enum EffectiveFieldState {
         let discardedAt = lastDiscardAt(in: operations, orderProductUniqueId: orderProductUniqueId)
 
         return operations.filter { op in
-            guard op.type == deliveryMediaType,
+            let isVideo = op.type == deliveryMediaType && op.assets.contains(where: { $0.mimeType.hasPrefix("video/") })
+            let isConfirmation = op.type == deliveryVideoConfirmType && op.state != .needsAttention
+            guard isVideo || isConfirmation,
                   countsAsDurableEvidence(op.state),
-                  op.identity.orderProductUniqueId == orderProductUniqueId,
-                  op.assets.contains(where: { $0.mimeType.hasPrefix("video/") }) else { return false }
+                  op.identity.orderProductUniqueId == orderProductUniqueId else { return false }
 
             // Kabba's decision, once it has one (2026-11-14): Laravel anchors a file the
             // phone could not name to the item's live cycle, or to none, and says so in

@@ -402,7 +402,7 @@ struct SyncRecordReview: Equatable {
             operationId: op.id,
             title: op.displayTitle ?? op.type,
             problem: problem,
-            explanation: (problem == .rejected || problem == .parkedOnPhone) ? SyncRejectionCatalog.explain(op) : nil,
+            explanation: (problem == .rejected || problem == .parkedOnPhone) ? EarlierDeliveryVideoOperation.explanation(of: op) ?? SyncRejectionCatalog.explain(op) : nil,
             contents: SyncRecordContents.of(op),
             officeSees: SyncRejectionCatalog.officeSees(op),
             knowledge: SyncKabbaKnowledge.of(op),
@@ -455,6 +455,8 @@ struct SyncRecordReview: Equatable {
             return "This phone will show this driver step (for example On My Way or Arrived) as not recorded."
         case "delivery_media.upload", "return_media.upload":
             return "The file will be deleted from this phone."
+        case EffectiveFieldState.deliveryVideoConfirmType:
+            return "The earlier video will not count for this machine; this phone will ask for a delivery video again."
         case EffectiveFieldState.licenseMediaType:
             return "The license image will be deleted from this phone."
         case EffectiveFieldState.termsAcceptedType, EffectiveFieldState.termsSignedType:

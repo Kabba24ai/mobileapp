@@ -636,6 +636,14 @@ final class SyncEngine {
         return reason
     }
 
+    /// An operation about a file the background uploader still has in hand (an upload that outlived
+    /// the app) waits for it: Kabba would refuse it for good because it does not have the file yet.
+    /// The finished upload drains the queue again.
+    private func waitsForItsFile(_ op: SyncOperation) -> Bool {
+        guard op.assets.isEmpty, let file = op.payload["client_media_id"]?.stringValue, !file.isEmpty else { return false }
+        return operations.values.contains { $0.state == .syncing && $0.assets.contains { $0.clientMediaId == file } }
+    }
+
     /// Earliest pending operation whose backoff gate has opened. Operations sharing an
     /// ordering key (same order product, etc.) are only ever sent in capture order.
     private func nextEligible(now: Date) -> SyncOperation? {
@@ -651,6 +659,7 @@ final class SyncEngine {
             seenKeys.insert(key)
             guard firstForKey else { continue }
             if let gate = op.attempts.nextAttemptAt, gate > now { continue }
+            if waitsForItsFile(op) { continue }
             return op
         }
         return nil

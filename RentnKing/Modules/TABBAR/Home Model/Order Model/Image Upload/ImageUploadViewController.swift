@@ -58,6 +58,10 @@ class ImageUploadViewController: UIViewController, UIGestureRecognizerDelegate {
     var driverStageFloor: DeliveryWorkflowStage?
     var operationsSnapshot: () -> [SyncOperation] = { KabbaSync.engine?.snapshot() ?? [] }
     var cachedAssemblyReview: (String) -> AssemblyReviewEnvelope? = { KabbaAssemblySync.cached(orderUniqueId: $0) }
+    /// The line's delivery checklist as this phone holds it (seam for tests).
+    var cachedChecklistContext: (String) -> ChecklistContext? = {
+        KabbaSync.checklistContexts?.cached(orderProductUniqueId: $0, leg: .delivery)
+    }
     private var playerVC: AVPlayerViewController?
     /// Token for the block-based AVPlayerItem observer, so it can be removed (it isn't auto-removed).
     private var videoFailObserver: NSObjectProtocol?
@@ -79,6 +83,11 @@ class ImageUploadViewController: UIViewController, UIGestureRecognizerDelegate {
     }
     
     
+    override func viewDidAppear(_ animated: Bool) {
+        super.viewDidAppear(animated)
+        self.askAboutEarlierVideos()
+    }
+
     override func viewWillAppear(_ animated: Bool) {
         super.viewWillAppear(animated)
         
@@ -709,7 +718,11 @@ extension ImageUploadViewController: UITableViewDelegate, UITableViewDataSource 
                                           orderProductUniqueId: uid,
                                           kind: isPickup ? .pickup : .delivery,
                                           serverCopyHasVideo: copyMedia.contains { ($0.media_type ?? "").lowercased().hasPrefix("video") },
-                                          serverCopyHasMedia: !copyMedia.isEmpty)
+                                          serverCopyHasMedia: !copyMedia.isEmpty,
+                                          deliveryVideoMet: isPickup ? nil : self.cachedChecklistContext(uid).map {
+                                              CustomerSiteNavigation.deliveryVideoRequirementMet(product: product, context: $0, orderUniqueId: self.strOrderID,
+                                                                                                 operations: self.operationsSnapshot())
+                                          })
     }
     
     func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
@@ -1498,6 +1511,28 @@ extension OrderProductTableCell : UICollectionViewDelegate,UICollectionViewDataS
 extension ImageUploadViewController {
 
     private var isDeliveryLeg: Bool { self.strType != "pickup" }
+
+    /// Whatever road led here (a tile on Main Order, the review, the checklist): a delivery video
+    /// recorded before the machine was chosen may already show it (2026-12-19). Asked once per
+    /// video and machine, never over a file just picked. When that settles the line this screen
+    /// was opened for, the screen leaves as it does after a saved upload.
+    func askAboutEarlierVideos() {
+        guard isDeliveryLeg, !self.isNewImageVideoAdd(), self.presentedViewController == nil else { return }
+        let products = self.objOrderDetail?.arrProduct ?? []
+        let ids = products.compactMap { $0.unique_id }.filter { !$0.isEmpty }
+        let focusFirst = ids.filter { $0 == self.focusOrderProductUniqueId } + ids.filter { $0 != self.focusOrderProductUniqueId }
+        EarlierVideoQuestion.settle(focusFirst.compactMap { self.cachedChecklistContext($0) }, on: self,
+                                    operations: self.operationsSnapshot) { [weak self] confirmed in
+            guard let self = self, confirmed else { return }
+            self.tblView?.reloadData()
+            guard let focus = products.first(where: { $0.unique_id == self.focusOrderProductUniqueId }),
+                  self.navigationController?.topViewController === self,
+                  CustomerSiteNavigation.deliveryVideoRequirementMet(product: focus, context: self.cachedChecklistContext(self.focusOrderProductUniqueId),
+                                                                     orderUniqueId: self.strOrderID, operations: self.operationsSnapshot()) else { return }
+            KabbaSync.showConfirmationToast("✓ Earlier video used for this machine")
+            self.returnedToReview = self.routeAfterUpload()
+        }
+    }
 
     /// Where a saved upload goes (§10.2). At the customer site — from On My Way on, and on
     /// Return — Checklist while THIS line's checklist is not complete (the one already on the

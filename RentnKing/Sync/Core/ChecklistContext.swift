@@ -219,6 +219,9 @@ struct ChecklistContext: Codable, Equatable {
         /// phone blocks the obvious invalid Save inline from these; the
         /// server stays canonical. Optional so cached contexts still decode.
         let stageBlockers: [AssemblyStageBlocker]?
+        /// Delivery videos of this line that do not count for this machine yet but may show it
+        /// (2026-12-19, EarlierDeliveryVideo). nil = this Kabba does not know them: never ask.
+        var earlierDeliveryVideos: [EarlierDeliveryVideo]? = nil
 
         enum CodingKeys: String, CodingKey {
             case isDelivered = "is_delivered", isReturned = "is_returned"
@@ -229,6 +232,7 @@ struct ChecklistContext: Codable, Equatable {
             case stageBlockers = "stage_blockers"
             case queueStaged = "queue_staged", inTransit = "in_transit"
             case deliveryVideoPresent = "delivery_video_present", deliveryMediaPresent = "delivery_media_present"
+            case earlierDeliveryVideos = "earlier_delivery_videos"
         }
     }
 

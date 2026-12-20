@@ -879,10 +879,8 @@ extension CheckListViewController{
             didNavigateForward = true
             KabbaSync.showConfirmationToast("✓ Checklist successfully completed")
 
-            // The leg's own media rule (§13): Delivery needs its video, Return any pickup media.
-            let mediaUnmet = stagedProducts.contains { !self.mediaRequirementMet(for: $0) }
             DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) { [weak self] in
-                self?.routeAfterSave(mediaUnmet: mediaUnmet)
+                self?.routeAfterSave(staged: stagedProducts)
             }
             return
         }
@@ -915,6 +913,17 @@ extension CheckListViewController{
         }
         if !saved { showAlertMessage(strMessage: "Could not save the checklist. Please try again.") }
         return saved
+    }
+
+    /// After a Save: is a line's media still missing (§13: Delivery needs its video, Return any
+    /// pickup media)? A delivery video recorded before the machine was chosen may show it, so the
+    /// employee is asked about that one before the app asks for another (2026-12-19).
+    func routeAfterSave(staged: [ProductModel]) {
+        let contexts = self.isDeliveryType ? staged.compactMap { self.checklistContexts[$0.unique_id ?? ""] } : []
+        EarlierVideoQuestion.settle(contexts, on: self, operations: self.operationsSnapshot) { [weak self] _ in
+            guard let self = self else { return }
+            self.routeAfterSave(mediaUnmet: staged.contains { !self.mediaRequirementMet(for: $0) })
+        }
     }
 
     /// After a Save (Driver Delivery Process Flow 2026-09-27, §10.2): at the customer site —

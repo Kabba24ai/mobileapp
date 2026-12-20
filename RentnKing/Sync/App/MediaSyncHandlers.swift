@@ -24,6 +24,18 @@ struct MediaUploadSyncHandler: SyncOperationHandler {
     }
 }
 
+/// "That earlier video shows this machine" (2026-12-19): a small JSON operation, the file stays where it is.
+struct ConfirmDeliveryVideoSyncHandler: SyncOperationHandler {
+    let hasSession: () -> Bool
+
+    var operationType: String { EffectiveFieldState.deliveryVideoConfirmType }
+
+    func makeRequest(for operation: SyncOperation) throws -> SyncHTTPRequest {
+        guard hasSession() else { throw SyncHandlerError.notAuthenticated("No active session") }
+        return try EarlierDeliveryVideoOperation.request(for: operation)
+    }
+}
+
 /// One locally captured file still owned by the phone, for screens that show
 /// "what you took" before the server has it.
 struct KabbaPendingMedia: Equatable {

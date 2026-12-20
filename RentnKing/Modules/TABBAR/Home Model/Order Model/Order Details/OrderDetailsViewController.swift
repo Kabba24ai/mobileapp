@@ -1232,6 +1232,20 @@ extension OrderDetailsViewController: MFMessageComposeViewControllerDelegate, Pa
         // ∨ durable local Sync Engine evidence. Historical Delivery-leg facts
         // never block a Return; work Pending Sync is never "Not Completed".
         let leg = self.effectiveCompletionLeg()
+
+        // The video is the thing that is missing, and one recorded before the machine was chosen
+        // may show it: ask before calling it incomplete (2026-12-19).
+        if leg.isDelivery, let context = self.cachedChecklistContext(self.strProductID),
+           EarlierVideoQuestion.offered(context, operations: self.operationsSnapshot()) != nil {
+            EarlierVideoQuestion.settle([context], on: self, operations: self.operationsSnapshot) { [weak self] _ in
+                self?.finishCompletion(of: leg)
+            }
+            return
+        }
+        self.finishCompletion(of: leg)
+    }
+
+    private func finishCompletion(of leg: ChecklistLeg) {
         let decision = self.legCompletionDecision(for: leg)
 
         if decision.canProceed {
