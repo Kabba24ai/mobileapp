@@ -60,6 +60,7 @@ enum EarlierVideoQuestion {
     }
 
     private static func present(_ question: EarlierDeliveryVideos.Question, on screen: UIViewController, answer: @escaping (Bool) -> Void) {
+        indicatorHide()                                          // Submit leaves "Loading…" up for a second more; never over the question
         let alert = UIAlertController(title: question.title, message: question.message, preferredStyle: .alert)
         alert.view.accessibilityIdentifier = "earlierVideo.question"
         let yes = UIAlertAction(title: question.yes, style: .default) { _ in answer(true) }
