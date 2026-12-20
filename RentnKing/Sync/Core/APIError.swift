@@ -94,6 +94,15 @@ struct APIError: Error, Codable, Equatable {
     var isServerFailure: Bool { (statusCode ?? 0) >= 500 }
     var isTransportFailure: Bool { kind == .transport }
 
+    /// Kabba itself answered, and the answer says nothing about the next request: a failure
+    /// inside Kabba on this one (500), or "still busy with this one" (409 OPERATION_IN_PROGRESS).
+    /// Not so for a pause Kabba asks for (429), a gateway or maintenance answer (502, 503, 504),
+    /// an unreadable reply, or no reply at all.
+    var concernsOnlyThisRequest: Bool {
+        guard kind == .http, let status = statusCode else { return false }
+        return ![429, 502, 503, 504].contains(status)
+    }
+
     var disposition: RetryDisposition { APIErrorClassifier.disposition(for: self) }
 
     /// Employee-safe one-liner (no raw status codes as the primary message).
@@ -114,7 +123,8 @@ struct APIError: Error, Codable, Equatable {
         case .http:
             if isAuthenticationFailure { return "Your session has expired. Please sign in again." }
             if isAppUpdateRequired { return "This version of the app must be updated." }
-            if isServerFailure || statusCode == 429 { return "Kabba is temporarily unavailable. Will retry." }
+            // Kabba said this is final (a record it gave up on): its own words, never "will retry".
+            if serverRetryable != false, isServerFailure || statusCode == 429 { return "Kabba is temporarily unavailable. Will retry." }
             return message
         }
     }

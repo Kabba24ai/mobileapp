@@ -250,6 +250,83 @@ final class SyncEngineTests: XCTestCase {
         XCTAssertEqual(client.recorded.map(\.operationId), [first.id, first.id, second.id])
     }
 
+    // 2026-12-19: a driver step for a deleted order failed on Kabba 461 times in two weeks. It was
+    // the oldest record, every pass tried it first, and every pass ended on it.
+    func testARecordKabbaKeepsFailingOnNeverHoldsBackTheOthers() throws {
+        let saved = makeEngine(store: try store(), client: client, backoff: [60])          // no connection yet
+        let stuck = try enqueue(saved, product: "ORD-SCH-DELETED")
+        let behindIt = try enqueue(saved, product: "ORD-SCH-DELETED")
+        let video = try enqueue(saved, product: "ORD-SCH-2")
+        let checklist = try enqueue(saved, product: "ORD-SCH-3")
+        waitUntil { saved.operation(id: stuck.id)?.attempts.attemptCount == 1 }
+
+        // The app is opened again with a connection; Kabba fails on the first record only.
+        let online = FakeSyncHTTPClient()
+        online.enqueue(Fixtures.failure(500, code: "DRIVER_CHECKLIST_FAILED", retryable: true))
+        online.defaultResult = Fixtures.ok()
+        let engine = makeEngine(store: try store(), client: online, backoff: [60])
+        engine.kick(reason: "app active", ignoreBackoff: true)
+
+        waitUntil("the other records are sent in the same pass") {
+            [video.id, checklist.id].allSatisfy { engine.operation(id: $0)?.state == .synced }
+        }
+        XCTAssertEqual(online.recorded.map(\.operationId), [stuck.id, video.id, checklist.id], "once each, in capture order")
+        XCTAssertEqual(state(engine, stuck.id), .pending, "kept, and tried again after its own pause")
+        XCTAssertNotNil(engine.operation(id: stuck.id)?.attempts.nextAttemptAt)
+        XCTAssertEqual(state(engine, behindIt.id), .pending, "the same item's later step still waits its turn")
+    }
+
+    func testOnlyAnAnswerAboutTheRecordItselfLetsThePassGoOn() throws {
+        func sentInOnePass(after first: SyncHTTPResult) throws -> Int {
+            let dir = Fixtures.tempDirectory()
+            defer { try? FileManager.default.removeItem(at: dir) }
+            let offline = makeEngine(store: try FileSyncOperationStore(rootDirectory: dir), client: FakeSyncHTTPClient(), backoff: [60])
+            let ids = try ["ORD-SCH-1", "ORD-SCH-2"].map { try enqueue(offline, product: $0).id }
+            waitUntil { offline.operation(id: ids[0])?.attempts.attemptCount == 1 }
+            let online = FakeSyncHTTPClient()
+            online.enqueue(first)
+            online.defaultResult = Fixtures.ok()
+            let engine = makeEngine(store: try FileSyncOperationStore(rootDirectory: dir), client: online, backoff: [60])
+            var done = false
+            engine.syncNow(reason: "test") { _ in done = true }
+            waitUntil("the pass ended") { done }
+            return online.requestCount
+        }
+        // Kabba looked at this record and failed, or is still busy with it: the next one may work.
+        XCTAssertEqual(try sentInOnePass(after: Fixtures.failure(500, code: "SERVER_ERROR")), 2)
+        XCTAssertEqual(try sentInOnePass(after: Fixtures.failure(409, code: "OPERATION_IN_PROGRESS", retryable: true)), 2)
+        // Nobody can be reached, or Kabba asks for a pause: nothing else is sent into that.
+        for status in [429, 502, 503, 504] {
+            XCTAssertEqual(try sentInOnePass(after: Fixtures.failure(status, code: "SERVICE_UNAVAILABLE", retryable: true)), 1, "\(status)")
+        }
+        for failure in [TransportFailure.offline, .timeout, .connectionLost] {
+            XCTAssertEqual(try sentInOnePass(after: .failure(APIError.transport(failure))), 1, failure.rawValue)
+        }
+    }
+
+    /// Kabba's final word after many tries, or for a deleted order: the phone stops sending, keeps
+    /// everything, and the same operation goes again when a person asks.
+    func testAFinalAnswerToAServerErrorParksTheRecordWithEverythingKept() throws {
+        let words = "Kabba could not record this after many tries. It stays saved on this phone. Tell the office, then tap Try Again."
+        client.enqueue(Fixtures.failure(500, code: "DRIVER_CHECKLIST_FAILED", retryable: false, message: words))
+        client.defaultResult = Fixtures.ok()
+        let engine = makeEngine(store: try store(), client: client, backoff: [0.05])
+        let op = try enqueue(engine)
+
+        waitUntil { engine.operation(id: op.id)?.state == .needsAttention }
+        let parked = try XCTUnwrap(engine.operation(id: op.id))
+        XCTAssertEqual(parked.payload, op.payload)
+        XCTAssertEqual(parked.capturedAt.timeIntervalSince1970, op.capturedAt.timeIntervalSince1970, accuracy: 0.01)
+        XCTAssertTrue(parked.attentionReason?.hasPrefix(words) == true, "it no longer says it will retry: \(parked.attentionReason ?? "")")
+        engine.kick(reason: "app active", ignoreBackoff: true)
+        RunLoop.current.run(until: Date().addingTimeInterval(0.2))
+        XCTAssertEqual(client.requestCount, 1, "never sent again by itself")
+
+        engine.retryNow(operationId: op.id)
+        waitUntil { engine.operation(id: op.id)?.state == .synced }
+        XCTAssertEqual(Set(client.recorded.map(\.operationId)), [op.id])
+    }
+
     // Driver Delivery Process Flow (2026-09-27) §3.4.6: one order product's operations drain in
     // ENQUEUE order (queuedAt — the screens enqueue each step as the driver takes it, so this is
     // the capture order in practice), so the server sees switch → availability → On My Way and
