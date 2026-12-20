@@ -84,4 +84,17 @@ iPhone 17 Pro Max, Wi-Fi, "Kabba TEST" 1.0.34 (1022), test server with the code 
 | Boards (`testC_boards`) | Passed | Queue Line Pending / Staged / Completed, Schedule Truck / Store / All and Today / Tomorrow / All, Orders |
 | Everything else (`testD_everythingElse`) | Passed | Customers, suppliers, Rental Ready, Equipment Audit, Settings |
 
-Still open: mobile data and choosing from the photo library (see part 4 and the App Store checklist).
+### Mobile data and the photo library, 2026-12-20 evening
+
+Same iPhone and test copy. For mobile data Gary approved a temporary HTTPS address for the test server: a Cloudflare quick tunnel to a small gate on this Mac that let through only Kabba's API and stored files behind a long random secret, never the test proxy's switches. It was closed straight after the tests (the address then answered 530) and nothing from outside reached it. Invented records only.
+
+| Test | Result | Notes |
+|---|---|---|
+| Wi-Fi off in Settings | Passed | The phone itself reported mobile network only (5G) |
+| Videos over mobile data | Passed | 10 s and 30 s filmed and sent; stored whole (300 and 899 pictures, all decoded); both played to the end on the phone over mobile data, and in the app |
+| Photo library | Passed | Three made-up photos (colored quarters, "KABBA TEST PHOTO n OF 3") added with add-only access, found in Apple's picker by their exact time. Two went on an order's delivery media over mobile data, one on a damage report over Wi-Fi. All three checked on the server: they are the test photos. No other picture was chosen or recorded |
+| Wi-Fi on again | Passed | The phone reported Wi-Fi in use again |
+
+Seen once, through the temporary address only: with a fresh sign-in on mobile data, a machine chosen from the Damages list opened on Rental Ready. Over Wi-Fi with a normal server address it opened on Damages as it should. Damage Management is off on Rent 'n King, so nobody can meet it there; to be looked at before the module is switched on.
+
+The three test photos stay in the phone's photo library (Recents, 4:15 PM on 2026-12-20) for Gary to delete; the test had add-only access and could not delete them.

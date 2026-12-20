@@ -20,18 +20,23 @@
 - [ ] The sign-in Apple's reviewers use still works.
 
 ## Privacy label
-On 2026-12-20 the store page said **"Data Not Collected"**. That does not match the app, and did not match earlier versions either. Only Gary can confirm and change it in App Store Connect (App Privacy). It needs no new build. Proposal from reading the code:
+On 2026-12-20 the store page said **"Data Not Collected"**. That does not match the app, and did not match earlier versions either. Only Gary can confirm and change it in App Store Connect (App Privacy). It needs no new build. Checked against the code on 2026-12-20:
 
-| Data type in App Store Connect | Why |
-|---|---|
-| Name, email address | Employees sign in; customers' contact details are shown and edited |
-| Phone number, physical address | Customers' details on orders and deliveries |
-| Photos or videos (with sound) | Delivery, return and damage media; driver's license pictures |
-| Other user content | Checklist answers, notes, signatures |
-| User ID, device ID | Signed-in employee; an id for this installation and the push address |
-| Crash data, product interaction | Firebase Crashlytics and Firebase Analytics are part of the app |
+| App Store Connect data type | What the app sends | Linked to the person | Purpose |
+|---|---|---|---|
+| Name, Email Address, Phone Number, Physical Address | Employees' sign-in; customers' details on orders, deliveries and returns | Yes | App Functionality |
+| Payment Info | Card number typed on the order payment screen, sent to Kabba to place the order | Yes | App Functionality |
+| Photos or Videos, Audio Data | Delivery, return, damage and license pictures; videos with their sound | Yes | App Functionality |
+| Other User Content | Checklist answers, notes, signatures | Yes | App Functionality |
+| User ID | The signed-in employee | Yes | App Functionality |
+| Device ID | Push notification address, sent to Kabba with the employee; Firebase's install id | Yes | App Functionality, Analytics |
+| Product Interaction | Firebase Analytics: screens and sessions | No (the app sets no user id) | Analytics |
+| Coarse Location | Firebase Analytics derives a general area from the IP address; the app never uses Location Services | No | Analytics |
+| Crash Data | Firebase Crashlytics crash reports | No | App Functionality |
 
-All of it is for **App Functionality** (Firebase also **Analytics**), **linked to the person** except where Firebase's own guidance says otherwise. **Not used for tracking.** The app's own privacy file (`PrivacyInfo.xcprivacy`) also lists no collected data. It should get the same entries once Gary has confirmed the list.
+**Used for tracking: No.** No advertising id (AdSupport is not in the app), no ads, nothing shared with data brokers.
+**Not collected:** precise location, contacts, calendar (the app asks for access but adds nothing and sends nothing), health, browsing or search history, purchases, sensitive info. Firebase Auth is part of the app but not used.
+The app's own privacy file (`PrivacyInfo.xcprivacy`) lists no collected data. It should get the same entries once Gary has confirmed the list.
 
 ## If something goes wrong after release
 - Older Kabba servers do not answer with the size and checksum of a stored video. The app then works as 1.0.33 did: it accepts the server's answer and shows "Synced" instead of "Stored in Kabba, checked".
