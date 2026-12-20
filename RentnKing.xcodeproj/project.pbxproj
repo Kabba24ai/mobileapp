@@ -28,6 +28,7 @@
 		5AEDEABD0E353C47087B1515 /* EquipmentLightChrome.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5AED99367794E460744FA01B /* EquipmentLightChrome.swift */; };
 		5AED8071DFEF12F9A1759EA2 /* EquipmentLightTheme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5AED013AC41BA755ED129A7C /* EquipmentLightTheme.swift */; };
 		5AED672F3FE47ED13AE2F345 /* EquipmentDamageUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5AED89279E846E97B0990308 /* EquipmentDamageUITests.swift */; };
+		5AED672F3FE47ED13AE21034 /* ReleaseReview1034UITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5AED89279E846E97B0991034 /* ReleaseReview1034UITests.swift */; };
 		5A8000000000000000000005 /* CustomerSiteCompletionTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A8000000000000000000004 /* CustomerSiteCompletionTests.swift */; };
 		5A8000000000000000000003 /* CapturedMediaNotice.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A8000000000000000000001 /* CapturedMediaNotice.swift */; };
 		5A9B00000000000000000003 /* EarlierDeliveryVideo.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A9B00000000000000000001 /* EarlierDeliveryVideo.swift */; };
@@ -697,6 +698,7 @@
 		5AED99367794E460744FA01B /* EquipmentLightChrome.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EquipmentLightChrome.swift; sourceTree = "<group>"; };
 		5AED013AC41BA755ED129A7C /* EquipmentLightTheme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EquipmentLightTheme.swift; sourceTree = "<group>"; };
 		5AED89279E846E97B0990308 /* EquipmentDamageUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EquipmentDamageUITests.swift; sourceTree = "<group>"; };
+		5AED89279E846E97B0991034 /* ReleaseReview1034UITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReleaseReview1034UITests.swift; sourceTree = "<group>"; };
 		5A8000000000000000000004 /* CustomerSiteCompletionTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CustomerSiteCompletionTests.swift; sourceTree = "<group>"; };
 		5A8000000000000000000001 /* CapturedMediaNotice.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CapturedMediaNotice.swift; sourceTree = "<group>"; };
 		5A9B00000000000000000001 /* EarlierDeliveryVideo.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EarlierDeliveryVideo.swift; sourceTree = "<group>"; };
@@ -2478,6 +2480,7 @@
 			isa = PBXGroup;
 			children = (
 				5AED89279E846E97B0990308 /* EquipmentDamageUITests.swift */,
+				5AED89279E846E97B0991034 /* ReleaseReview1034UITests.swift */,
 				5A5C00000000000000000120 /* AuthFlowUITests.swift */,
 				5A5CFADE0000000000000057 /* SettingsAboutUITests.swift */,
 				5A6000000000000000000030 /* EquipmentAuditUITests.swift */,
@@ -3604,6 +3607,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				5AED672F3FE47ED13AE2F345 /* EquipmentDamageUITests.swift in Sources */,
+				5AED672F3FE47ED13AE21034 /* ReleaseReview1034UITests.swift in Sources */,
 				5A5C00000000000000000121 /* AuthFlowUITests.swift in Sources */,
 				5A5CFADE0000000000000058 /* SettingsAboutUITests.swift in Sources */,
 				5A6000000000000000000031 /* EquipmentAuditUITests.swift in Sources */,
