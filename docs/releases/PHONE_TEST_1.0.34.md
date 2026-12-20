@@ -71,3 +71,17 @@ iPhone 17 Pro Max, Wi-Fi, "Kabba TEST" 1.0.34 (1022), test server with the code 
 | 5 | Passed | The order deleted while its video waited: refused, kept on the phone with "This order was deleted"; after the order was restored, Try Again stored the same record once |
 | 6 | Passed in parts | Damage report with one photo and a 12 s video from the camera, received once, the video whole and in the story; module switched off: filming and sending are the same. Offline report, parts and On My Way refusal: simulator |
 | 7 | Simulator only | Passed there |
+
+### Light design on the same iPhone, 2026-12-20 evening
+
+"Kabba TEST" built from mobile PR #19 (commit after bb0ad26), Wi-Fi, the same test server. `LightLook1034UITests` drove the phone.
+
+| Walk | Result | Notes |
+|---|---|---|
+| Delivery (`testA_delivery`) | Passed | Dispatch with All / Deliveries / Returns, driver and Today / All; Directions records nothing; Assembly Review; the three-step call; the Driver Checklist |
+| Departure (`testA2_departure`) | Passed | Job #4: its machine has open test damage (DMG-00009), Load Map & Go is refused with the reason and nothing is recorded. Job #34: On My Way is recorded first (03:26 PM, this phone's time), then Arrived opens the order. The job has no address yet, so the app says Service Offline: this is how the app has always behaved when Maps cannot find the address |
+| Return (`testB2_return`) | Passed | Purple return job and checklist |
+| Boards (`testC_boards`) | Passed | Queue Line Pending / Staged / Completed, Schedule Truck / Store / All and Today / Tomorrow / All, Orders |
+| Everything else (`testD_everythingElse`) | Passed | Customers, suppliers, Rental Ready, Equipment Audit, Settings |
+
+Still open: mobile data and choosing from the photo library (see part 4 and the App Store checklist).

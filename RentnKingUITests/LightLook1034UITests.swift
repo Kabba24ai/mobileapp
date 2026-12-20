@@ -23,7 +23,10 @@ final class LightLook1034UITests: XCTestCase {
     override func setUp() {
         super.setUp()
         continueAfterFailure = true
-        env = ProcessInfo.processInfo.environment
+        // Xcode hands "http://" to a phone as "http:/": put back what was written.
+        env = ProcessInfo.processInfo.environment.mapValues {
+            $0.replacingOccurrences(of: "http:/+", with: "http://", options: .regularExpression)
+        }
     }
 
     // MARK: - The delivery
@@ -91,7 +94,8 @@ final class LightLook1034UITests: XCTestCase {
         sleep(5)
         shoot("a20-dispatch-resume")
         // Needs a machine without damage: Kabba refuses any other departure (EquipmentDamageUITests).
-        openJob(app, card: 0)
+        // KABBA_DEPART_CARD picks another job when the first one's machine is damaged on that server.
+        openJob(app, card: Int(env["KABBA_DEPART_CARD"] ?? "") ?? 0)
         if element(app, "assemblyReview.order").exists {
             confirmUnits(app)
             tap(app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'assembly.' AND identifier ENDSWITH '.continue'")).firstMatch)
@@ -296,7 +300,8 @@ final class LightLook1034UITests: XCTestCase {
     private func signIn(as email: String = "driver@edm.test") -> XCUIApplication {
         let base = env["KABBA_BASE_URL"] ?? ""
         XCTAssertTrue(base.contains("localhost") || base.contains("127.0.0.1") || base.contains("://192.168."), "a test server on this computer or its own network only")
-        let app = XCUIApplication()
+        // On a phone the walk drives the separate test copy ("Kabba TEST"), never the real app.
+        let app = env["KABBA_APP_ID"].map { XCUIApplication(bundleIdentifier: $0) } ?? XCUIApplication()
         app.launchArguments += ["-KabbaBaseURL", base, "-KabbaCompanyCode", "KABBA", "-KabbaEmail", email, "-KabbaPassword", env["KABBA_PASSWORD"] ?? ""]
         app.launch()
         let login = app.buttons["login.button"]
