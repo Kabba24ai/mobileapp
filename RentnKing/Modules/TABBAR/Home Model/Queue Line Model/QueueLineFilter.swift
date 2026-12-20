@@ -195,11 +195,11 @@ final class QueueLineFilterViewController: UIViewController, UITableViewDataSour
     var onApply: ((QueueLineFilter, String) -> Void)?
 
     private enum Palette {
-        static let page   = UIColor.background
-        static let ink    = UIColor.primary
-        static let cyan   = UIColor.secondary
-        static let subtle = UIColor(red: 0x9A / 255.0, green: 0xA4 / 255.0, blue: 0xB2 / 255.0, alpha: 1)
-        static let border = UIColor(red: 0x2A / 255.0, green: 0x35 / 255.0, blue: 0x42 / 255.0, alpha: 1)
+        static let page   = LightTheme.card
+        static let ink    = LightTheme.text
+        static let cyan   = LightTheme.teal
+        static let subtle = LightTheme.secondaryText
+        static let border = LightTheme.divider
     }
 
     private let dimView = UIView()
@@ -254,7 +254,7 @@ final class QueueLineFilterViewController: UIViewController, UITableViewDataSour
         card.backgroundColor = Palette.page
         card.layer.cornerRadius = 16
         card.layer.borderWidth = 1
-        card.layer.borderColor = Palette.cyan.withAlphaComponent(0.35).cgColor
+        card.layer.borderColor = Palette.border.cgColor
         card.clipsToBounds = true
         view.addSubview(card)
 
@@ -348,7 +348,7 @@ final class QueueLineFilterViewController: UIViewController, UITableViewDataSour
         let apply = UIButton(type: .system)
         apply.setTitle("Apply", for: .normal)
         apply.titleLabel?.font = font(GlobalMainConstants.APP_FONT_Roboto_Bold, 15)
-        apply.setTitleColor(Palette.page, for: .normal)
+        apply.setTitleColor(.white, for: .normal)
         apply.backgroundColor = Palette.cyan
         apply.layer.cornerRadius = 10
         apply.heightAnchor.constraint(equalToConstant: 46).isActive = true
@@ -426,7 +426,7 @@ final class QueueLineFilterViewController: UIViewController, UITableViewDataSour
         for (i, b) in typeButtons.enumerated() {
             let on = QueueLineTypeFilter.allCases[i] == draft.type
             b.backgroundColor = on ? Palette.cyan : .clear
-            b.setTitleColor(on ? Palette.page : Palette.cyan, for: .normal)
+            b.setTitleColor(on ? .white : Palette.cyan, for: .normal)
             b.accessibilityTraits = on ? [.button, .selected] : [.button]
         }
         refreshShow()
@@ -436,7 +436,7 @@ final class QueueLineFilterViewController: UIViewController, UITableViewDataSour
         for (i, b) in showButtons.enumerated() {
             let on = QueueLineShowFilter.allCases[i] == draft.show
             b.backgroundColor = on ? Palette.cyan : .clear
-            b.setTitleColor(on ? Palette.page : Palette.cyan, for: .normal)
+            b.setTitleColor(on ? .white : Palette.cyan, for: .normal)
             b.accessibilityTraits = on ? [.button, .selected] : [.button]
         }
     }

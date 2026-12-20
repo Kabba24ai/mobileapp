@@ -23,19 +23,19 @@ class TabbarViewController: UITabBarController, UITabBarControllerDelegate{
         
       
         //SET TABBAR BG IMAGE
-        self.tabBar.backgroundColor = .background
+        self.tabBar.backgroundColor = LightTheme.card
         
         self.tabBar.sizeToFit()
         self.tabBar.tintColor = .secondary
-        self.tabBar.unselectedItemTintColor = .secondary
+        self.tabBar.unselectedItemTintColor = LightTheme.secondaryText
         
         
         self.tabBar.layer.masksToBounds = true
         self.tabBar.isTranslucent = true
-        self.tabBar.barStyle = .black
+        self.tabBar.barStyle = .default
    
         let lineView = UIView(frame: CGRect(x: 0, y: 0, width:self.tabBar.frame.size.width, height: 1))
-        lineView.backgroundColor = UIColor.secondary
+        lineView.backgroundColor = LightTheme.divider
         self.tabBar.addSubview(lineView)
         
 //        self.tabBar.layer.borderWidth = 1
@@ -68,8 +68,8 @@ class TabbarViewController: UITabBarController, UITabBarControllerDelegate{
             
             let item = UITabBarItem()
             item.title = str.home
-            item.image = UIImage(named: "icon_HomeSelect")?.withRenderingMode(UIImage.RenderingMode.alwaysOriginal)
-            item.selectedImage = UIImage(named: "icon_HomeSelect")?.withRenderingMode(UIImage.RenderingMode.alwaysOriginal)
+            item.image = UIImage(named: "icon_HomeSelect")?.withRenderingMode(UIImage.RenderingMode.alwaysTemplate)
+            item.selectedImage = UIImage(named: "icon_HomeSelect")?.withRenderingMode(UIImage.RenderingMode.alwaysTemplate)
             item.imageInsets = UIEdgeInsets(top: 3, left: 0, bottom: -3, right: 0)
             if safeAreaInset.bottom == 0{
                 item.titlePositionAdjustment = UIOffset(horizontal: 0, vertical: -2)
@@ -89,8 +89,8 @@ class TabbarViewController: UITabBarController, UITabBarControllerDelegate{
             
             let item = UITabBarItem()
             item.title = str.setting
-            item.image = UIImage(named: "icon_SettingSelect")?.withRenderingMode(UIImage.RenderingMode.alwaysOriginal)
-            item.selectedImage = UIImage(named: "icon_SettingSelect")?.withRenderingMode(UIImage.RenderingMode.alwaysOriginal)
+            item.image = UIImage(named: "icon_SettingSelect")?.withRenderingMode(UIImage.RenderingMode.alwaysTemplate)
+            item.selectedImage = UIImage(named: "icon_SettingSelect")?.withRenderingMode(UIImage.RenderingMode.alwaysTemplate)
             item.imageInsets = UIEdgeInsets(top: 3, left: 0, bottom: -3, right: 0)
             
             if safeAreaInset.bottom == 0{

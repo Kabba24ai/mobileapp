@@ -63,8 +63,8 @@ class UIBarButtonItemWithClouser: UIBarButtonItem {
         self.init(customView: button)
         button.addTarget(self, action: #selector(barButtonItemPressed(sender:)), for: .touchUpInside)
         
-        self.lblBadge.frame = CGRect(x: 25, y: 0, width: 15, height: 15)
-        self.lblBadge.backgroundColor = .red
+        self.lblBadge.frame = CGRect(x: 30, y: 0, width: 15, height: 15)
+        self.lblBadge.backgroundColor = LightTheme.danger
         self.lblBadge.clipsToBounds = true
         self.lblBadge.layer.cornerRadius = 7
         self.lblBadge.textColor = UIColor.white
@@ -82,8 +82,8 @@ class UIBarButtonItemWithClouser: UIBarButtonItem {
         self.init(customView: button)
         self.tag = button.tag
         
-        self.lblBadge.frame = CGRect(x: 25, y: 0, width: 15, height: 15)
-        self.lblBadge.backgroundColor = .red
+        self.lblBadge.frame = CGRect(x: 30, y: 0, width: 15, height: 15)
+        self.lblBadge.backgroundColor = LightTheme.danger
         self.lblBadge.clipsToBounds = true
         self.lblBadge.layer.cornerRadius = 7
         self.lblBadge.textColor = UIColor.white
@@ -103,8 +103,8 @@ class UIBarButtonItemWithClouser: UIBarButtonItem {
         self.init(customView: button)
         self.tag = button.tag
         
-        self.lblBadge.frame = CGRect(x: 25, y: 0, width: 15, height: 15)
-        self.lblBadge.backgroundColor = .red
+        self.lblBadge.frame = CGRect(x: 30, y: 0, width: 15, height: 15)
+        self.lblBadge.backgroundColor = LightTheme.danger
         self.lblBadge.clipsToBounds = true
         self.lblBadge.layer.cornerRadius = 7
         self.lblBadge.textColor = UIColor.white
@@ -209,7 +209,7 @@ class BadgedButtonItem: UIBarButtonItem {
         self.filterBtn.addTarget(self, action: #selector(buttonPressed), for: .touchUpInside)
 
         self.lblBadge.frame = CGRect(x: 20, y: 0, width: 15, height: 15)
-        self.lblBadge.backgroundColor = .red
+        self.lblBadge.backgroundColor = LightTheme.danger
         self.lblBadge.clipsToBounds = true
         self.lblBadge.layer.cornerRadius = 7
         self.lblBadge.textColor = UIColor.white

@@ -23,7 +23,7 @@ final class NoteRowView: UIView {
     private let bulletView: UIView = {
         let v = UIView()
         v.translatesAutoresizingMaskIntoConstraints = false
-        v.backgroundColor = .label
+        v.backgroundColor = LightTheme.teal
         v.layer.cornerRadius = 3.5
         return v
     }()
@@ -38,7 +38,7 @@ final class NoteRowView: UIView {
     private let metaLabel: UILabel = {
         let l = UILabel()
         l.font = .systemFont(ofSize: 12, weight: .regular)
-        l.textColor = .secondaryLabel
+        l.textColor = LightTheme.secondaryText
         l.numberOfLines = 1
         return l
     }()
@@ -133,7 +133,7 @@ final class NoteRowView: UIView {
 
     func configure(with item: OrderNoteModel) {
         titleLabel.configureLable(textColor: .primary, fontName: GlobalMainConstants.APP_FONT_Roboto_Regular, fontSize: 16.0, text: item.note ?? "")
-        metaLabel.configureLable(textColor: .lightGray, fontName: GlobalMainConstants.APP_FONT_Roboto_Light, fontSize: 12.0, text: "Created \(item.created_at ?? "") by \(item.created_by ?? "")")
+        metaLabel.configureLable(textColor: LightTheme.secondaryText, fontName: GlobalMainConstants.APP_FONT_Roboto_Light, fontSize: 12.0, text: "Created \(item.created_at ?? "") by \(item.created_by ?? "")")
         metaLabel.numberOfLines = 2
     }
 

@@ -196,7 +196,7 @@ final class EquipmentAuditBoardViewController: UIViewController, UITableViewData
             tile.spacing = 0
             tile.isLayoutMarginsRelativeArrangement = true
             tile.layoutMargins = UIEdgeInsets(top: 6, left: 2, bottom: 6, right: 2)
-            tile.backgroundColor = UIColor(red: 0x14 / 255.0, green: 0x1C / 255.0, blue: 0x26 / 255.0, alpha: 1)
+            tile.backgroundColor = LightTheme.card
             tile.layer.cornerRadius = 8
             tile.layer.borderWidth = 1
             tile.layer.borderColor = Palette.border.cgColor
@@ -252,10 +252,10 @@ final class EquipmentAuditBoardViewController: UIViewController, UITableViewData
         searchBar.delegate = self
         searchBar.autocapitalizationType = .allCharacters
         searchBar.autocorrectionType = .no
-        searchBar.keyboardAppearance = .dark
+        searchBar.keyboardAppearance = .light
         searchBar.searchTextField.textColor = Palette.ink
         searchBar.searchTextField.accessibilityIdentifier = "equipmentAudit.search"
-        searchBar.overrideUserInterfaceStyle = .dark
+        searchBar.overrideUserInterfaceStyle = .light
 
         freshnessLabel.font = .systemFont(ofSize: 11, weight: .medium)
         freshnessLabel.textColor = Palette.subtle
@@ -516,7 +516,7 @@ final class EquipmentAuditBoardViewController: UIViewController, UITableViewData
     func tableView(_ tableView: UITableView, viewForHeaderInSection index: Int) -> UIView? {
         let section = shownSections[index]
         let header = UIView()
-        header.backgroundColor = UIColor(red: 0x14 / 255.0, green: 0x1C / 255.0, blue: 0x26 / 255.0, alpha: 1)
+        header.backgroundColor = LightTheme.card
         header.accessibilityIdentifier = "equipmentAudit.section.\(section.key)"
 
         let title = UILabel()

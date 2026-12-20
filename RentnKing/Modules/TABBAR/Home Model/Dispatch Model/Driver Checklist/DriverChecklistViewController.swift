@@ -21,28 +21,12 @@ class DriverChecklistViewController: UIViewController, UIGestureRecognizerDelega
     //DECLARE VARIABLE
     @IBOutlet weak var tblView: UITableView!
 
-    @IBOutlet weak var lblName: UILabel!
-    @IBOutlet weak var lblPhone: UILabel!
-    
-    @IBOutlet weak var lblProductName: UILabel!
-    @IBOutlet weak var lblOptions: UILabel!
-    @IBOutlet weak var lblOptionsValues: UILabel!
+    /// The head of the job — the same as on the Dispatch list.
+    @IBOutlet weak var viewJob: UIView!
+    let job = DispatchJobHeader(hasAction: false)
 
-    
-    @IBOutlet weak var imgCall: UIImageView!
-    @IBOutlet weak var lblDateTime: UILabel!
     @IBOutlet weak var imgOrderType: UIImageView!
 
-
-    @IBOutlet weak var lblAddress: UILabel!
-    @IBOutlet weak var btnAddress: UIButton!
-
-    @IBOutlet weak var lblReturnAddress: UILabel!
-    @IBOutlet weak var btnReturnAddress: UIButton!
-    
-    @IBOutlet weak var lblDriver: UILabel!
-    @IBOutlet weak var imgDriver: UIImageView!
-    
     @IBOutlet weak var viewDriverCheckList: UIView!
     @IBOutlet weak var lblDriverCheckListTitle: UILabel!
     @IBOutlet weak var lblCallCustomerTitle: UILabel!
@@ -57,7 +41,6 @@ class DriverChecklistViewController: UIViewController, UIGestureRecognizerDelega
     /// "" (unset) | "confirmed" | "no_answer" — nothing is preselected (spec §7.1).
     var strCallCustomer : String = ""
     var strKeys : String = ""
-    var buttonColour : UIColor = .secondaryText
 
 //    @IBOutlet weak var lblKeysTitle: UILabel!
 //    @IBOutlet weak var txtKeys: UITextField!
@@ -132,8 +115,10 @@ class DriverChecklistViewController: UIViewController, UIGestureRecognizerDelega
     // the Review Assembly door (Delivery, every state) and the one sentence that
     // says why Load Map & Go is disabled — built in code, in the header stack.
     let unitIdentityLabel = UILabel()
-    let reviewAssemblyButton = UIButton(type: .system)
-    let gateBlockerLabel = UILabel()
+    let reviewAssemblyButton = LightButton("Review Assembly", style: .outline)
+    let gateBlockerLabel = LightNoteLabel()
+    private let gateBlockerRow = UIStackView()
+    private var measuredWidth: CGFloat = 0
 
     // Pickup (1.0.32): the order's Order / Delivery Instructions under Load Map & Go — the
     // same notes, and the same card, the delivery leg's Assembly Review shows (gate codes,
@@ -348,50 +333,31 @@ class DriverChecklistViewController: UIViewController, UIGestureRecognizerDelega
         self.lbl_status.attributedText = statusText
     }
     
+    /// Sizes the table's header to what it holds now. `arrived`: the On My Way status stands
+    /// where the checklist was.
     func setupHeader(arrived: Bool = false) {
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
-            guard let vw_Table = self.tblView.tableHeaderView else { return }
-
-            // Pickup: the instructions take their full height at the final width before the
-            // checklist below Load Map & Go is measured.
-            if self.pickupInstructionsRow.superview != nil {
-                self.fitPickupInstructionsRow()
-                vw_Table.layoutIfNeeded()
-            }
-
-            var getHeight: CGFloat = self.lblReturnAddress!.frame.origin.y + self.lblReturnAddress!.frame.size.height
-
-            // The rows built in code sit in the same vertical stack as the checklist
-            // and the status view: the unit / Review Assembly row above, the gate
-            // sentence below (only while it says something). viewArrivedMain is a
-            // sibling in that stack, so its origin already includes the tools row;
-            // viewReadytoGo is nested inside viewDriverCheckList, so it does not.
-            let spacing = (self.viewDriverCheckList.superview as? UIStackView)?.spacing ?? 0
-            
-            if arrived {
-                getHeight = getHeight + self.viewArrivedMain!.frame.origin.y + self.viewArrivedMain!.frame.size.height
-            }
-            else {
-                getHeight += self.driverToolsRow.isHidden ? 0 : self.driverToolsRow.frame.size.height + spacing
-                if self.objDispatch?.is_delivered == true {
-                    getHeight = getHeight + self.viewReadytoGo!.frame.origin.y + self.viewReadytoGo!.frame.size.height + self.viewCallCustomerSubChecklist.frame.size.height
-                }
-                else {
-                    getHeight = getHeight + self.viewReadytoGo!.frame.origin.y + self.viewReadytoGo!.frame.size.height
-                }
-                // Pickup: the delivery instructions hang under Load Map & Go inside the checklist
-                // view, counted at their full height (they leave with the checklist on departure).
-                let instructionsHeight = self.fitPickupInstructionsRow()
-                getHeight += instructionsHeight > 0 ? instructionsHeight + Self.pickupInstructionsGap : 0
-                getHeight += self.gateBlockerLabel.isHidden ? 0 : self.gateBlockerLabel.frame.size.height + spacing
-            }
-            
-            vw_Table.frame = CGRect(x: 0, y: 0, width: self.tblView.frame.size.width, height: getHeight + 50)
-            self.tblView.tableHeaderView = vw_Table
-            self.tblView.reloadData()
-        }
+        DispatchQueue.main.async { [weak self] in self?.measureHeader() }
     }
-    
+
+    private func measureHeader() {
+        guard let table = self.tblView, let header = table.tableHeaderView, table.bounds.width > 0 else { return }
+        self.measuredWidth = table.bounds.width
+        header.frame.size.width = table.bounds.width
+        header.layoutIfNeeded()
+        // Pickup: the instructions take their full height at the final width first.
+        self.fitPickupInstructionsRow()
+        let height = header.systemLayoutSizeFitting(CGSize(width: table.bounds.width, height: 0),
+                                                    withHorizontalFittingPriority: .required,
+                                                    verticalFittingPriority: .fittingSizeLevel).height
+        header.frame = CGRect(x: 0, y: 0, width: table.bounds.width, height: ceil(height) + 24)
+        table.tableHeaderView = header
+        table.reloadData()
+    }
+
+    override func viewDidLayoutSubviews() {
+        super.viewDidLayoutSubviews()
+        if self.tblView.bounds.width != self.measuredWidth { self.measureHeader() }
+    }
 
     override func viewWillAppear(_ animated: Bool) {
         super.viewWillAppear(animated)
@@ -438,125 +404,16 @@ class DriverChecklistViewController: UIViewController, UIGestureRecognizerDelega
   
 
     func setTheView(){
-        if self.objDispatch == nil{
-            return
+        guard let row = self.objDispatch else { return }
+        if self.job.superview == nil {
+            self.job.pin(to: self.viewJob)
+            // The driver is changed on the Dispatch list.
+            self.job.driverButton.isUserInteractionEnabled = false
+            self.job.driverButton.accessibilityTraits = .staticText
+            self.job.phoneButton.addAction(UIAction { [weak self] _ in self?.callCustomer() }, for: .touchUpInside)
+            self.job.directionsButton.addAction(UIAction { [weak self] _ in self?.showDirections() }, for: .touchUpInside)
         }
-        
-        //SET FONT
-        self.lblName.configureLable(textColor: .primary, fontName: GlobalMainConstants.APP_FONT_Roboto_Bold, fontSize: 16, text: "\(self.objDispatch?.order?.customer_name ?? "")")
-//            #if DEBUG
-//            #endif
-        self.lblPhone.configureLable(textColor: .primary, fontName: GlobalMainConstants.APP_FONT_Roboto_Bold, fontSize: 16, text: "\(self.objDispatch?.order?.customer_phone ?? "")")
-        imgColor(imgColor: self.imgCall, colorHex: .secondary)
-        
-//            cell.lblDelivery.configureLable(textColor: .secondary, fontName: GlobalMainConstants.APP_FONT_Roboto_Bold, fontSize: 16, text: str.strLinces)
-        
-        //SET ADDRESS
-        self.lblPhone.configureLable(textColor: .primary, fontName: GlobalMainConstants.APP_FONT_Roboto_Bold, fontSize: 16, text: "\(self.objDispatch?.order?.customer_phone ?? "")")
-        self.lblPhone.configureLable(textColor: .primary, fontName: GlobalMainConstants.APP_FONT_Roboto_Bold, fontSize: 16, text: "\(self.objDispatch?.order?.customer_phone ?? "")")
-        self.lblDriver.configureLable(textColor: .secondary, fontName: GlobalMainConstants.APP_FONT_Roboto_Bold, fontSize: 16, text: "+ Assign")
-
-        //SET ADDRESS
-        //SET DATE
-        var strDate : String = ""
-        var strTime : String = ""
-        
-        imgColor(imgColor: self.imgDriver, colorHex: .secondary)
-        var textStart = "Start Point: Pending"
-        var textEnd = "End Point: Pending"
-        self.btnAddress.isHidden = true
-        self.btnReturnAddress.isHidden = true
-        
-        if self.objDispatch?.is_delivered == false {
-
-            //SET DRIVER NAME
-            if let objTransport = self.objDispatch?.delivery_employee, let name = objTransport.name{
-                self.lblDriver.configureLable(textColor: .secondary, fontName: GlobalMainConstants.APP_FONT_Roboto_Bold, fontSize: 16, text: name)
-            }
-            
-            //GET DELIVERY DATA
-            strDate = "\(self.objDispatch?.delivery_date ?? "")"
-            strTime = "\(self.objDispatch?.delivery_time ?? "")"
-            
-            //GET ADDRESS
-            var locationDelivery : String = "Pending"
-            if let objData = self.objDispatch?.objEquipment, let objDelivery = objData.equipment_store, let name = objDelivery.name{
-                locationDelivery = name
-            }
-            
-            self.lblAddress.configureLable(textColor: .primary, fontName: GlobalMainConstants.APP_FONT_Roboto_Regular, fontSize: 16, text: locationDelivery)
-            
-            self.lblReturnAddress.configureLable(textColor: .primary, fontName: GlobalMainConstants.APP_FONT_Roboto_Regular, fontSize: 16, text: "\(self.objDispatch?.order?.objDeliveryAddress?.full_address ?? "")")
-            self.btnReturnAddress.isHidden = false
-
-            
-            textStart = "Start Point: \(locationDelivery)"
-            textEnd = "End Point:\n\(self.objDispatch?.order?.objDeliveryAddress?.full_address ?? "")"
-
-        }
-        else {
-
-            //SET DRIVER NAME
-            if let objTransport = self.objDispatch?.pickup_employee, let name = objTransport.name{
-                self.lblDriver.configureLable(textColor: .secondary, fontName: GlobalMainConstants.APP_FONT_Roboto_Bold, fontSize: 16, text: name)
-            }
-            
-            //GET PICKUP DATA
-            strDate = "\(self.objDispatch?.pickup_date ?? "")"
-            strTime = "\(self.objDispatch?.pickup_time ?? "")"
-
-            //GET ADDRESS
-            var locationDelivery : String = "Pending"
-            if let objData = self.objDispatch?.objEquipment, let objDelivery = objData.equipment_store, let name = objDelivery.name{
-                locationDelivery = name
-            }
-
-            self.lblAddress.configureLable(textColor: .primary, fontName: GlobalMainConstants.APP_FONT_Roboto_Regular, fontSize: 16, text: "\(self.objDispatch?.order?.objDeliveryAddress?.full_address ?? "")")
-            self.btnAddress.isHidden = false
-
-            self.lblReturnAddress.configureLable(textColor: .primary, fontName: GlobalMainConstants.APP_FONT_Roboto_Regular, fontSize: 16, text: locationDelivery)
-
-            textStart = "Start Point:\n\(self.objDispatch?.order?.objDeliveryAddress?.full_address ?? "") "
-            textEnd = "End Point: \(locationDelivery)"
-
-        }
-        
-        
-
-        //START POINT
-        let linkTextStartWithColor = "Start Point:"
-        let rangeStart = (textStart as NSString).range(of: linkTextStartWithColor)
-        let attributedStartString = NSMutableAttributedString(string:textStart)
-        attributedStartString.addAttribute(NSAttributedString.Key.foregroundColor, value: UIColor.secondary , range: rangeStart)
-
-        self.lblAddress.attributedText = attributedStartString
-        self.lblAddress.numberOfLines = 2
-        
-        //END POINT
-        let linkTextEndWithColor = "End Point:"
-        let rangeEnd = (textEnd as NSString).range(of: linkTextEndWithColor)
-        let attributedEndString = NSMutableAttributedString(string:textEnd)
-        attributedEndString.addAttribute(NSAttributedString.Key.foregroundColor, value: UIColor.secondary , range: rangeEnd)
-
-        self.lblReturnAddress.attributedText = attributedEndString
-        self.lblReturnAddress.numberOfLines = 2
-        
-        
-        //SET IMAGE
-        if self.objDispatch?.delivery_transport_mode == "Truck"{
-            self.imgOrderType.image = UIImage(named: "icon_delivery_pending")
-        }
-        else{
-            self.imgOrderType.image = UIImage(named: "icon_store")
-        }
-        
-        self.lblDateTime.configureLable(textColor: .primary.withAlphaComponent(0.6), fontName: GlobalMainConstants.APP_FONT_Roboto_Bold, fontSize: 16, text: "\(strDate) \(strTime)")
-        imgColor(imgColor: self.imgOrderType, colorHex: .background)
-        
-      
-        
-        //SET STORE NAME
-        self.lblProductName.configureLable(textColor: .primary, fontName: GlobalMainConstants.APP_FONT_Roboto_Bold, fontSize: 18, text: "\(self.objDispatch?.product_name ?? "")")
+        self.job.show(DispatchJobPresentation(row: row, hasSavedProgress: false), showsOrderNumber: false)
         self.showDamageNotice()
     }
 
@@ -568,7 +425,7 @@ class DriverChecklistViewController: UIViewController, UIGestureRecognizerDelega
         let notice = DispatchDamageNotice.notice(for: row, operations: self.operationsSnapshot())
         let changed = notice != self.damageNoticeShown
         self.damageNoticeShown = notice
-        DispatchDamageNotice.apply(notice, name: row.product_name ?? "", to: self.lblProductName)
+        DispatchDamageNotice.apply(notice, name: row.product_name ?? "", to: self.job.productLabel)
         return changed
     }
     
@@ -577,28 +434,10 @@ class DriverChecklistViewController: UIViewController, UIGestureRecognizerDelega
             return
         }
         
-        //SET OPTIONS VALUE
-        self.lblOptionsValues.text = ""
-        self.lblOptions.text = ""
-        
-        //SET OPTION VALUE        
-        var strValues : String = ""
-        for objOptions in self.objDispatch?.objProduct?.arrProductOptions ?? []{
-            if strValues == ""{
-                strValues = "- \(objOptions.name ?? "")"
-            }
-            else{
-                strValues = "\(strValues)\n- \(objOptions.name ?? "")"
-            }
-        }
-
-        if strValues != ""{
-            self.lblOptions.configureLable(textColor: .primaryView, fontName: GlobalMainConstants.APP_FONT_Roboto_Medium, fontSize: 14.0, text: str.strOptionsTotal)
-            self.lblOptions.attributedText = setUndelineFontAttributes(str: str.strOptionsTotal, fontName: GlobalMainConstants.APP_FONT_Roboto_Medium, fontSize: 14.0)
-
-            self.lblOptionsValues.configureLable(textColor: .primaryView, fontName: GlobalMainConstants.APP_FONT_Roboto_Medium, fontSize: 14.0, text: strValues)
-            self.lblOptionsValues.numberOfLines = 0
-        }
+        // The options that go with the machine.
+        let options = (self.objDispatch?.objProduct?.arrProductOptions ?? []).map { "- \($0.name ?? "")" }
+        self.job.optionsLabel.isHidden = options.isEmpty
+        self.job.optionsLabel.text = options.isEmpty ? nil : ([str.strOptionsTotal] + options).joined(separator: "\n")
     }
 }
 
@@ -609,20 +448,27 @@ extension DriverChecklistViewController {
 
     /// The customer's number: the shared Call / Send Message sheet (Call Customer → Delivery
     /// Address opens the same one, mobile issue #10).
-    @IBAction func btnCallClicked(_ sender : UIButton) {
+    func callCustomer() {
         if self.objDispatch == nil{
             return
         }
         CustomerPhoneAction.present(phone: self.objDispatch?.order?.customer_phone, from: self)
     }
 
-    @IBAction func btnMapClicked(_ sender : UIButton) {
-        self.strOpenMap()
+    /// Directions: the way to the customer, to look at. Nothing is saved and no step is taken —
+    /// leaving is Load Map & Go, with everything it asks for.
+    func showDirections() {
+        guard let row = self.objDispatch else { return }
+        self.openMaps(row.order?.objDeliveryAddress?.full_address ?? "") { [weak self] opened in
+            guard !opened, let self else { return }
+            let alert = DirectionsNotice.alert()
+            if let override = self.presentNoticeOverride { override(alert) } else { self.present(alert, animated: true) }
+        }
     }
     
     /// Opens the customer address in Apple Maps; when nothing can be opened (no
-    /// service, unroutable address) the Service Offline notice says so and this
-    /// button stays for a retry (spec §8).
+    /// service, unroutable address) the Service Offline notice says so, and
+    /// Directions stays for a retry (spec §8).
     func strOpenMap(){
         if self.objDispatch == nil{
             return
@@ -654,9 +500,9 @@ extension DriverChecklistViewController {
     
     func setupDriverCheckList() {
         
-        self.lblDriverCheckListTitle.configureLable(textAlignment: .center, textColor: .secondary, fontName: GlobalMainConstants.APP_FONT_Roboto_Bold, fontSize: 18, text: str.strDriverCheckListTitle)
+        self.lblDriverCheckListTitle.configureLable(textAlignment: .center, textColor: LightTheme.text, fontName: GlobalMainConstants.APP_FONT_Roboto_Bold, fontSize: 18, text: str.strDriverCheckListTitle)
         
-        self.lblCallCustomerTitle.configureLable(textColor: .secondary, fontName: GlobalMainConstants.APP_FONT_Roboto_Medium, fontSize: 16, text: str.strCallCustomer)
+        self.lblCallCustomerTitle.configureLable(textColor: LightTheme.text, fontName: GlobalMainConstants.APP_FONT_Roboto_Bold, fontSize: 16, text: str.strCallCustomer)
         setupCallCustomerSubChecklist()
         setupCallCustomerSegment()
         
@@ -668,11 +514,10 @@ extension DriverChecklistViewController {
 //        
 //        self.txtKeys.configureText(bgColour: .clear, textColor: .primary, fontName: GlobalMainConstants.APP_FONT_Roboto_Regular, fontSize: 16.0, text: "", placeholder: str.strSelectKeys)
         
-        self.lblReadytoGo.configureLable(textColor: .background, fontName: GlobalMainConstants.APP_FONT_Roboto_Medium, fontSize: 16, text: str.strReadyToGo)
-        
-        self.viewDoubleCheck.setTheTextView(bgColor: .primary )
-//        self.viewkeys.setTheTextView(bgColor: .primary )
-        self.viewReadytoGo.viewCorneRadius(radius: 12, isRound: false)
+        self.lblReadytoGo.configureLable(textColor: .white, fontName: GlobalMainConstants.APP_FONT_Roboto_Bold, fontSize: 16, text: str.strReadyToGo)
+        self.viewReadytoGo.viewCorneRadius(radius: LightTheme.cornerRadius, isRound: false)
+        self.viewReadytoGo.layer.borderWidth = 1
+        Self.card(behind: self.lblCallCustomerTitle, to: self.viewCallCustomerSubChecklist, in: self.viewDriverCheckList)
         self.updateReadyToGoButton()
         
         //SET CONTECT
@@ -698,6 +543,9 @@ extension DriverChecklistViewController {
         guard let stack = lblReadytoGo.superview as? UIStackView,
               let imgLogo = stack.arrangedSubviews.compactMap({ $0 as? UIImageView }).first else { return }
 
+        // Truck or store, in the color of the words beside it.
+        imgLogo.image = UIImage(named: self.objDispatch?.delivery_transport_mode == "Truck" ? "icon_delivery_pending" : "icon_store")?.withRenderingMode(.alwaysTemplate)
+
         if self.checklistType == "pickup" {
             // Return: flipped icon first, then text  → [🚚][Load Map & Go]
             imgLogo.transform = CGAffineTransform(scaleX: -1, y: 1)
@@ -709,6 +557,25 @@ extension DriverChecklistViewController {
             stack.insertArrangedSubview(lblReadytoGo, at: 0)
             stack.insertArrangedSubview(imgLogo, at: 1)
         }
+    }
+
+    /// A card drawn behind the controls from `first` down to `last`.
+    private static func card(behind first: UIView, to last: UIView, in host: UIView,
+                             color: UIColor = LightTheme.card, border: UIColor = LightTheme.divider) {
+        let card = UIView()
+        card.backgroundColor = color
+        card.layer.cornerRadius = 12
+        card.layer.borderWidth = 1
+        card.layer.borderColor = border.cgColor
+        card.isUserInteractionEnabled = false
+        card.translatesAutoresizingMaskIntoConstraints = false
+        host.insertSubview(card, at: 0)
+        NSLayoutConstraint.activate([
+            card.topAnchor.constraint(equalTo: first.topAnchor, constant: -14),
+            card.bottomAnchor.constraint(equalTo: last.bottomAnchor, constant: 12),
+            card.leadingAnchor.constraint(equalTo: host.leadingAnchor, constant: 16),
+            card.trailingAnchor.constraint(equalTo: host.trailingAnchor, constant: -16),
+        ])
     }
 
     /// Delivery only — replaces the fuel/keys dropdowns with two labelled toggles side by
@@ -747,10 +614,12 @@ extension DriverChecklistViewController {
         }
 
         // Host the labelled segments side-by-side; transparent container, no border
-        self.con_DoubleCheck.constant = 84
+        self.con_DoubleCheck.constant = 98
         self.viewDoubleCheck.isHidden = false
-        self.viewDoubleCheck.backgroundColor = .clear
-        self.viewDoubleCheck.layer.borderWidth = 0
+        self.viewDoubleCheck.backgroundColor = LightTheme.card
+        self.viewDoubleCheck.layer.cornerRadius = 12
+        self.viewDoubleCheck.layer.borderWidth = 1
+        self.viewDoubleCheck.layer.borderColor = LightTheme.divider.cgColor
 
         // Build only the columns that apply. NOTHING is preselected (spec §7.1):
         // an unanswered control is a blocker, and Not Full / Missing are recorded
@@ -784,9 +653,9 @@ extension DriverChecklistViewController {
         self.viewDoubleCheck.addSubview(row)
         self.fuelKeysRow = row
         NSLayoutConstraint.activate([
-            row.leadingAnchor.constraint(equalTo: viewDoubleCheck.leadingAnchor, constant: 16),
-            row.trailingAnchor.constraint(equalTo: viewDoubleCheck.trailingAnchor, constant: -16),
-            row.topAnchor.constraint(equalTo: viewDoubleCheck.topAnchor, constant: 8),
+            row.leadingAnchor.constraint(equalTo: viewDoubleCheck.leadingAnchor, constant: 14),
+            row.trailingAnchor.constraint(equalTo: viewDoubleCheck.trailingAnchor, constant: -14),
+            row.topAnchor.constraint(equalTo: viewDoubleCheck.topAnchor, constant: 12),
             row.bottomAnchor.constraint(lessThanOrEqualTo: viewDoubleCheck.bottomAnchor)
         ])
 
@@ -805,8 +674,8 @@ extension DriverChecklistViewController {
     private func makeSegmentColumn(title: String, segment: UISegmentedControl) -> UIStackView {
         let lbl = UILabel()
         lbl.text = title
-        lbl.textColor = .secondary
-        lbl.font = SetTheFont(fontName: GlobalMainConstants.APP_FONT_Roboto_Medium, size: 16)
+        lbl.textColor = LightTheme.text
+        lbl.font = SetTheFont(fontName: GlobalMainConstants.APP_FONT_Roboto_Bold, size: 16)
         lbl.adjustsFontSizeToFitWidth = true
         lbl.minimumScaleFactor = 0.7
         lbl.numberOfLines = 1
@@ -825,17 +694,7 @@ extension DriverChecklistViewController {
 
     /// Applies the shared Fuel/Keys/Call-Customer segmented-control styling.
     private func styleChecklistSegment(_ segment: UISegmentedControl) {
-        segment.selectedSegmentTintColor = .secondary
-        segment.backgroundColor = .clear
-        segment.layer.borderWidth = 1
-        segment.layer.borderColor = UIColor.secondary.cgColor
-        segment.layer.cornerRadius = 8
-        segment.layer.masksToBounds = true
-        segment.apportionsSegmentWidthsByContent = false
-        segment.setTitleTextAttributes([.foregroundColor: UIColor.secondary as Any,
-                                        .font: SetTheFont(fontName: GlobalMainConstants.APP_FONT_Roboto_Medium, size: 12)], for: .normal)
-        segment.setTitleTextAttributes([.foregroundColor: UIColor.black,
-                                        .font: SetTheFont(fontName: GlobalMainConstants.APP_FONT_Roboto_Bold, size: 12)], for: .selected)
+        segment.lightPillLook()
         segment.translatesAutoresizingMaskIntoConstraints = false
     }
 
@@ -963,7 +822,10 @@ extension DriverChecklistViewController {
     private func updateReadyToGoButton() {
         let decision = self.gateDecision
         btnReadytoGo.isEnabled = decision.enabled
-        viewReadytoGo.backgroundColor = decision.enabled ? hexStringToUIColor(hex: "3DDC6E") : .darkGray
+        viewReadytoGo.backgroundColor = decision.enabled ? LightTheme.confirm : LightTheme.disabledBackground
+        viewReadytoGo.layer.borderColor = (decision.enabled ? UIColor.clear : LightTheme.disabledBorder).cgColor
+        lblReadytoGo.textColor = decision.enabled ? .white : LightTheme.disabledText
+        imgOrderType.tintColor = decision.enabled ? .white : LightTheme.disabledText
         // The one sentence that says why — hidden once the button is live or the truck has left.
         gateBlockerLabel.text = decision.firstBlocker
         gateBlockerLabel.isHidden = decision.enabled || passedChecklistStage || alreadyArrived
@@ -997,7 +859,7 @@ extension DriverChecklistViewController {
             checkbox.tag = index
             checkbox.setImage(UIImage(systemName: "square"), for: .normal)
             checkbox.setImage(UIImage(systemName: "checkmark.square.fill"), for: .selected)
-            checkbox.tintColor = .primary
+            checkbox.tintColor = LightTheme.secondaryText
             checkbox.translatesAutoresizingMaskIntoConstraints = false
             checkbox.addTarget(self, action: #selector(callCustomerCheckboxTapped(_:)), for: .touchUpInside)
 
@@ -1226,18 +1088,19 @@ extension DriverChecklistViewController {
         
         // Date & Time
         self.lbl_Arrived_dateTime.textAlignment = .center
-        self.lbl_Arrived_dateTime.textColor = .primary.withAlphaComponent(0.5)
+        self.lbl_Arrived_dateTime.textColor = LightTheme.text
         self.lbl_Arrived_dateTime.font = UIFont(name: GlobalMainConstants.APP_FONT_Roboto_Regular, size: 14)
         self.lbl_Arrived_dateTime.text = "Date | Time"
         
         // Arrived button — same style as Ready to Go
-        self.lblArrived.configureLable(textAlignment: .center, textColor: .primary, fontName: GlobalMainConstants.APP_FONT_Roboto_Medium, fontSize: 16, text: "Arrived")
+        self.lblArrived.configureLable(textAlignment: .center, textColor: .white, fontName: GlobalMainConstants.APP_FONT_Roboto_Medium, fontSize: 16, text: "Arrived")
         
-        self.btnArrivedView.viewCorneRadius(radius: 12, isRound: false)
+        self.btnArrivedView.viewCorneRadius(radius: LightTheme.cornerRadius, isRound: false)
+        Self.card(behind: self.lbl_status, to: self.lbl_Arrived_dateTime, in: self.viewArrivedMain, color: LightTone.teal.background, border: LightTheme.activeBorder)
         // Same colour as the Ready-to-Go button: delivery → green, return → amber
         
 //        self.btnArrivedView.backgroundColor = (self.checklistType == "pickup") ? .secondaryText : UIColor(red: 0.404, green: 0.792, blue: 0.404, alpha: 1.0)
-        self.btnArrivedView.backgroundColor = hexStringToUIColor(hex: "128A4C")
+        self.btnArrivedView.backgroundColor = LightTheme.confirm
         self.btnArrived.addTarget(self, action: #selector(btnArrivedClicked), for: .touchUpInside)
         
         self.viewArrivedMain.isHidden = true
@@ -1524,11 +1387,11 @@ extension DriverChecklistViewController {
                                  operations: self.operationsSnapshot())
     }
 
-    /// The header row above the checklist: "Name · #TAG" of the effective unit and,
+    /// In the job header, under Directions: "Name · #TAG" of the effective unit and,
     /// on Delivery, the Review Assembly door (every state — operational before
     /// departure, read-only after, spec §6.1).
     private func setupDriverTools() {
-        guard driverToolsRow.superview == nil, let stack = self.viewDriverCheckList.superview as? UIStackView else { return }
+        guard gateBlockerRow.superview == nil, let stack = self.viewDriverCheckList.superview as? UIStackView else { return }
 
         unitIdentityLabel.font = SetTheFont(fontName: GlobalMainConstants.APP_FONT_Roboto_Medium, size: 15)
         unitIdentityLabel.textColor = .primary
@@ -1541,36 +1404,27 @@ extension DriverChecklistViewController {
         driverToolsRow.axis = .horizontal
         driverToolsRow.alignment = .center
         driverToolsRow.spacing = 12
-        driverToolsRow.isLayoutMarginsRelativeArrangement = true
-        driverToolsRow.layoutMargins = UIEdgeInsets(top: 4, left: 16, bottom: 4, right: 16)
         driverToolsRow.addArrangedSubview(unitIdentityLabel)
 
         if isDeliveryLeg {
-            reviewAssemblyButton.setTitle("Review Assembly", for: .normal)
-            reviewAssemblyButton.titleLabel?.font = SetTheFont(fontName: GlobalMainConstants.APP_FONT_Roboto_Medium, size: 14)
-            reviewAssemblyButton.setTitleColor(.secondary, for: .normal)
-            reviewAssemblyButton.layer.borderWidth = 1
-            reviewAssemblyButton.layer.borderColor = UIColor.secondary.cgColor
-            reviewAssemblyButton.layer.cornerRadius = 8
-            reviewAssemblyButton.contentEdgeInsets = UIEdgeInsets(top: 6, left: 12, bottom: 6, right: 12)
             reviewAssemblyButton.accessibilityIdentifier = "driverChecklist.reviewAssembly"
             reviewAssemblyButton.setContentCompressionResistancePriority(.required, for: .horizontal)
             reviewAssemblyButton.addTarget(self, action: #selector(reviewAssemblyTapped), for: .touchUpInside)
             driverToolsRow.addArrangedSubview(reviewAssemblyButton)
         }
 
-        gateBlockerLabel.font = SetTheFont(fontName: GlobalMainConstants.APP_FONT_Roboto_Regular, size: 13)
-        gateBlockerLabel.textColor = .redText
-        gateBlockerLabel.numberOfLines = 0
-        gateBlockerLabel.textAlignment = .center
+        gateBlockerLabel.dress(.red)
         gateBlockerLabel.accessibilityIdentifier = "driverChecklist.blocker"
         gateBlockerLabel.isHidden = true
 
-        stack.insertArrangedSubview(driverToolsRow, at: 0)
+        job.setFooter(driverToolsRow)
+        gateBlockerRow.addArrangedSubview(gateBlockerLabel)
+        gateBlockerRow.isLayoutMarginsRelativeArrangement = true
+        gateBlockerRow.layoutMargins = UIEdgeInsets(top: 0, left: 16, bottom: 0, right: 16)
         if let checklistIndex = stack.arrangedSubviews.firstIndex(of: self.viewDriverCheckList) {
-            stack.insertArrangedSubview(gateBlockerLabel, at: checklistIndex + 1)
+            stack.insertArrangedSubview(gateBlockerRow, at: checklistIndex + 1)
         } else {
-            stack.addArrangedSubview(gateBlockerLabel)
+            stack.addArrangedSubview(gateBlockerRow)
         }
         if !isDeliveryLeg { self.setupPickupInstructions() }
         self.updateUnitHeader()
@@ -1698,9 +1552,8 @@ extension DriverChecklistViewController {
             constraint.isActive = true
             pickupInstructionsHeight = constraint
         }
-        // Grow the hand-sized header NOW by any increase (notes arriving after the header was
-        // measured, or the office having added some): the measurement that follows must never run
-        // in a header too small for them — it would read squeezed frames and size it short.
+        // Grow the header NOW by any increase (notes arriving after the header was measured, or
+        // the office having added some), so nothing is squeezed until the measurement that follows.
         if height > previous, let table = self.tblView, let header = table.tableHeaderView, header.frame.height > 0 {
             header.frame.size.height += height - previous
             table.tableHeaderView = header
@@ -1886,11 +1739,13 @@ extension DriverChecklistViewController {
             callCustomerSegment.selectedSegmentIndex = UISegmentedControl.noSegment
             callStatusLabel.text = Self.callStatusStart
         }
+        callStatusLabel.textColor = callCustomerSegment.selectedSegmentIndex == 0 ? LightTheme.confirm : LightTone.amber.foreground
         let verified: CustomerCallVerification
         if case .wizard(let call) = outcome { verified = call } else { verified = .notStarted }
         for (index, button) in callCustomerCheckboxButtons.enumerated() {
             guard let step = CustomerCallVerification.Step(rawValue: index) else { continue }
             button.isSelected = verified.isComplete(step)
+            button.tintColor = button.isSelected ? LightTheme.confirm : LightTheme.secondaryText
         }
     }
 }

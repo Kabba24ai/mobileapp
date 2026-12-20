@@ -143,7 +143,7 @@ class AssignDriverViewController: UIViewController, UIGestureRecognizerDelegate 
         self.viewDriverDlivery.setTheTextView(bgColor: .secondary )
         self.viewDriverReturn.setTheTextView(bgColor: .secondary )
 
-        self.viewSubmit.backgroundColor = .secondaryTextView
+        self.viewSubmit.backgroundColor = LightTheme.teal
  
         //SET CONSTANT
         self.con_Btn.constant = manageWidth(size: 45)

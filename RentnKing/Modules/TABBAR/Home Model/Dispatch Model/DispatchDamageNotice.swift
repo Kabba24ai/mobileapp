@@ -53,7 +53,7 @@ enum DispatchDamageNotice {
         let sign = NSTextAttachment()
         sign.image = UIImage(systemName: "exclamationmark.triangle.fill",
                              withConfiguration: UIImage.SymbolConfiguration(pointSize: small.pointSize, weight: .bold))?
-            .withTintColor(.systemRed, renderingMode: .alwaysOriginal)
+            .withTintColor(LightTheme.danger, renderingMode: .alwaysOriginal)
         text.append(NSAttributedString(attachment: sign))
         text.append(NSAttributedString(string: "  " + notice.title, attributes: [.font: small, .foregroundColor: color]))
         for line in notice.lines {

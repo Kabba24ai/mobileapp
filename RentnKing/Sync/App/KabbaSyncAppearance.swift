@@ -9,16 +9,16 @@
 import UIKit
 
 extension SyncStatusTheme {
-    /// Kabba's dark palette: cyan accent, gray secondary text, Roboto.
+    /// Kabba's light palette: teal accent, gray secondary text, Roboto.
     static var kabba: SyncStatusTheme {
         SyncStatusTheme(
             background: UIColor.background,
             card: UIColor.backgroundDark,
             accent: UIColor.secondary,
-            text: .white,
-            secondaryText: UIColor.gray.withAlphaComponent(0.9),
-            success: .systemGreen,
-            warning: .systemOrange,
+            text: LightTheme.text,
+            secondaryText: LightTheme.secondaryText,
+            success: LightTone.green.foreground,
+            warning: LightTone.amber.foreground,
             bold: { SetTheFont(fontName: GlobalMainConstants.APP_FONT_Roboto_Bold, size: Double($0)) },
             regular: { SetTheFont(fontName: GlobalMainConstants.APP_FONT_Roboto_Regular, size: Double($0)) }
         )

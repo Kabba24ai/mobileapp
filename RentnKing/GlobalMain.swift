@@ -302,6 +302,7 @@ func convertSeccountToTime(remainingTime : Int) -> String{
     IQKeyboardManager.shared.enableAutoToolbar = enable
     IQKeyboardManager.shared.toolbarConfiguration.placeholderConfiguration.showPlaceholder = !enable
     IQKeyboardManager.shared.toolbarConfiguration.previousNextDisplayMode = .alwaysShow
+    IQKeyboardManager.shared.toolbarConfiguration.tintColor = LightTheme.teal
 }
 
 @MainActor func setupCutomeKeyboard() {
@@ -320,15 +321,15 @@ func removeNewLineToSpace(str_Value : String) -> String{
 //MARK: -- Inicator AND LOADING --
 func indicatorShow(_ message: String = str.appLoading){
     KRProgressHUD
-        .set(style: .custom(background:  UIColor.backgroundView ?? UIColor.blue, text: UIColor.white, icon: nil))
-        .set(activityIndicatorViewColors: [UIColor.white])
+        .set(style: .custom(background: LightTheme.card, text: LightTheme.text, icon: nil))
+        .set(activityIndicatorViewColors: [LightTheme.teal])
         .set(font: SetTheFont(fontName: GlobalMainConstants.APP_FONT_Roboto_Bold, size: 20.0))
         .show(withMessage: message)
 }
 
 func indicatorShowEmpty(){
     KRProgressHUD
-        .set(style: .custom(background:  UIColor.clear , text: UIColor.white, icon: nil))
+        .set(style: .custom(background:  UIColor.clear , text: LightTheme.text, icon: nil))
         .set(activityIndicatorViewColors: [UIColor.clear])
         .set(font: SetTheFont(fontName: GlobalMainConstants.APP_FONT_Roboto_Bold, size: 14.0))
         .show(withMessage: "")
@@ -1555,14 +1556,14 @@ func actionPicker(_ sender: UIButton, strTitle :String ,arrData :[String], selec
     
     picker?.pickerBackgroundColor = .white
     picker?.toolbarBackgroundColor = .white
-    picker?.toolbarButtonsColor = .white
+    picker?.toolbarButtonsColor = LightTheme.teal
 
     
     picker?.setDoneButton(UIBarButtonItem(title: str.streSelect, style: .plain, target: nil, action: nil))
     picker?.setCancelButton(UIBarButtonItem(title: str.cancel, style: .plain, target: nil, action: nil))
 //    picker?.toolbarButtonsColor = .black
     // Picker wheel text color
-    picker?.setTextColor(.black)
+    picker?.setTextColor(LightTheme.text)
     
     picker?.show()
     

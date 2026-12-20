@@ -83,7 +83,7 @@ class MachineFilterViewController: UIViewController, UIGestureRecognizerDelegate
     
     
     override func viewWillAppear(_ animated: Bool) {
-        self.view.backgroundColor = .background
+        self.view.backgroundColor = LightTheme.text
         
         //SET TO VIEW CONSTANT
         conTopView.constant = self.view.bounds.size.height;
@@ -120,7 +120,7 @@ class MachineFilterViewController: UIViewController, UIGestureRecognizerDelegate
         //VIEW RADIUS
         viewItemMenu.layer.masksToBounds = true
         viewItemMenu.layer.cornerRadius = 20.0
-        self.viewItemMenu.backgroundColor = .primary
+        self.viewItemMenu.backgroundColor = LightTheme.card
 
         //SET VIEW CONSTANT
         conHeightView.constant = view.bounds.size.height - 50 - (topSpacing + safeAreaTopPadding)
@@ -130,11 +130,11 @@ class MachineFilterViewController: UIViewController, UIGestureRecognizerDelegate
     func setView(){
         
         //SET FONT
-        self.lblTitle.configureLable(textColor: UIColor.background, fontName: GlobalMainConstants.APP_FONT_Roboto_Bold, fontSize: 20.0, text: "Select Filter")
+        self.lblTitle.configureLable(textColor: LightTheme.text, fontName: GlobalMainConstants.APP_FONT_Roboto_Bold, fontSize: 20.0, text: "Select Filter")
         self.lblTitle.textAlignment = .center
         
-        self.btnCancel.configureLable(bgColour: .clear, textColor: .background, fontName: GlobalMainConstants.APP_FONT_Roboto_Regular, fontSize: 18.0, text: "Cancel")
-        self.btnDone.configureLable(bgColour: .clear, textColor: .background, fontName: GlobalMainConstants.APP_FONT_Roboto_Regular, fontSize: 18.0, text: "Apply")
+        self.btnCancel.configureLable(bgColour: .clear, textColor: LightTheme.teal, fontName: GlobalMainConstants.APP_FONT_Roboto_Regular, fontSize: 18.0, text: "Cancel")
+        self.btnDone.configureLable(bgColour: .clear, textColor: LightTheme.teal, fontName: GlobalMainConstants.APP_FONT_Roboto_Regular, fontSize: 18.0, text: "Apply")
         
         //SET VIEW
         self.setSelectFilterViews(select: self.selectFilterIndex)
@@ -151,39 +151,39 @@ class MachineFilterViewController: UIViewController, UIGestureRecognizerDelegate
             self.viewStatus.isHidden = true
             self.viewService.isHidden = true
 
-            self.lblCaregory.configureLable(textColor: .background, fontName: GlobalMainConstants.APP_FONT_Roboto_Bold, fontSize: 14.0, text: "Tags")
+            self.lblCaregory.configureLable(textColor: LightTheme.text, fontName: GlobalMainConstants.APP_FONT_Roboto_Bold, fontSize: 14.0, text: "Tags")
             self.lblCaregory.textAlignment = .center
         }
         else {
             self.viewService.isHidden = true
-            self.lblStore.configureLable(textColor: .background, fontName: GlobalMainConstants.APP_FONT_Roboto_Bold, fontSize: 14.0, text: "Store")
+            self.lblStore.configureLable(textColor: LightTheme.text, fontName: GlobalMainConstants.APP_FONT_Roboto_Bold, fontSize: 14.0, text: "Store")
             self.lblStore.textAlignment = .center
 
-            self.lblCaregory.configureLable(textColor: .background, fontName: GlobalMainConstants.APP_FONT_Roboto_Bold, fontSize: 14.0, text: "Category")
+            self.lblCaregory.configureLable(textColor: LightTheme.text, fontName: GlobalMainConstants.APP_FONT_Roboto_Bold, fontSize: 14.0, text: "Category")
             self.lblCaregory.textAlignment = .center
 
-            self.lblStatus.configureLable(textColor: .background, fontName: GlobalMainConstants.APP_FONT_Roboto_Bold, fontSize: 14.0, text: "Status")
+            self.lblStatus.configureLable(textColor: LightTheme.text, fontName: GlobalMainConstants.APP_FONT_Roboto_Bold, fontSize: 14.0, text: "Status")
             self.lblStatus.textAlignment = .center
 
-            self.lblService.configureLable(textColor: .background, fontName: GlobalMainConstants.APP_FONT_Roboto_Bold, fontSize: 14.0, text: "Service")
+            self.lblService.configureLable(textColor: LightTheme.text, fontName: GlobalMainConstants.APP_FONT_Roboto_Bold, fontSize: 14.0, text: "Service")
             self.lblService.textAlignment = .center
         }
 
         if select == 1 {
-            self.viewStore.backgroundColor = .background
-            self.lblStore.textColor = .primary
+            self.viewStore.backgroundColor = LightTheme.teal
+            self.lblStore.textColor = LightTheme.card
         }
         else if select == 2 {
-            self.viewCaregory.backgroundColor = .background
-            self.lblCaregory.textColor = .primary
+            self.viewCaregory.backgroundColor = LightTheme.teal
+            self.lblCaregory.textColor = LightTheme.card
         }
         else if select == 3 {
-            self.viewStatus.backgroundColor = .background
-            self.lblStatus.textColor = .primary
+            self.viewStatus.backgroundColor = LightTheme.teal
+            self.lblStatus.textColor = LightTheme.card
         }
         else if select == 4 {
-            self.viewService.backgroundColor = .background
-            self.lblService.textColor = .primary
+            self.viewService.backgroundColor = LightTheme.teal
+            self.lblService.textColor = LightTheme.card
         }
     }
    
@@ -330,7 +330,7 @@ extension MachineFilterViewController : UITableViewDelegate, UITableViewDataSour
             cell.imgTag.image = UIImage(named: "icon_RadioUnSelect")
 
             if self.selectFilterIndex == 1 {
-                cell.lblName.configureLable(textColor: UIColor.background, fontName: GlobalMainConstants.APP_FONT_Roboto_Regular, fontSize: 16.0, text: self.arrStores[indexPath.row].name ?? "")
+                cell.lblName.configureLable(textColor: LightTheme.text, fontName: GlobalMainConstants.APP_FONT_Roboto_Regular, fontSize: 16.0, text: self.arrStores[indexPath.row].name ?? "")
                 
                 if self.selectStoreID == "" {
                     if "\(self.arrStores[indexPath.row].id ?? 0)" == "0" {
@@ -345,7 +345,7 @@ extension MachineFilterViewController : UITableViewDelegate, UITableViewDataSour
             }
             else if self.selectFilterIndex == 2 {
                 if self.screenFromCustomer {
-                    cell.lblName.configureLable(textColor: UIColor.background, fontName: GlobalMainConstants.APP_FONT_Roboto_Regular, fontSize: 16.0, text: self.arrCustomerTag[indexPath.row].name?.capitalized ?? "")
+                    cell.lblName.configureLable(textColor: LightTheme.text, fontName: GlobalMainConstants.APP_FONT_Roboto_Regular, fontSize: 16.0, text: self.arrCustomerTag[indexPath.row].name?.capitalized ?? "")
                     let strID = "\(self.arrCustomerTag[indexPath.row].id ?? 0)"
                     if self.arrSelectedTag.contains(strID) {
                         cell.imgTag.image = UIImage(named: "icon_Check")
@@ -354,26 +354,26 @@ extension MachineFilterViewController : UITableViewDelegate, UITableViewDataSour
                     }
                 }
                 else {
-                    cell.lblName.configureLable(textColor: UIColor.background, fontName: GlobalMainConstants.APP_FONT_Roboto_Regular, fontSize: 16.0, text: self.arrCategorys[indexPath.row].name?.capitalized ?? "")
+                    cell.lblName.configureLable(textColor: LightTheme.text, fontName: GlobalMainConstants.APP_FONT_Roboto_Regular, fontSize: 16.0, text: self.arrCategorys[indexPath.row].name?.capitalized ?? "")
                     if self.selectCategoryID == self.arrCategorys[indexPath.row].id ?? 0 {
                         cell.imgTag.image = UIImage(named: "icon_RadioSelect")
                     }
                 }
             }
             else if self.selectFilterIndex == 3 {
-                cell.lblName.configureLable(textColor: UIColor.background, fontName: GlobalMainConstants.APP_FONT_Roboto_Regular, fontSize: 16.0, text: self.arrStatues[indexPath.row].text?.capitalized ?? "")
+                cell.lblName.configureLable(textColor: LightTheme.text, fontName: GlobalMainConstants.APP_FONT_Roboto_Regular, fontSize: 16.0, text: self.arrStatues[indexPath.row].text?.capitalized ?? "")
                 if self.selectStatus.lowercased() == self.arrStatues[indexPath.row].text?.lowercased() {
                     cell.imgTag.image = UIImage(named: "icon_RadioSelect")
                 }
             }
             else if self.selectFilterIndex == 4 {
-                cell.lblName.configureLable(textColor: UIColor.background, fontName: GlobalMainConstants.APP_FONT_Roboto_Regular, fontSize: 16.0, text: self.arrServices[indexPath.row].text?.capitalized ?? "")
+                cell.lblName.configureLable(textColor: LightTheme.text, fontName: GlobalMainConstants.APP_FONT_Roboto_Regular, fontSize: 16.0, text: self.arrServices[indexPath.row].text?.capitalized ?? "")
                 if self.selectService.lowercased() == self.arrServices[indexPath.row].value?.lowercased() {
                     cell.imgTag.image = UIImage(named: "icon_RadioSelect")
                 }
             }
 
-            imgColor(imgColor: cell.imgTag, colorHex: .background)
+            imgColor(imgColor: cell.imgTag, colorHex: LightTheme.teal)
             return cell
         }
         return UITableViewCell()

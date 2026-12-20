@@ -1,10 +1,10 @@
 //
 //  EquipmentLightTheme.swift
-//  RentnKing — Equipment, light look (2026-12-18)
+//  RentnKing — the app's light look (Equipment 2026-12-18, the whole app 2026-12-20)
 //
-//  The colors, fonts and sizes of the Equipment screens (Rental Ready and Damages).
-//  Only these screens use them: the app's own colors, color assets and helpers are
-//  unchanged, and so is every other screen.
+//  The colors, fonts and sizes of every screen. Screens that were there before the light
+//  look take their colors from the color assets (`.background`, `.primary`, `.secondary` …);
+//  these hold the same values (LightDesignHostedTests checks that they stay the same).
 //
 
 import UIKit
@@ -25,6 +25,19 @@ enum LightTheme {
     static let activeBorder = color(0x89C3C4)
     static let activeText = color(0x06696D)
     static let focus = color(0x52B9BD)
+
+    // Actions
+    /// Start Return / Resume Return, and other marks of a Return.
+    static let returnPurple = color(0x62558D)
+    /// A confirmation that went through or finishes a step.
+    static let confirm = color(0x23804B)
+    /// Saved on this phone, not finished: needs a person.
+    static let attention = color(0xA45B08)
+    static let danger = color(0x9C3836)
+    static let outlineBorder = color(0xB6D0D2)
+    static let disabledBackground = color(0xEDF1F3)
+    static let disabledBorder = color(0xDCE3E6)
+    static let disabledText = color(0x6B7B85)
 
     // Header
     static let roundButton = color(0xEDF4F5)
@@ -96,6 +109,16 @@ enum LightTone: String, CaseIterable {
         case "available", "rental ready": return .green
         case "rented": return .blue
         default: return .grey
+        }
+    }
+
+    /// Payment status of an order.
+    static func payment(_ status: String) -> LightTone {
+        switch status.lowercased() {
+        case "paid": return .green
+        case "pending": return .amber
+        case "failed": return .red
+        default: return .teal
         }
     }
 

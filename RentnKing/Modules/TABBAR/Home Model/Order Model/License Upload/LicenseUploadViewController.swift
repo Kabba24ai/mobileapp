@@ -133,8 +133,8 @@ class LicenseUploadViewController: UIViewController, UIGestureRecognizerDelegate
         self.viewEditBack.isHidden = true
         
         //SET IMAGE
-        imgColor(imgColor: self.imgFirst, colorHex: .lightGray)
-        imgColor(imgColor: self.imgSecond, colorHex: .lightGray)
+        imgColor(imgColor: self.imgFirst, colorHex: LightTheme.disabledText)
+        imgColor(imgColor: self.imgSecond, colorHex: LightTheme.disabledText)
         
         //SET FONT
         self.lblFrontImageTitle.configureLable(textColor: .secondary, fontName: GlobalMainConstants.APP_FONT_Roboto_Medium, fontSize: 16, text: str.strFrontImage)
@@ -143,14 +143,14 @@ class LicenseUploadViewController: UIViewController, UIGestureRecognizerDelegate
         self.lblBottomText.configureLable(textAlignment: .center, textColor: .primary, fontName: GlobalMainConstants.APP_FONT_Roboto_Regular, fontSize: 16, text: str.strLicenseBottomText)
         
         self.con_Submit.constant = manageWidth(size: 45.0)
-        self.viewSubmit.backgroundColor = .secondaryTextView
+        self.viewSubmit.backgroundColor = LightTheme.teal
         self.con_SubmitAutoInjection.constant = manageWidth(size: 45.0)
-        self.viewSubmitAutoInjection.backgroundColor = .secondaryTextView
+        self.viewSubmitAutoInjection.backgroundColor = LightTheme.teal
         self.lblSubmit.configureLable(textColor: .backgroundView, fontName: GlobalMainConstants.APP_FONT_Roboto_Bold, fontSize: 16.0, text: str.strSubmitOnly)
         self.lblSubmitAutoInjection.configureLable(textColor: .backgroundView, fontName: GlobalMainConstants.APP_FONT_Roboto_Bold, fontSize: 15.0, text: str.strSubmitAutoInjection)
         
-        self.lblFirst.configureLable(textColor: .lightGray, fontName: GlobalMainConstants.APP_FONT_Roboto_Medium, fontSize: 14.0, text: str.strUplodFirst)
-        self.lblSecond.configureLable(textColor: .lightGray, fontName: GlobalMainConstants.APP_FONT_Roboto_Medium, fontSize: 14.0, text: str.strUplodSecod)
+        self.lblFirst.configureLable(textColor: LightTheme.secondaryText, fontName: GlobalMainConstants.APP_FONT_Roboto_Medium, fontSize: 14.0, text: str.strUplodFirst)
+        self.lblSecond.configureLable(textColor: LightTheme.secondaryText, fontName: GlobalMainConstants.APP_FONT_Roboto_Medium, fontSize: 14.0, text: str.strUplodSecod)
         
         //SET IMAGE
         // MOBILE-QUALITY-01 (item 06): with the Sync Engine, the license THIS PHONE saved wins
@@ -457,7 +457,7 @@ extension LicenseUploadViewController: UIImagePickerControllerDelegate, UINaviga
                 DispatchQueue.main.async {
 
                     if self.isSelctFrontImage{
-                        self.imgFront.backgroundColor = .primary
+                        self.imgFront.backgroundColor = LightTheme.thumbnail
                         self.imgFront.image = PickedImage
                         self.viewEditFront.isHidden = false
                         self.changedSides.insert("front")
@@ -465,7 +465,7 @@ extension LicenseUploadViewController: UIImagePickerControllerDelegate, UINaviga
 
                     }
                     else{
-                        self.imgBack.backgroundColor = .primary
+                        self.imgBack.backgroundColor = LightTheme.thumbnail
                         self.imgBack.image = PickedImage
                         self.viewEditBack.isHidden = false
                         self.changedSides.insert("back")
@@ -486,14 +486,14 @@ extension LicenseUploadViewController: UIImagePickerControllerDelegate, UINaviga
         debugPrint(image)
         DispatchQueue.main.async {
             if self.isSelctFrontImage{
-                self.imgFront.backgroundColor = .primary
+                self.imgFront.backgroundColor = LightTheme.thumbnail
                 self.imgFront.image = image
                 self.viewEditFront.isHidden = false
                 self.changedSides.insert("front")
                 self.setLicenseBadge(nil, on: self.imgFront)
             }
             else{
-                self.imgBack.backgroundColor = .primary
+                self.imgBack.backgroundColor = LightTheme.thumbnail
                 self.imgBack.image = image
                 self.viewEditBack.isHidden = false
                 self.changedSides.insert("back")

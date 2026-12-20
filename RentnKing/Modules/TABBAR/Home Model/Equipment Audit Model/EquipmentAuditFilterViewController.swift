@@ -31,7 +31,7 @@ final class EquipmentAuditFilterViewController: UITableViewController {
     func inSheet() -> UINavigationController {
         let nav = UINavigationController(rootViewController: self)
         nav.modalPresentationStyle = .pageSheet
-        nav.overrideUserInterfaceStyle = .dark
+        nav.overrideUserInterfaceStyle = .light
         return nav
     }
 

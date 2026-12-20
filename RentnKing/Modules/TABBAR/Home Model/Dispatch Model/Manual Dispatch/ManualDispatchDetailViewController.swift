@@ -37,16 +37,17 @@ final class ManualDispatchDetailViewController: UIViewController, UIGestureRecog
     var enqueueStatus: ((String, String) throws -> String)?
 
     private enum Palette {
-        static let page   = UIColor.background
-        static let card   = UIColor(hex: 0x141C26)
-        static let border = UIColor(hex: 0x2A3542)
-        static let ink    = UIColor.primary
-        static let subtle = UIColor(hex: 0x9AA4B2)
-        static let indigo = UIColor(hex: 0x6366F1)
-        static let blue   = UIColor(hex: 0x1B6EC2)
-        static let green  = UIColor(hex: 0x1FA155)
-        static let red    = UIColor(hex: 0xDC2626)
-        static let amber  = UIColor(hex: 0xD97706)
+        static let page   = LightTheme.page
+        static let card   = LightTheme.card
+        static let border = LightTheme.divider
+        static let ink    = LightTheme.text
+        static let subtle = LightTheme.secondaryText
+        /// The mark of a manual task, beside teal deliveries and purple returns.
+        static let manual = LightTone.blue.foreground
+        static let blue   = LightTone.blue.foreground
+        static let green  = LightTheme.confirm
+        static let amber  = LightTone.amber.foreground
+        static let red    = LightTheme.danger
     }
 
     private let scrollView = UIScrollView()
@@ -136,12 +137,12 @@ final class ManualDispatchDetailViewController: UIViewController, UIGestureRecog
         let hasAddress = item.address?.isEmpty == false
 
         // Header: MANUAL (+ INVENTORY TRANSFER) + type + status
-        var pills: [UIView] = [pill("MANUAL", bg: Palette.indigo.withAlphaComponent(0.18), fg: Palette.indigo)]
+        var pills: [UIView] = [pill("MANUAL", bg: LightTone.blue.background, fg: Palette.manual)]
         if item.dispatch_subtype == "inventory_transfer" {
-            pills.append(pill("INVENTORY TRANSFER", bg: Palette.amber.withAlphaComponent(0.18), fg: Palette.amber))
+            pills.append(pill("INVENTORY TRANSFER", bg: LightTone.amber.background, fg: Palette.amber))
         }
         pills.append(UIView())
-        pills.append(pill(effective ?? "", bg: Palette.blue.withAlphaComponent(0.18), fg: Palette.blue))
+        pills.append(pill(effective ?? "", bg: LightTone.teal.background, fg: LightTone.teal.foreground))
         let head = UIStackView(arrangedSubviews: pills)
         head.axis = .horizontal; head.alignment = .center; head.spacing = 6
         stack.addArrangedSubview(head)
@@ -201,9 +202,9 @@ final class ManualDispatchDetailViewController: UIViewController, UIGestureRecog
         ]))
         switch DispatchManualStatus.destinationAction(effectiveStatus: effective, hasAddress: hasAddress) {
         case .onMyWayNavigate:
-            stack.addArrangedSubview(compactButton("On My Way – Navigate", bg: Palette.indigo, action: #selector(onMyWayNavigateTapped)))
+            stack.addArrangedSubview(compactButton("On My Way – Navigate", bg: LightTheme.teal, action: #selector(onMyWayNavigateTapped)))
         case .navigate:
-            stack.addArrangedSubview(compactButton("Navigate", bg: Palette.blue, action: #selector(navigateTapped)))
+            stack.addArrangedSubview(compactButton("Navigate", bg: LightTheme.teal, action: #selector(navigateTapped)))
         case .none:
             break
         }
@@ -231,7 +232,7 @@ final class ManualDispatchDetailViewController: UIViewController, UIGestureRecog
         // task keeps its plain advance button so the lifecycle is never blocked.
         if !DispatchManualStatus.isTerminal(effective) {
             if let step = DispatchManualStatus.bottomAdvance(effectiveStatus: effective, hasAddress: hasAddress) {
-                stack.addArrangedSubview(compactButton(step, bg: Palette.indigo, action: #selector(advanceTapped)))
+                stack.addArrangedSubview(compactButton(step, bg: LightTheme.teal, action: #selector(advanceTapped)))
             }
             stack.addArrangedSubview(compactButton("Cancel Task", bg: .clear, fg: Palette.red, bordered: true, action: #selector(cancelTapped)))
         }
@@ -482,7 +483,7 @@ final class ManualDispatchDetailViewController: UIViewController, UIGestureRecog
                 b.setTitle(step == .deliver ? "Mark Delivered" : "Mark Picked Up", for: .normal)
                 b.setTitleColor(.white, for: .normal)
                 b.titleLabel?.font = .systemFont(ofSize: 14, weight: .semibold)
-                b.backgroundColor = step == .deliver ? Palette.green : Palette.indigo
+                b.backgroundColor = step == .deliver ? Palette.green : LightTheme.teal
                 b.layer.cornerRadius = 8
                 b.heightAnchor.constraint(equalToConstant: 44).isActive = true
                 b.tag = index

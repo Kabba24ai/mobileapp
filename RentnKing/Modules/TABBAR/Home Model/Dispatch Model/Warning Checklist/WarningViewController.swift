@@ -56,7 +56,7 @@ class WarningViewController: UIViewController, UIGestureRecognizerDelegate {
     // MARK: - Lifecycle
     override func viewDidLoad() {
         super.viewDidLoad()
-        view.backgroundColor = UIColor.backgroundView ?? .black
+        view.backgroundColor = LightTheme.page
         selections = visibleCategories.map { DeliveryExceptionSelection(category: $0, reason: nil, note: nil) }
         buildUI()
     }
@@ -116,7 +116,7 @@ class WarningViewController: UIViewController, UIGestureRecognizerDelegate {
         // Small "Driver Override" pinned to the very bottom of the screen
         let lblFooter = UILabel()
         lblFooter.text = "Driver Override"
-        lblFooter.textColor = UIColor.systemRed.withAlphaComponent(0.85)
+        lblFooter.textColor = LightTheme.danger
         lblFooter.font = SetTheFont(fontName: GlobalMainConstants.APP_FONT_Roboto_Medium, size: 13.0)
         lblFooter.textAlignment = .center
         lblFooter.translatesAutoresizingMaskIntoConstraints = false
@@ -141,12 +141,16 @@ class WarningViewController: UIViewController, UIGestureRecognizerDelegate {
         // Title — "Warning! Order Not Complete!"
         let lblTitle = UILabel()
         lblTitle.text = "Warning!\nOrder Not Complete!"
-        lblTitle.textColor = .systemRed
+        lblTitle.textColor = LightTheme.danger
         lblTitle.font = SetTheFont(fontName: GlobalMainConstants.APP_FONT_Roboto_Bold, size: 22.0)
         lblTitle.textAlignment = .center
         lblTitle.numberOfLines = 0
-        contentStack.addArrangedSubview(lblTitle)
-        contentStack.setCustomSpacing(28, after: lblTitle)
+        let warning = UIView()
+        warning.backgroundColor = LightTone.red.background
+        warning.layer.cornerRadius = 12
+        lblTitle.pin(to: warning, insets: UIEdgeInsets(top: 14, left: 14, bottom: 14, right: 14))
+        contentStack.addArrangedSubview(warning)
+        contentStack.setCustomSpacing(28, after: warning)
 
         // One section per *incomplete* exception category
         for category in visibleCategories {
@@ -174,7 +178,7 @@ class WarningViewController: UIViewController, UIGestureRecognizerDelegate {
 
         let lbl = UILabel()
         lbl.text = category.title(isReturn: isReturn)
-        lbl.textColor = .white
+        lbl.textColor = LightTheme.text
         lbl.font = SetTheFont(fontName: GlobalMainConstants.APP_FONT_Roboto_Bold, size: 16.0)
         section.addArrangedSubview(lbl)
 
@@ -184,10 +188,11 @@ class WarningViewController: UIViewController, UIGestureRecognizerDelegate {
         dropdown.contentHorizontalAlignment = .left
         dropdown.contentEdgeInsets = UIEdgeInsets(top: 0, left: 12, bottom: 0, right: 36)
         dropdown.setTitle("Select reason", for: .normal)
-        dropdown.setTitleColor(UIColor.white.withAlphaComponent(0.5), for: .normal)
+        dropdown.setTitleColor(LightTheme.secondaryText, for: .normal)
         dropdown.titleLabel?.font = SetTheFont(fontName: GlobalMainConstants.APP_FONT_Roboto_Regular, size: 14.0)
         dropdown.titleLabel?.lineBreakMode = .byTruncatingTail
-        dropdown.layer.borderColor = UIColor.white.withAlphaComponent(0.4).cgColor
+        dropdown.layer.borderColor = LightTheme.inputBorder.cgColor
+        dropdown.backgroundColor = LightTheme.card
         dropdown.layer.borderWidth = 1
         dropdown.layer.cornerRadius = 6
         dropdown.translatesAutoresizingMaskIntoConstraints = false
@@ -195,7 +200,7 @@ class WarningViewController: UIViewController, UIGestureRecognizerDelegate {
         dropdown.addTarget(self, action: #selector(dropdownTapped(_:)), for: .touchUpInside)
 
         let chevron = UIImageView(image: UIImage(systemName: "chevron.down"))
-        chevron.tintColor = UIColor.white.withAlphaComponent(0.6)
+        chevron.tintColor = LightTheme.secondaryText
         chevron.translatesAutoresizingMaskIntoConstraints = false
         dropdown.addSubview(chevron)
         NSLayoutConstraint.activate([
@@ -208,10 +213,10 @@ class WarningViewController: UIViewController, UIGestureRecognizerDelegate {
 
         // Notes field (hidden until "Other" is selected)
         let noteField = UITextView()
-        noteField.backgroundColor = .clear
-        noteField.textColor = .white
+        noteField.backgroundColor = LightTheme.card
+        noteField.textColor = LightTheme.text
         noteField.font = SetTheFont(fontName: GlobalMainConstants.APP_FONT_Roboto_Regular, size: 14.0)
-        noteField.layer.borderColor = UIColor.white.withAlphaComponent(0.4).cgColor
+        noteField.layer.borderColor = LightTheme.inputBorder.cgColor
         noteField.layer.borderWidth = 1
         noteField.layer.cornerRadius = 6
         noteField.textContainerInset = UIEdgeInsets(top: 10, left: 8, bottom: 10, right: 8)
@@ -223,7 +228,7 @@ class WarningViewController: UIViewController, UIGestureRecognizerDelegate {
 
         let notePlaceholder = UILabel()
         notePlaceholder.text = "Add note (required)"
-        notePlaceholder.textColor = UIColor.white.withAlphaComponent(0.5)
+        notePlaceholder.textColor = LightTheme.secondaryText
         notePlaceholder.font = SetTheFont(fontName: GlobalMainConstants.APP_FONT_Roboto_Regular, size: 14.0)
         notePlaceholder.translatesAutoresizingMaskIntoConstraints = false
         noteField.addSubview(notePlaceholder)
@@ -237,17 +242,10 @@ class WarningViewController: UIViewController, UIGestureRecognizerDelegate {
         return section
     }
 
-    /// CTA colour: delivery → green, return → amber (same logic as the dispatch buttons).
-    private var ctaColor: UIColor {
-        return hexStringToUIColor(hex: "128A4C")
-//        return isReturn ? (UIColor.secondaryText ?? UIColor(red: 0.96, green: 0.78, blue: 0.30, alpha: 1.0))
-//                        : UIColor(red: 0.404, green: 0.792, blue: 0.404, alpha: 1.0)
-    }
-
     private func makePrimaryButton(title: String) -> UIButton {
         let button = UIButton(type: .custom)
-        button.configureLable(bgColour: ctaColor,
-                              textColor: .primary,
+        button.configureLable(bgColour: LightTheme.confirm,
+                              textColor: .white,
                               fontName: GlobalMainConstants.APP_FONT_Roboto_Bold,
                               fontSize: 16.0,
                               text: title)
@@ -263,8 +261,8 @@ class WarningViewController: UIViewController, UIGestureRecognizerDelegate {
 
     private func makeSecondaryButton(title: String) -> UIButton {
         let button = UIButton(type: .custom)
-        button.configureLable(bgColour: .clear,
-                              textColor: ctaColor,
+        button.configureLable(bgColour: LightTheme.card,
+                              textColor: LightTheme.teal,
                               fontName: GlobalMainConstants.APP_FONT_Roboto_Bold,
                               fontSize: 16.0,
                               text: title)
@@ -273,7 +271,7 @@ class WarningViewController: UIViewController, UIGestureRecognizerDelegate {
         button.titleLabel?.lineBreakMode = .byClipping
         button.contentEdgeInsets = UIEdgeInsets(top: 0, left: 12, bottom: 0, right: 12)
         button.btnCorneRadius(radius: 10, isRound: false)
-        button.btnnBorder(bgColour: ctaColor)
+        button.btnnBorder(bgColour: LightTheme.teal)
         button.translatesAutoresizingMaskIntoConstraints = false
         button.heightAnchor.constraint(equalToConstant: 52).isActive = true
         return button
@@ -335,7 +333,7 @@ class WarningViewController: UIViewController, UIGestureRecognizerDelegate {
 
         selections[index].reason = reason
         row.dropdown.setTitle(reason, for: .normal)
-        row.dropdown.setTitleColor(.white, for: .normal)
+        row.dropdown.setTitleColor(LightTheme.text, for: .normal)
 
         let needsNote = category.requiresNote(for: reason)
         row.noteField.isHidden = !needsNote

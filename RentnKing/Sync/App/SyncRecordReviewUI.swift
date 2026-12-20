@@ -298,8 +298,8 @@ final class SyncRecordReviewViewController: UIViewController {
             b.setTitleColor(theme.background, for: .normal)
         case .destructive:
             b.layer.borderWidth = 1.5
-            b.layer.borderColor = UIColor.systemRed.cgColor
-            b.setTitleColor(.systemRed, for: .normal)
+            b.layer.borderColor = LightTheme.danger.cgColor
+            b.setTitleColor(LightTheme.danger, for: .normal)
         case .plain:
             b.setTitleColor(theme.accent, for: .normal)
         }

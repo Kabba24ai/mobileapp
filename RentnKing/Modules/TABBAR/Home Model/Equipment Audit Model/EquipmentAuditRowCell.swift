@@ -22,14 +22,14 @@ final class EquipmentAuditRowCell: UITableViewCell {
     enum Palette {
         static let page = UIColor.background
         static let ink = UIColor.primary
-        static let subtle = UIColor(red: 0x9A / 255.0, green: 0xA4 / 255.0, blue: 0xB2 / 255.0, alpha: 1)
-        static let border = UIColor(red: 0x2A / 255.0, green: 0x35 / 255.0, blue: 0x42 / 255.0, alpha: 1)
-        static let green = UIColor(red: 0x1F / 255.0, green: 0xA1 / 255.0, blue: 0x55 / 255.0, alpha: 1)
-        static let greenText = UIColor(red: 0x59 / 255.0, green: 0xD0 / 255.0, blue: 0x8A / 255.0, alpha: 1)
-        static let red = UIColor(red: 0xE5 / 255.0, green: 0x48 / 255.0, blue: 0x4D / 255.0, alpha: 1)
+        static let subtle = LightTheme.secondaryText
+        static let border = LightTheme.divider
+        static let green = LightTheme.confirm
+        static let greenText = LightTone.green.foreground
+        static let red = LightTheme.danger
         static let amber = UIColor.secondaryText
         /// Verified — Discrepancy (the web board's yellow).
-        static let yellow = UIColor(red: 0xF5 / 255.0, green: 0xC5 / 255.0, blue: 0x18 / 255.0, alpha: 1)
+        static let yellow = LightTone.amber.foreground
         static let cyan = UIColor.secondary
     }
 

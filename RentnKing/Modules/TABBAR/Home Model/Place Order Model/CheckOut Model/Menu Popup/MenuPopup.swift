@@ -44,10 +44,10 @@ extension MenuPopup: UITableViewDelegate,UITableViewDataSource
     {
         
         let cell = tableView.dequeueReusableCell(withIdentifier:"cellMenuList", for: indexPath) as! cellMenuList
-        cell.backgroundColor = .primaryView
+        cell.backgroundColor = LightTheme.card
         
         //SET FONT
-        cell.lblName.configureLable(textColor: UIColor.backgroundView, fontName: GlobalMainConstants.APP_FONT_Roboto_Bold, fontSize: 16.0, text: self.arr_MenuList[indexPath.row])
+        cell.lblName.configureLable(textColor: LightTheme.text, fontName: GlobalMainConstants.APP_FONT_Roboto_Bold, fontSize: 16.0, text: self.arr_MenuList[indexPath.row])
         
         return cell
     }

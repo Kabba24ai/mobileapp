@@ -66,6 +66,11 @@
                                     <constraint firstAttribute="height" constant="200" id="KAr-9n-vjE"/>
                                     <constraint firstAttribute="width" secondItem="F3H-PX-Ve1" secondAttribute="height" multiplier="1:1" id="OWT-wi-FwJ"/>
                                 </constraints>
+                                <userDefinedRuntimeAttributes>
+                                    <userDefinedRuntimeAttribute type="number" keyPath="layer.cornerRadius">
+                                        <integer key="value" value="28"/>
+                                    </userDefinedRuntimeAttribute>
+                                </userDefinedRuntimeAttributes>
                             </imageView>
                             <stackView opaque="NO" contentMode="scaleToFill" axis="vertical" distribution="fillEqually" spacing="16" translatesAutoresizingMaskIntoConstraints="NO" id="b6v-vO-oGR">
                                 <rect key="frame" x="31.666666666666657" y="335" width="330" height="182"/>

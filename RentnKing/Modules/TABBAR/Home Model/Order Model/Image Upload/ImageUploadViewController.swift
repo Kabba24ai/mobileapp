@@ -353,7 +353,7 @@ class ImageUploadViewController: UIViewController, UIGestureRecognizerDelegate {
         
         //SET FONT
         self.con_Submit.constant = manageWidth(size: 45.0)
-        self.viewSubmit.backgroundColor = .secondaryTextView
+        self.viewSubmit.backgroundColor = LightTheme.teal
         self.lblSubmit.configureLable(textColor: .backgroundView, fontName: GlobalMainConstants.APP_FONT_Roboto_Bold, fontSize: 16.0, text: str.strSubmit)
         
         

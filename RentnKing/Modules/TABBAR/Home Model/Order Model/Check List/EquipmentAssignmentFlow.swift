@@ -136,7 +136,7 @@ final class EquipmentAssignmentFlow: NSObject, UIPickerViewDataSource, UIPickerV
         view.addSubview(hiddenField)
 
         let hostView = UIView(frame: CGRect(x: 0, y: 0, width: view.bounds.width, height: Self.headerRowHeight + Self.pickerHeight))
-        hostView.backgroundColor = .black
+        hostView.backgroundColor = LightTheme.page
         hostView.isOpaque = true
 
         let header = buildHeader()
@@ -166,16 +166,16 @@ final class EquipmentAssignmentFlow: NSObject, UIPickerViewDataSource, UIPickerV
         header.backgroundColor = .clear
         header.autoresizingMask = [.flexibleWidth]
 
-        let cancel = pill(title: "Cancel", color: UIColor(white: 0.16, alpha: 1.0), textColor: .white, weight: .medium, insets: 16)
+        let cancel = pill(title: "Cancel", color: LightTheme.roundButton, textColor: LightTheme.teal, weight: .medium, insets: 16)
         cancel.addTarget(self, action: #selector(cancelTapped), for: .touchUpInside)
 
-        let select = pill(title: "Select", color: .systemBlue, textColor: .white, weight: .semibold, insets: 18)
+        let select = pill(title: "Select", color: LightTheme.teal, textColor: .white, weight: .semibold, insets: 18)
         select.autoresizingMask = [.flexibleLeftMargin]
         select.addTarget(self, action: #selector(doneTapped), for: .touchUpInside)
 
         // The title pill: the plain "Select Equipment ID" for the checklist host; the Search
         // affordance for a host with a candidate source.
-        let titleBtn = pill(title: Self.title, color: UIColor(white: 0.12, alpha: 1.0), textColor: UIColor(white: 0.65, alpha: 1.0), weight: .semibold, insets: 0)
+        let titleBtn = pill(title: Self.title, color: LightTheme.pillTrack, textColor: LightTheme.secondaryText, weight: .semibold, insets: 0)
         titleBtn.titleLabel?.font = .systemFont(ofSize: 15, weight: .semibold)
         titleBtn.isUserInteractionEnabled = false            // becomes the Search pill only when a source is supplied
         titleBtn.titleLabel?.adjustsFontSizeToFitWidth = true
@@ -186,7 +186,7 @@ final class EquipmentAssignmentFlow: NSObject, UIPickerViewDataSource, UIPickerV
 
         // The Category pill (2026-09-18): the canonical Product Category the wheel is scoped to;
         // tap to choose another (or every) category. Hidden for hosts without a category dimension.
-        let categoryBtn = pill(title: Self.categoryTitle, color: UIColor(white: 0.12, alpha: 1.0), textColor: .white, weight: .semibold, insets: 0)
+        let categoryBtn = pill(title: Self.categoryTitle, color: LightTheme.pillTrack, textColor: LightTheme.text, weight: .semibold, insets: 0)
         categoryBtn.titleLabel?.font = .systemFont(ofSize: 15, weight: .semibold)
         categoryBtn.titleLabel?.adjustsFontSizeToFitWidth = true
         categoryBtn.titleLabel?.minimumScaleFactor = 0.7
@@ -407,13 +407,13 @@ final class EquipmentAssignmentFlow: NSObject, UIPickerViewDataSource, UIPickerV
         guard source != nil else {
             pill.isUserInteractionEnabled = false
             pill.setTitle(Self.title, for: .normal)
-            pill.setTitleColor(UIColor(white: 0.65, alpha: 1.0), for: .normal)
+            pill.setTitleColor(LightTheme.secondaryText, for: .normal)
             pill.accessibilityLabel = Self.title
             return
         }
         pill.isUserInteractionEnabled = true
         pill.setTitle(currentSearchTerm.isEmpty ? "🔍 \(Self.searchTitle)" : "🔍 “\(currentSearchTerm)” · Show all", for: .normal)
-        pill.setTitleColor(.white, for: .normal)
+        pill.setTitleColor(LightTheme.text, for: .normal)
         pill.accessibilityLabel = currentSearchTerm.isEmpty ? Self.searchTitle : "Search: \(currentSearchTerm)"
         pill.accessibilityValue = currentSearchTerm
     }
@@ -677,12 +677,12 @@ final class EquipmentAssignmentFlow: NSObject, UIPickerViewDataSource, UIPickerV
         if text.hasPrefix(Self.sectionPrefix) {
             return NSAttributedString(string: text.replacingOccurrences(of: "Section:", with: ""), attributes: [
                 .font: SetTheFont(fontName: GlobalMainConstants.APP_FONT_Roboto_Light, size: 8),
-                .foregroundColor: UIColor.gray.withAlphaComponent(0.5),
+                .foregroundColor: LightTheme.secondaryText,
             ])
         }
         return NSAttributedString(string: text, attributes: [
             .font: SetTheFont(fontName: GlobalMainConstants.APP_FONT_Roboto_Regular, size: 14),
-            .foregroundColor: UIColor.background,
+            .foregroundColor: LightTheme.text,
         ])
     }
 

@@ -54,6 +54,8 @@ class AlertPopUp: UIView {
         Bundle.main.loadNibNamed("AlertPopUp", owner:self, options:nil)
         self.backgroundColor = UIColor.black.withAlphaComponent(0.6)
         self.subView.layer.cornerRadius = 10.0
+        self.inerView.backgroundColor = LightTheme.card
+        self.inerView.layer.cornerRadius = 10.0
         self.mainView.frame = self.bounds
         self.addSubview(self.mainView)
         self.mainView.layoutIfNeeded()
@@ -76,7 +78,7 @@ class AlertPopUp: UIView {
         self.cont_SelectTax.constant = 0
         self.viewAmount.backgroundColor = .clear
         self.viewAmount.viewCorneRadius(radius: 5, isRound: false)
-        self.viewAmount.viewBorderCorneRadius(borderColour: .backgroundView?.withAlphaComponent(0.7))
+        self.viewAmount.viewBorderCorneRadius(borderColour: LightTheme.inputBorder)
         self.viewAmount.isHidden = true
 
         if isAmount == true{
@@ -88,7 +90,7 @@ class AlertPopUp: UIView {
             self.viewAmount.isHidden = false
             
             //SET TEXT
-            self.txtAmount.configureText(bgColour: .clear, textColor: .backgroundView, fontName: GlobalMainConstants.APP_FONT_Roboto_Regular, fontSize: 16.0, text: "", placeholder: str.strEnterValue)
+            self.txtAmount.configureText(bgColour: .clear, textColor: LightTheme.text, fontName: GlobalMainConstants.APP_FONT_Roboto_Regular, fontSize: 16.0, text: "", placeholder: str.strEnterValue)
             self.txtAmount.delegate = self
         }
         
@@ -124,13 +126,13 @@ class AlertPopUp: UIView {
     func setTheView(strMessage : String, strOptions: String, isAmount : Bool) {
         
         //SET FONT
-        self.lblMessage.configureLable(textColor: UIColor.backgroundView, fontName: GlobalMainConstants.APP_FONT_Roboto_Regular, fontSize: 20.0, text: strMessage)
+        self.lblMessage.configureLable(textColor: LightTheme.text, fontName: GlobalMainConstants.APP_FONT_Roboto_Regular, fontSize: 20.0, text: strMessage)
         self.lblMessage.textAlignment = .center
         
-        self.lblKeep.configureLable(textColor: UIColor.primaryView, fontName: GlobalMainConstants.APP_FONT_Roboto_Bold, fontSize: 16.0, text: isAmount ? str.yes : "Keep \(strOptions)")
+        self.lblKeep.configureLable(textColor: LightTheme.card, fontName: GlobalMainConstants.APP_FONT_Roboto_Bold, fontSize: 16.0, text: isAmount ? str.yes : "Keep \(strOptions)")
         self.lblKeep.textAlignment = .center
 
-        self.lblRemove.configureLable(textColor: UIColor.primaryView, fontName: GlobalMainConstants.APP_FONT_Roboto_Bold, fontSize: 16.0, text: isAmount ? str.no : str.strRemoveOptions)
+        self.lblRemove.configureLable(textColor: LightTheme.card, fontName: GlobalMainConstants.APP_FONT_Roboto_Bold, fontSize: 16.0, text: isAmount ? str.no : str.strRemoveOptions)
         self.lblRemove.textAlignment = .center
 
         //SET TAX
@@ -147,11 +149,11 @@ class AlertPopUp: UIView {
     func setTax(){
         self.imgFreeTax.image = UIImage(named: self.isChargeTax ? "icon_RadioUnSelect" : "icon_RadioSelect")
         self.imgTax.image = UIImage(named: self.isChargeTax ? "icon_RadioSelect" : "icon_RadioUnSelect")
-        imgColor(imgColor: self.imgTax, colorHex: .background)
-        imgColor(imgColor: self.imgFreeTax, colorHex: .background)
+        imgColor(imgColor: self.imgTax, colorHex: LightTheme.text)
+        imgColor(imgColor: self.imgFreeTax, colorHex: LightTheme.text)
 
-        self.lblTax.configureLable(textColor: UIColor.background, fontName: GlobalMainConstants.APP_FONT_Roboto_Regular, fontSize: 14.0, text: str.strChargeTax)
-        self.lblFreeTax.configureLable(textColor: UIColor.background, fontName: GlobalMainConstants.APP_FONT_Roboto_Regular, fontSize: 14.0, text: str.strTaxFree)
+        self.lblTax.configureLable(textColor: LightTheme.text, fontName: GlobalMainConstants.APP_FONT_Roboto_Regular, fontSize: 14.0, text: str.strChargeTax)
+        self.lblFreeTax.configureLable(textColor: LightTheme.text, fontName: GlobalMainConstants.APP_FONT_Roboto_Regular, fontSize: 14.0, text: str.strTaxFree)
 
     }
     

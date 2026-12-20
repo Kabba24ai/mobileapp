@@ -170,11 +170,11 @@ final class CustomerCallWizardViewController: UIViewController {
             content.widthAnchor.constraint(equalTo: scrollView.frameLayoutGuide.widthAnchor, constant: -40),
         ])
 
-        style(stepLabel, font: GlobalMainConstants.APP_FONT_Roboto_Medium, size: 13, color: .secondaryText)
+        style(stepLabel, font: GlobalMainConstants.APP_FONT_Roboto_Medium, size: 13, color: LightTheme.teal)
         stepLabel.accessibilityIdentifier = "callWizard.step"
-        style(headingLabel, font: GlobalMainConstants.APP_FONT_Roboto_Bold, size: 22, color: .secondary)
+        style(headingLabel, font: GlobalMainConstants.APP_FONT_Roboto_Bold, size: 22, color: LightTheme.text)
         headingLabel.accessibilityIdentifier = "callWizard.title"
-        style(hintLabel, font: GlobalMainConstants.APP_FONT_Roboto_Regular, size: 15, color: .primary)
+        style(hintLabel, font: GlobalMainConstants.APP_FONT_Roboto_Regular, size: 15, color: LightTheme.secondaryText)
         hintLabel.accessibilityIdentifier = "callWizard.hint"
 
         style(addressLabel, font: GlobalMainConstants.APP_FONT_Roboto_Bold, size: 24, color: .primary)
@@ -189,9 +189,9 @@ final class CustomerCallWizardViewController: UIViewController {
 
         noteField.font = SetTheFont(fontName: GlobalMainConstants.APP_FONT_Roboto_Regular, size: 16)
         noteField.textColor = .primary
-        noteField.backgroundColor = .clear
+        noteField.backgroundColor = LightTheme.card
         noteField.layer.borderWidth = 1
-        noteField.layer.borderColor = UIColor.secondary.cgColor
+        noteField.layer.borderColor = LightTheme.inputBorder.cgColor
         noteField.layer.cornerRadius = 8
         noteField.textContainerInset = UIEdgeInsets(top: 10, left: 8, bottom: 10, right: 8)
         noteField.accessibilityIdentifier = "callWizard.note"
@@ -202,15 +202,15 @@ final class CustomerCallWizardViewController: UIViewController {
         noteHintLabel.text = "Describe the unloading situation (required for Other)."
 
         primaryButton.titleLabel?.font = SetTheFont(fontName: GlobalMainConstants.APP_FONT_Roboto_Medium, size: 17)
-        primaryButton.setTitleColor(.background, for: .normal)
-        primaryButton.setTitleColor(.background.withAlphaComponent(0.6), for: .disabled)
+        primaryButton.setTitleColor(.white, for: .normal)
+        primaryButton.setTitleColor(LightTheme.disabledText, for: .disabled)
         primaryButton.layer.cornerRadius = 12
         primaryButton.heightAnchor.constraint(equalToConstant: 52).isActive = true
         primaryButton.accessibilityIdentifier = "callWizard.primary"
         primaryButton.addTarget(self, action: #selector(primaryTapped), for: .touchUpInside)
     }
 
-    /// The Driver Checklist's phone, in the address card: the cyan call icon and the number in
+    /// The Driver Checklist's phone, in the address card: the call icon and the number in
     /// bold, one button over both (at least 44 pt tall) — not the whole width of the card.
     private func buildPhoneRow() {
         phoneIcon.image = UIImage(named: "icon_call")?.withRenderingMode(.alwaysTemplate)
@@ -274,8 +274,9 @@ final class CustomerCallWizardViewController: UIViewController {
         stack.spacing = 8
         stack.isLayoutMarginsRelativeArrangement = true
         stack.layoutMargins = UIEdgeInsets(top: 16, left: 16, bottom: 16, right: 16)
+        stack.backgroundColor = LightTheme.card
         stack.layer.borderWidth = 1
-        stack.layer.borderColor = UIColor.secondary.cgColor
+        stack.layer.borderColor = LightTheme.divider.cgColor
         stack.layer.cornerRadius = 12
         return stack
     }
@@ -327,7 +328,6 @@ final class CustomerCallWizardViewController: UIViewController {
                 button.titleLabel?.numberOfLines = 0
                 button.setTitleColor(.primary, for: .normal)
                 button.contentHorizontalAlignment = .left
-                button.tintColor = .primary
                 button.accessibilityIdentifier = "callWizard.situation.\(code)"
                 button.accessibilityLabel = title
                 button.heightAnchor.constraint(greaterThanOrEqualToConstant: 44).isActive = true
@@ -356,6 +356,7 @@ final class CustomerCallWizardViewController: UIViewController {
         for (button, choice) in zip(choiceButtons, UnloadingSituation.choices) {
             let selected = choice.code == selectedChoice
             button.setImage(UIImage(systemName: selected ? "checkmark.circle.fill" : "circle"), for: .normal)
+            button.tintColor = selected ? LightTheme.confirm : LightTheme.secondaryText
         }
         let isOther = selectedChoice == UnloadingSituation.otherCode
         noteField.isHidden = !isOther
@@ -369,7 +370,7 @@ final class CustomerCallWizardViewController: UIViewController {
         case .unloading: enabled = draftUnloading?.isValid == true
         }
         primaryButton.isEnabled = enabled
-        primaryButton.backgroundColor = enabled ? hexStringToUIColor(hex: "3DDC6E") : .darkGray
+        primaryButton.backgroundColor = enabled ? LightTheme.confirm : LightTheme.disabledBackground
     }
 
     // MARK: - Actions

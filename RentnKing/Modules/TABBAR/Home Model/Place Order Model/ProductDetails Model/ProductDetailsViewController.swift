@@ -193,7 +193,7 @@ class ProductDetailsViewController: UIViewController, UIGestureRecognizerDelegat
 
       
         //SET VIEW
-        self.viewPrice.backgroundColor = .secondaryTextView
+        self.viewPrice.backgroundColor = LightTheme.teal
         self.viewPrice.viewCorneRadius(radius: 5.0, isRound: false)
        
         self.viewSelectDate.backgroundColor = .clear
@@ -236,7 +236,7 @@ class ProductDetailsViewController: UIViewController, UIGestureRecognizerDelegat
 
         //SET CART VIEW
         self.con_AddCart.constant = manageWidth(size: 45.0)
-        self.viewAddCart.backgroundColor = .secondaryTextView
+        self.viewAddCart.backgroundColor = LightTheme.teal
         imgColor(imgColor: self.imgAddCart, colorHex: .backgroundView)
         
         //SET FONT

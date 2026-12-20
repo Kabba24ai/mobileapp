@@ -84,7 +84,7 @@ final class EquipmentAuditFormViewController: UIViewController, UITextFieldDeleg
     func inSheet() -> UINavigationController {
         let nav = UINavigationController(rootViewController: self)
         nav.modalPresentationStyle = .pageSheet
-        nav.overrideUserInterfaceStyle = .dark
+        nav.overrideUserInterfaceStyle = .light
         nav.isModalInPresentation = true
         return nav
     }
@@ -177,7 +177,7 @@ final class EquipmentAuditFormViewController: UIViewController, UITextFieldDeleg
         stack.addArrangedSubview(group)
     }
 
-    private static let fieldBackground = UIColor(red: 0x14 / 255.0, green: 0x1C / 255.0, blue: 0x26 / 255.0, alpha: 1)
+    private static let fieldBackground = LightTheme.card
 
     /// Plain text: the unit, what Kabba shows, what will happen.
     func addInfo(_ text: String, size: CGFloat = 13, bold: Bool = false, color: UIColor? = nil, id: String? = nil) {
@@ -249,7 +249,7 @@ final class EquipmentAuditFormViewController: UIViewController, UITextFieldDeleg
             view.layer.cornerRadius = 6
             view.layer.borderWidth = 1
             view.layer.borderColor = Palette.border.cgColor
-            view.keyboardAppearance = .dark
+            view.keyboardAppearance = .light
             view.isScrollEnabled = false
             view.text = value
             view.textContainerInset = UIEdgeInsets(top: 8, left: 6, bottom: 8, right: 6)
@@ -269,7 +269,7 @@ final class EquipmentAuditFormViewController: UIViewController, UITextFieldDeleg
             field.borderStyle = .roundedRect
             field.backgroundColor = Self.fieldBackground
             field.textColor = Palette.ink
-            field.keyboardAppearance = .dark
+            field.keyboardAppearance = .light
             field.delegate = self
             field.returnKeyType = .done
             field.accessibilityIdentifier = "equipmentAudit.form.\(key)"
@@ -439,7 +439,7 @@ final class EquipmentAuditDateSheet: UIViewController {
     func inSheet() -> UINavigationController {
         let nav = UINavigationController(rootViewController: self)
         nav.modalPresentationStyle = .pageSheet
-        nav.overrideUserInterfaceStyle = .dark
+        nav.overrideUserInterfaceStyle = .light
         if let sheet = nav.sheetPresentationController { sheet.detents = [.medium(), .large()] }
         return nav
     }
@@ -483,7 +483,7 @@ final class EquipmentAuditDateSheet: UIViewController {
 
 extension EquipmentAuditFormViewController {
 
-    private static let red = UIColor(red: 0xC2 / 255.0, green: 0x41 / 255.0, blue: 0x0C / 255.0, alpha: 1)
+    private static let red = LightTheme.danger
 
     private static func people(_ people: [EquipmentAuditPerson], me: Int?) -> [EquipmentAuditFormChoice] {
         var list = people
@@ -535,7 +535,7 @@ extension EquipmentAuditFormViewController {
         form.addInfo("\(row.equipment.name) · \(row.equipment.equipmentId)", size: 16, bold: true)
         form.addInfo("Kabba shows: \(row.system.label)\nVerified By: \(verifiedBy.name ?? "")")
         form.addInfo("If it is not where Kabba shows it, it is recorded as Verified — Discrepancy. Nothing in Kabba changes — location, status, rental and billing stay as they are. Move it in Equipment if it should be moved.",
-                     color: UIColor(red: 0xF5 / 255.0, green: 0xC5 / 255.0, blue: 0x18 / 255.0, alpha: 1), id: "equipmentAudit.form.notice")
+                     color: LightTone.amber.foreground, id: "equipmentAudit.form.notice")
         form.addWhereFound(place: place, storeId: storeId, stores: board.stores, options: board.options, methodTitle: "How Was This Established?")
         form.addText("notes", "Notes", multiline: true)
         form.confirmation = (code: "DISCREPANCY_CONFIRMATION_REQUIRED", button: "Record as Verified — Discrepancy")

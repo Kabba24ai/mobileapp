@@ -1757,7 +1757,7 @@
                                                     </constraints>
                                                 </view>
                                             </subviews>
-                                            <color key="backgroundColor" name="primary"/>
+                                            <color key="backgroundColor" name="background"/>
                                             <constraints>
                                                 <constraint firstItem="bBi-9E-h5c" firstAttribute="leading" secondItem="dC3-Nz-xwH" secondAttribute="leading" id="1Rm-5g-1xH"/>
                                                 <constraint firstAttribute="bottom" secondItem="bBi-9E-h5c" secondAttribute="bottom" id="9bO-iT-dXh"/>
@@ -1767,7 +1767,7 @@
                                                 <constraint firstItem="SMI-vG-d3B" firstAttribute="top" secondItem="dC3-Nz-xwH" secondAttribute="top" constant="16" id="fIF-O3-BZV"/>
                                             </constraints>
                                         </tableViewCellContentView>
-                                        <color key="backgroundColor" name="primary"/>
+                                        <color key="backgroundColor" name="background"/>
                                         <connections>
                                             <outlet property="lblName" destination="SMI-vG-d3B" id="ndi-sO-kaY"/>
                                         </connections>
@@ -1780,7 +1780,7 @@
                             </tableView>
                         </subviews>
                         <viewLayoutGuide key="safeArea" id="Dmd-rb-Ccx"/>
-                        <color key="backgroundColor" name="primary"/>
+                        <color key="backgroundColor" name="background"/>
                         <constraints>
                             <constraint firstItem="Dmd-rb-Ccx" firstAttribute="trailing" secondItem="JJQ-cy-C0o" secondAttribute="trailing" id="Vwg-FW-RbZ"/>
                             <constraint firstItem="JJQ-cy-C0o" firstAttribute="top" secondItem="Dmd-rb-Ccx" secondAttribute="top" id="p1x-RY-6vv"/>

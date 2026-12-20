@@ -87,7 +87,7 @@ class FilterViewController: UIViewController, UIGestureRecognizerDelegate {
     
     
     override func viewWillAppear(_ animated: Bool) {
-        self.view.backgroundColor = .background
+        self.view.backgroundColor = LightTheme.text
         
         //SET TO VIEW CONSTANT
         conTopView.constant = self.view.bounds.size.height;
@@ -124,7 +124,7 @@ class FilterViewController: UIViewController, UIGestureRecognizerDelegate {
         //VIEW RADIUS
         viewItemMenu.layer.masksToBounds = true
         viewItemMenu.layer.cornerRadius = 20.0
-        self.viewItemMenu.backgroundColor = .primary
+        self.viewItemMenu.backgroundColor = LightTheme.card
 
         //SET VIEW CONSTANT
         conHeightView.constant = view.bounds.size.height - 50 - (topSpacing + safeAreaTopPadding)
@@ -134,11 +134,11 @@ class FilterViewController: UIViewController, UIGestureRecognizerDelegate {
     func setView(){
         
         //SET FONT
-        self.lblTitle.configureLable(textColor: UIColor.background, fontName: GlobalMainConstants.APP_FONT_Roboto_Bold, fontSize: 20.0, text: "Select Filter")
+        self.lblTitle.configureLable(textColor: LightTheme.text, fontName: GlobalMainConstants.APP_FONT_Roboto_Bold, fontSize: 20.0, text: "Select Filter")
         self.lblTitle.textAlignment = .center
         
-        self.btnCancel.configureLable(bgColour: .clear, textColor: .background, fontName: GlobalMainConstants.APP_FONT_Roboto_Regular, fontSize: 18.0, text: "Cancel")
-        self.btnDone.configureLable(bgColour: .clear, textColor: .background, fontName: GlobalMainConstants.APP_FONT_Roboto_Regular, fontSize: 18.0, text: "Apply")
+        self.btnCancel.configureLable(bgColour: .clear, textColor: LightTheme.teal, fontName: GlobalMainConstants.APP_FONT_Roboto_Regular, fontSize: 18.0, text: "Cancel")
+        self.btnDone.configureLable(bgColour: .clear, textColor: LightTheme.teal, fontName: GlobalMainConstants.APP_FONT_Roboto_Regular, fontSize: 18.0, text: "Apply")
         
         //SET VIEW
         self.setSelectFilterViews(select: self.selectFilterIndex)
@@ -152,47 +152,47 @@ class FilterViewController: UIViewController, UIGestureRecognizerDelegate {
         self.viewType.backgroundColor = .clear
         self.viewPastOrder.backgroundColor = .clear
 
-        self.lblCaregory.configureLable(textColor: .background, fontName: GlobalMainConstants.APP_FONT_Roboto_Bold, fontSize: 14.0, text: "Category")
+        self.lblCaregory.configureLable(textColor: LightTheme.text, fontName: GlobalMainConstants.APP_FONT_Roboto_Bold, fontSize: 14.0, text: "Category")
         self.lblCaregory.textAlignment = .center
 
-        self.lblStatus.configureLable(textColor: .background, fontName: GlobalMainConstants.APP_FONT_Roboto_Bold, fontSize: 14.0, text: "Status")
+        self.lblStatus.configureLable(textColor: LightTheme.text, fontName: GlobalMainConstants.APP_FONT_Roboto_Bold, fontSize: 14.0, text: "Status")
         self.lblStatus.textAlignment = .center
 
-        self.lblPaymentType.configureLable(textColor: .background, fontName: GlobalMainConstants.APP_FONT_Roboto_Bold, fontSize: 14.0, text: "Payment Type")
+        self.lblPaymentType.configureLable(textColor: LightTheme.text, fontName: GlobalMainConstants.APP_FONT_Roboto_Bold, fontSize: 14.0, text: "Payment Type")
         self.lblPaymentType.textAlignment = .center
 
-        self.lblType.configureLable(textColor: .background, fontName: GlobalMainConstants.APP_FONT_Roboto_Bold, fontSize: 14.0, text: "Status")
+        self.lblType.configureLable(textColor: LightTheme.text, fontName: GlobalMainConstants.APP_FONT_Roboto_Bold, fontSize: 14.0, text: "Status")
         self.lblType.textAlignment = .center
 
-        self.lblNotificationType.configureLable(textColor: .background, fontName: GlobalMainConstants.APP_FONT_Roboto_Bold, fontSize: 14.0, text: "Notification")
+        self.lblNotificationType.configureLable(textColor: LightTheme.text, fontName: GlobalMainConstants.APP_FONT_Roboto_Bold, fontSize: 14.0, text: "Notification")
         self.lblNotificationType.textAlignment = .center
 
-        self.lblPastOrder.configureLable(textColor: .background, fontName: GlobalMainConstants.APP_FONT_Roboto_Bold, fontSize: 14.0, text: "Past Orders")
+        self.lblPastOrder.configureLable(textColor: LightTheme.text, fontName: GlobalMainConstants.APP_FONT_Roboto_Bold, fontSize: 14.0, text: "Past Orders")
         self.lblPastOrder.textAlignment = .center
 
         if select == 1{
-            self.viewCaregory.backgroundColor = .background
-            self.lblCaregory.textColor = .primary
+            self.viewCaregory.backgroundColor = LightTheme.teal
+            self.lblCaregory.textColor = LightTheme.card
         }
         else if select == 2{
-            self.viewStatus.backgroundColor = .background
-            self.lblStatus.textColor = .primary
+            self.viewStatus.backgroundColor = LightTheme.teal
+            self.lblStatus.textColor = LightTheme.card
         }
         else if select == 3{
-            self.viewPaymentType.backgroundColor = .background
-            self.lblPaymentType.textColor = .primary
+            self.viewPaymentType.backgroundColor = LightTheme.teal
+            self.lblPaymentType.textColor = LightTheme.card
         }
         else if select == 4{
-            self.viewType.backgroundColor = .background
-            self.lblType.textColor = .primary
+            self.viewType.backgroundColor = LightTheme.teal
+            self.lblType.textColor = LightTheme.card
         }
         else if select == 5{
-            self.viewNotificationType.backgroundColor = .background
-            self.lblNotificationType.textColor = .primary
+            self.viewNotificationType.backgroundColor = LightTheme.teal
+            self.lblNotificationType.textColor = LightTheme.card
         }
         else if select == 6{
-            self.viewPastOrder.backgroundColor = .background
-            self.lblPastOrder.textColor = .primary
+            self.viewPastOrder.backgroundColor = LightTheme.teal
+            self.lblPastOrder.textColor = LightTheme.card
         }
         
         //CHECK TYPE
@@ -375,48 +375,48 @@ extension FilterViewController : UITableViewDelegate, UITableViewDataSource{
             //SET FONT
             cell.imgTag.image = UIImage(named: "icon_RadioUnSelect")
             if self.selectFilterIndex == 1{
-                cell.lblName.configureLable(textColor: UIColor.background, fontName: GlobalMainConstants.APP_FONT_Roboto_Regular, fontSize: 16.0, text: self.arrCategorys[indexPath.row].name?.capitalized ?? "")
+                cell.lblName.configureLable(textColor: LightTheme.text, fontName: GlobalMainConstants.APP_FONT_Roboto_Regular, fontSize: 16.0, text: self.arrCategorys[indexPath.row].name?.capitalized ?? "")
                 
                 if self.selectCategoryID == self.arrCategorys[indexPath.row].id ?? 0{
                     cell.imgTag.image = UIImage(named: "icon_RadioSelect")
                 }
             }
             else if self.selectFilterIndex == 2{
-                cell.lblName.configureLable(textColor: UIColor.background, fontName: GlobalMainConstants.APP_FONT_Roboto_Regular, fontSize: 16.0, text: self.arrStatus[indexPath.row].capitalized)
+                cell.lblName.configureLable(textColor: LightTheme.text, fontName: GlobalMainConstants.APP_FONT_Roboto_Regular, fontSize: 16.0, text: self.arrStatus[indexPath.row].capitalized)
                 
                 if self.selectStatus.lowercased() == self.arrStatus[indexPath.row].lowercased(){
                     cell.imgTag.image = UIImage(named: "icon_RadioSelect")
                 }
             }
             else if self.selectFilterIndex == 3{
-                cell.lblName.configureLable(textColor: UIColor.background, fontName: GlobalMainConstants.APP_FONT_Roboto_Regular, fontSize: 16.0, text: self.arrPaymentMethos[indexPath.row].capitalized)
+                cell.lblName.configureLable(textColor: LightTheme.text, fontName: GlobalMainConstants.APP_FONT_Roboto_Regular, fontSize: 16.0, text: self.arrPaymentMethos[indexPath.row].capitalized)
                 
                 if self.selectPaymentType.lowercased() == self.arrPaymentMethos[indexPath.row].lowercased(){
                     cell.imgTag.image = UIImage(named: "icon_RadioSelect")
                 }
             }
             else if self.selectFilterIndex == 4{
-                cell.lblName.configureLable(textColor: UIColor.background, fontName: GlobalMainConstants.APP_FONT_Roboto_Regular, fontSize: 16.0, text: self.arrScheduleStatus[indexPath.row] .capitalized)
+                cell.lblName.configureLable(textColor: LightTheme.text, fontName: GlobalMainConstants.APP_FONT_Roboto_Regular, fontSize: 16.0, text: self.arrScheduleStatus[indexPath.row] .capitalized)
                 
                 if self.selectType.lowercased() == self.arrScheduleStatus[indexPath.row].lowercased(){
                     cell.imgTag.image = UIImage(named: "icon_RadioSelect")
                 }
             }
             else if self.selectFilterIndex == 5{
-                cell.lblName.configureLable(textColor: UIColor.background, fontName: GlobalMainConstants.APP_FONT_Roboto_Regular, fontSize: 16.0, text: self.arrNotification[indexPath.row] .capitalized)
+                cell.lblName.configureLable(textColor: LightTheme.text, fontName: GlobalMainConstants.APP_FONT_Roboto_Regular, fontSize: 16.0, text: self.arrNotification[indexPath.row] .capitalized)
                 
                 if self.selectNotificationType.lowercased() == self.arrNotification[indexPath.row].lowercased(){
                     cell.imgTag.image = UIImage(named: "icon_RadioSelect")
                 }
             }
             else if self.selectFilterIndex == 6{
-                cell.lblName.configureLable(textColor: UIColor.background, fontName: GlobalMainConstants.APP_FONT_Roboto_Regular, fontSize: 16.0, text: self.arrPastOrder[indexPath.row] .capitalized)
+                cell.lblName.configureLable(textColor: LightTheme.text, fontName: GlobalMainConstants.APP_FONT_Roboto_Regular, fontSize: 16.0, text: self.arrPastOrder[indexPath.row] .capitalized)
                 
                 if self.strPastSelect.lowercased() == self.arrPastOrder[indexPath.row].lowercased(){
                     cell.imgTag.image = UIImage(named: "icon_RadioSelect")
                 }
             }
-            imgColor(imgColor: cell.imgTag, colorHex: .background)
+            imgColor(imgColor: cell.imgTag, colorHex: LightTheme.teal)
             return cell
         }
     

@@ -38,7 +38,10 @@ class SplashViewController: UIViewController {
     override func viewWillAppear(_ animated: Bool) {
 
         //SET VIEW
-        self.view.backgroundColor = .background
+        // The same dark page as the launch screen: the logo picture is dark, so the start does not flash.
+        self.view.backgroundColor = SplashViewController.launchBackground
+        self.objIndicator.color = .white
+        LightChrome.enterDark(self)
 
         //SET PORTRAIT MODE
         AppUtility.PortraitMode()
@@ -51,7 +54,16 @@ class SplashViewController: UIViewController {
     }
     
     
+    /// LaunchScreen.storyboard's page color.
+    static let launchBackground = UIColor(red: 1.0 / 255.0, green: 0, blue: 15.0 / 255.0, alpha: 1)
+
+    override func viewWillDisappear(_ animated: Bool) {
+        super.viewWillDisappear(animated)
+        LightChrome.leaveDark(self)
+    }
+
     func moveToHomeScreen(){
+        LightChrome.leaveDark(self)
         self.objIndicator.stopAnimating()
         
         if UserDefaults.standard.user != nil && UserDefaults.standard.accessToken != nil && UserDefaults.standard.baseURL != nil && UserDefaults.standard.baseURL != ""{

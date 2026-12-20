@@ -49,7 +49,7 @@ final class SupplierDetailViewController: UIViewController, UIGestureRecognizerD
         super.viewDidLoad()
         view.backgroundColor = Palette.page
         view.accessibilityIdentifier = "suppliers.detail"
-        overrideUserInterfaceStyle = .dark
+        overrideUserInterfaceStyle = .light
 
         scroll.translatesAutoresizingMaskIntoConstraints = false
         scroll.alwaysBounceVertical = true
@@ -202,7 +202,7 @@ final class SupplierDetailViewController: UIViewController, UIGestureRecognizerD
         card.spacing = 12
         card.isLayoutMarginsRelativeArrangement = true
         card.layoutMargins = UIEdgeInsets(top: 12, left: 14, bottom: 12, right: 14)
-        card.backgroundColor = UIColor(red: 0x14 / 255.0, green: 0x1C / 255.0, blue: 0x26 / 255.0, alpha: 1)
+        card.backgroundColor = LightTheme.card
         card.layer.cornerRadius = 12
         card.layer.borderWidth = 1
         card.layer.borderColor = Palette.border.cgColor

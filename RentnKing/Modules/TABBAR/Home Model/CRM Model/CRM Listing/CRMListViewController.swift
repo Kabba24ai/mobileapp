@@ -54,7 +54,7 @@ class CRMListViewController: UIViewController , UIGestureRecognizerDelegate {
         
                 
         
-        self.txtSearch.configureText(bgColour: UIColor.clear, textColor: .secondary, fontName: GlobalMainConstants.APP_FONT_Roboto_Regular, fontSize: 16.0, text: "", placeholder: str.strSearch)
+        self.txtSearch.configureText(bgColour: UIColor.clear, textColor: .primary, fontName: GlobalMainConstants.APP_FONT_Roboto_Regular, fontSize: 16.0, text: "", placeholder: str.strSearch)
         self.txtSearch.clearButtonMode = .whileEditing
         self.txtSearch.text = ""
         if let clearButton = txtSearch.value(forKey: "_clearButton") as? UIButton{
@@ -62,7 +62,7 @@ class CRMListViewController: UIViewController , UIGestureRecognizerDelegate {
             // Set the template image copy as the button image
             clearButton.setImage(templateImage, for: .normal)
             // Finally, set the image color
-            clearButton.tintColor = .gray
+            clearButton.tintColor = LightTheme.secondaryText
         }
 
         
@@ -187,9 +187,7 @@ class CRMListViewController: UIViewController , UIGestureRecognizerDelegate {
         self.objSearchIndicator.stopAnimating()
         
         //SET THE VIEW
-        self.viewSearch.backgroundColor = .clear
-        self.viewSearch.viewBorderCorneRadius(borderColour: .secondary)
-        self.viewSearch.viewCorneRadius(radius: 10.0, isRound: false)
+        self.viewSearch.lightSearchField()
         imgColor(imgColor: self.imgSearch, colorHex: .secondary)
         
         
@@ -316,6 +314,16 @@ class CustomerListCell : UITableViewCell{
     @IBOutlet weak var lblTag: UILabel!
 
     
+    /// The phone icons are white pictures (made for the old dark page): shown in teal on the light page.
+    override func awakeFromNib() {
+        super.awakeFromNib()
+        for stack in [self.objCustomerPhone, self.objCompanyPhone] {
+            for case let icon as UIImageView in stack?.arrangedSubviews ?? [] {
+                imgColor(imgColor: icon, colorHex: LightTheme.teal)
+            }
+        }
+    }
+
     func getAnimableSubviews() -> [UIView] {
         return [UIView](getAllSubviews())
     }
