@@ -148,10 +148,12 @@ final class LightLook1034UITests: XCTestCase {
         sleep(5)
         leaveMaps(app)
         shoot("\(tag)-on-my-way")
-        let arrived = text(app, "Arrived")
+        // The green button's own words (a clear button lies over them): exactly "Arrived".
+        let arrived = app.staticTexts.matching(NSPredicate(format: "label == 'Arrived'")).firstMatch
         XCTAssertTrue(arrived.exists, "the On My Way screen offers Arrived")
         arrived.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
         sleep(5)
+        XCTAssertTrue(element(app, "orderDetails.checklist.delivery").waitForExistence(timeout: 20), "Arrived opens the order")
         shoot("\(tag)b-arrived-order")
     }
 
