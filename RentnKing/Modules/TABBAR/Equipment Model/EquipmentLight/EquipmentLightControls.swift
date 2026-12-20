@@ -21,8 +21,14 @@ final class LightBadge: UIView {
         setContentHuggingPriority(.required, for: .horizontal)
         label.text = text
         label.textColor = tone.foreground
+        // Grows with the text size up to 16 pt, then stays whole: a status is never cut off.
+        label.font = LightFont.font(11, .bold, maximum: LightBadge.largest)
+        label.setContentCompressionResistancePriority(.required, for: .horizontal)
+        setContentCompressionResistancePriority(.required, for: .horizontal)
         backgroundColor = tone.background
     }
+
+    static let largest: CGFloat = 16
 
     required init?(coder: NSCoder) { fatalError("init(coder:) is not used") }
 

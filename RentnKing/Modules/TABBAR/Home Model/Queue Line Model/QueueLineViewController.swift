@@ -901,7 +901,9 @@ final class QueueLineViewController: UIViewController, UIGestureRecognizerDelega
         button.item = item
         button.setTitle(text, for: .normal)
         button.setTitleColor(Palette.amber, for: .normal)
-        button.titleLabel?.font = LightFont.font(11, .bold)
+        button.titleLabel?.font = LightFont.font(11, .bold, maximum: LightBadge.largest)
+        button.titleLabel?.adjustsFontForContentSizeCategory = true
+        button.setContentCompressionResistancePriority(.required, for: .horizontal)
         button.contentEdgeInsets = UIEdgeInsets(top: 4, left: 7, bottom: 4, right: 7)
         button.layer.cornerRadius = 4
         button.backgroundColor = LightTone.amber.background

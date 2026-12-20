@@ -212,6 +212,14 @@ final class LightDesignHostedTests: XCTestCase {
         XCTAssertEqual(header.actionButton.configuration?.title, "Start Return")
     }
 
+    /// Found on an iPhone SE at the largest text size: "Mai…Hold" on Queue Line.
+    func testABadgeGrowsWithTheTextButStaysWhole() {
+        let biggest = UITraitCollection(preferredContentSizeCategory: .accessibilityExtraExtraExtraLarge)
+        XCTAssertLessThanOrEqual(LightFont.font(11, .bold, maximum: LightBadge.largest, traits: biggest).pointSize, LightBadge.largest)
+        let badge = LightBadge("Maint. Hold", tone: .amber)
+        XCTAssertEqual(badge.contentCompressionResistancePriority(for: .horizontal), .required, "a name beside it gives way, not the status")
+    }
+
     /// Found on an iPhone SE at the largest text size: the phone number was cut off ("(555) 010-01…").
     func testAtTheLargestTextThePhoneNumberWrapsInsteadOfBeingCutOff() throws {
         guard #available(iOS 17.0, *) else { throw XCTSkip("trait overrides need iOS 17") }
