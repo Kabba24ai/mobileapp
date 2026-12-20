@@ -3,13 +3,21 @@
 **For Gary.** One short session that replaces running the separate lists in `docs/checklist-media` and `docs/stuck-records` one after the other. It covers what a simulator cannot show: the real camera, video, a weak signal, and iOS closing the app. Claude runs the test server on the Mac, watches it, and says when to go on.
 
 **Safety**
-1. Before anything else, open the current Kabba app and look at Settings › Sync. It must say **All synced**. If it does not, stop: that work has to reach Kabba first.
-2. Delete the current Kabba app from this phone. The test version needs an empty start, so it can never use your real sign-in. You get the normal app back from the App Store afterwards.
+1. The Kabba app you use every day stays on the phone, with its sign-in, its waiting records and its files. Do not delete it and do not update it for this test.
+2. Claude installs a second app beside it, named **Kabba TEST**. It has its own id, storage and sign-in, and it talks only to a test server on this Mac. Open that one for every step below.
 3. Never sign in by hand. If you see the Login screen, stop and tell Claude.
 4. "Offline" means Airplane Mode on **and** Wi-Fi off.
 5. All orders, people and machines are invented.
 
 **Stop the release** if a photo, video or answer disappears, if the app asks for a video that was already filmed and confirmed, if a delivery can finish without its video, if a record is sent again and again, or if the app crashes.
+
+## 0. Videos of every length (orders 92031 to 92036) — Claude drives the phone
+The phone is unlocked, Auto-Lock is set to Never, and it lies beside the Mac. `VideoLengthsDeviceUITests` does the tapping; nobody has to touch it.
+- [ ] Films 5, 10, 20 and 30 seconds with the camera and sends them. Claude compares size, checksum and length of what Kabba stored with what left the phone.
+- [ ] Plays every stored file on this iPhone from start to end. Each has to end by itself at its full length.
+- [ ] Opens a stored video inside the app and watches it to the end.
+- [ ] 60 and 120 seconds go through Damages (the order screen records 30 seconds at most).
+- [ ] The test server stops in the middle of an upload and comes back: the video arrives once, complete.
 
 ## 1. Normal delivery and return (order 92005)
 - [ ] Assembly Review: confirm the machine. Delivery checklist: answer, sign, record a **20-second video** with sound. Complete the delivery.
@@ -26,7 +34,7 @@
 - [ ] Go online. It reaches **All synced** by itself.
 
 ## 4. Weak signal, app closed during the upload (order 92004)
-- [ ] Wi-Fi off, mobile data on, in a spot with one bar (or Settings › Developer › Network Link Conditioner › Very Bad Network). Record a **2-minute** video.
+- [ ] Wi-Fi off, mobile data on, in a spot with one bar (or Settings › Developer › Network Link Conditioner › Very Bad Network). Record a **30-second** video.
 - [ ] Lock the phone while it uploads, then close the app. Wait 5 minutes. Open it.
 - [ ] No second video is asked for, and it finishes by itself. Switch Network Link Conditioner off.
 
@@ -47,10 +55,11 @@
 - [ ] On Rental Ready, enter machine hours and save. Claude confirms the number in Kabba. Enter a lower number: the app asks you to confirm.
 
 ## Afterwards
-- [ ] Claude closes the test server. Delete the test version and install Kabba from the App Store again.
+- [ ] Claude stops the test server. Delete **Kabba TEST** (only that one) from the phone.
 
 | Part | Result | Notes |
 |---|---|---|
+| 0 | | |
 | 1 | | |
 | 2 | | |
 | 3 | | |

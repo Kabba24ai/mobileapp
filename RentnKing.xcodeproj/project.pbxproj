@@ -619,6 +619,7 @@
 		5A8100000000000000000011 /* SupplierDirectoryHostedTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A8100000000000000000010 /* SupplierDirectoryHostedTests.swift */; };
 		5A8100000000000000000021 /* SupplierDirectoryUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A8100000000000000000020 /* SupplierDirectoryUITests.swift */; };
 		5A8200000000000000000002 /* CustomerSiteVideoSyncUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A8200000000000000000001 /* CustomerSiteVideoSyncUITests.swift */; };
+		5A9C00000000000000000102 /* VideoLengthsDeviceUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A9C00000000000000000101 /* VideoLengthsDeviceUITests.swift */; };
 		5A8200000000000000000004 /* SupplierDirectoryDeviceAcceptanceUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A8200000000000000000003 /* SupplierDirectoryDeviceAcceptanceUITests.swift */; };
 		5A8300000000000000000002 /* OrderOpening.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A8300000000000000000001 /* OrderOpening.swift */; };
 		5A8300000000000000000003 /* OrderOpening.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A8300000000000000000001 /* OrderOpening.swift */; };
@@ -1203,6 +1204,7 @@
 		5A8100000000000000000010 /* SupplierDirectoryHostedTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SupplierDirectoryHostedTests.swift; sourceTree = "<group>"; };
 		5A8100000000000000000020 /* SupplierDirectoryUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SupplierDirectoryUITests.swift; sourceTree = "<group>"; };
 		5A8200000000000000000001 /* CustomerSiteVideoSyncUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CustomerSiteVideoSyncUITests.swift; sourceTree = "<group>"; };
+		5A9C00000000000000000101 /* VideoLengthsDeviceUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VideoLengthsDeviceUITests.swift; sourceTree = "<group>"; };
 		5A8200000000000000000003 /* SupplierDirectoryDeviceAcceptanceUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SupplierDirectoryDeviceAcceptanceUITests.swift; sourceTree = "<group>"; };
 		5A8300000000000000000001 /* OrderOpening.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OrderOpening.swift; sourceTree = "<group>"; };
 		5A8300000000000000000004 /* OrderDetailsEntry.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OrderDetailsEntry.swift; sourceTree = "<group>"; };
@@ -2505,6 +2507,7 @@
 				5A5CFADE0000000000000090 /* ReleaseSmokeUITests.swift */,
 				5A8100000000000000000020 /* SupplierDirectoryUITests.swift */,
 				5A8200000000000000000001 /* CustomerSiteVideoSyncUITests.swift */,
+				5A9C00000000000000000101 /* VideoLengthsDeviceUITests.swift */,
 				5A8200000000000000000003 /* SupplierDirectoryDeviceAcceptanceUITests.swift */,
 				5A8300000000000000000010 /* OrderNotificationEntryUITests.swift */,
 				5A840000000000000000000E /* HomeTilesUITests.swift */,
@@ -3643,6 +3646,7 @@
 				5A5CFADE0000000000000091 /* ReleaseSmokeUITests.swift in Sources */,
 				5A8100000000000000000021 /* SupplierDirectoryUITests.swift in Sources */,
 				5A8200000000000000000002 /* CustomerSiteVideoSyncUITests.swift in Sources */,
+				5A9C00000000000000000102 /* VideoLengthsDeviceUITests.swift in Sources */,
 				5A8200000000000000000004 /* SupplierDirectoryDeviceAcceptanceUITests.swift in Sources */,
 				5A8300000000000000000011 /* OrderNotificationEntryUITests.swift in Sources */,
 				5A840000000000000000000F /* HomeTilesUITests.swift in Sources */,
