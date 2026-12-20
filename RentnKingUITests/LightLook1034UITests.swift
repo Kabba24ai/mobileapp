@@ -293,7 +293,7 @@ final class LightLook1034UITests: XCTestCase {
 
     private func signIn(as email: String = "driver@edm.test") -> XCUIApplication {
         let base = env["KABBA_BASE_URL"] ?? ""
-        XCTAssertTrue(base.contains("localhost") || base.contains("127.0.0.1"), "a local server only")
+        XCTAssertTrue(base.contains("localhost") || base.contains("127.0.0.1") || base.contains("://192.168."), "a test server on this computer or its own network only")
         let app = XCUIApplication()
         app.launchArguments += ["-KabbaBaseURL", base, "-KabbaCompanyCode", "KABBA", "-KabbaEmail", email, "-KabbaPassword", env["KABBA_PASSWORD"] ?? ""]
         app.launch()

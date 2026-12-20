@@ -188,6 +188,28 @@ final class LightDesignHostedTests: XCTestCase {
         XCTAssertEqual(header.actionButton.configuration?.title, "Start Return")
     }
 
+    /// Found on an iPhone SE at the largest text size: the phone number was cut off ("(555) 010-01…").
+    func testAtTheLargestTextThePhoneNumberWrapsInsteadOfBeingCutOff() throws {
+        guard #available(iOS 17.0, *) else { throw XCTSkip("trait overrides need iOS 17") }
+        let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 375, height: 667))
+        let header = DispatchJobHeader(hasAction: true)
+        header.frame = CGRect(x: 0, y: 0, width: 343, height: 600)
+        window.addSubview(header)
+        window.isHidden = false
+        defer { window.isHidden = true }
+        header.show(DispatchJobPresentation(row: try row(delivery: true), hasSavedProgress: false), showsOrderNumber: true)
+
+        window.traitOverrides.preferredContentSizeCategory = .accessibilityExtraExtraExtraLarge
+        window.layoutIfNeeded(); header.layoutIfNeeded()
+        XCTAssertEqual(header.phoneButton.configuration?.titleLineBreakMode, .byWordWrapping)
+        XCTAssertEqual(header.driverButton.configuration?.titleLineBreakMode, .byWordWrapping)
+        XCTAssertEqual(header.phoneButton.configuration?.title, "(865) 555-0142", "the whole number")
+
+        window.traitOverrides.preferredContentSizeCategory = .large
+        window.layoutIfNeeded(); header.layoutIfNeeded()
+        XCTAssertEqual(header.phoneButton.configuration?.titleLineBreakMode, .byTruncatingTail, "beside the name, as before")
+    }
+
     /// Looking at the way is not leaving.
     func testDirectionsRecordNothing() throws {
         let vc = DispatchListViewController()

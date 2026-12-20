@@ -254,6 +254,10 @@ final class DispatchJobHeader: UIView {
         }
         buttons.axis = stacked ? .vertical : .horizontal
         buttons.alignment = stacked ? .fill : .center
+        // On its own line the phone number and the driver wrap instead of being cut off.
+        for button in [driverButton, phoneButton] {
+            button.configuration?.titleLineBreakMode = stacked ? .byWordWrapping : .byTruncatingTail
+        }
     }
 
     override func traitCollectionDidChange(_ previous: UITraitCollection?) {
