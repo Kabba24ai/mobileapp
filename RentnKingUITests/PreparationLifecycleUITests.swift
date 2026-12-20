@@ -1562,9 +1562,9 @@ final class PreparationLifecycleUITests: XCTestCase {
         backToReview(app)
         usleep(2_500_000)
         XCTAssertEqual(reviewLabel(app, "assembly.\(qlaMS).stage"), "Staged")
-        XCTAssertEqual(reviewLabel(app, "assembly.\(qlaTR).stage"), "Pending", "the bundle child was not staged by the master's Save")
+        XCTAssertEqual(reviewLabel(app, "assembly.\(qlaTR).stage"), "Awaiting Staging", "the bundle child was not staged by the master's Save")
         XCTAssertEqual(progressLine(app), "1 of 2 items staged")
-        XCTAssertEqual(groupStage(app), "Pending")
+        XCTAssertEqual(groupStage(app), "Awaiting Staging")
         shootToDisk("d-review-partial-staged")
 
         // Reversal: the XL bucket turns out to be missing → the master returns to Pending (locally NOW, then server).
@@ -1574,7 +1574,7 @@ final class PreparationLifecycleUITests: XCTestCase {
         reverse.tap()
         usleep(1_000_000)
         XCTAssertEqual(reviewValue(app, "assembly.\(qlaMS).option.POPT-ITM-MS-XL48.available"), "not confirmed")
-        XCTAssertEqual(reviewLabel(app, "assembly.\(qlaMS).stage"), "Pending")
+        XCTAssertEqual(reviewLabel(app, "assembly.\(qlaMS).stage"), "Awaiting Staging")
         XCTAssertEqual(gateLabel(app), "STOP · 4 of 5 confirmed")
         XCTAssertEqual(progressLine(app), "0 of 2 items staged")
         shootToDisk("d-review-reversed")
@@ -1583,14 +1583,14 @@ final class PreparationLifecycleUITests: XCTestCase {
         tapUpdate(app, anchor: "9304")                      // fresh server read
         XCTAssertTrue(reviewIsOpen(app))
         usleep(3_000_000)
-        XCTAssertEqual(reviewLabel(app, "assembly.\(qlaMS).stage"), "Pending", "the server unstaged it too")
+        XCTAssertEqual(reviewLabel(app, "assembly.\(qlaMS).stage"), "Awaiting Staging", "the server unstaged it too")
         XCTAssertTrue(reviewLabel(app, "assembly.\(qlaMS).option.POPT-ITM-MS-XL48.state").hasPrefix("Not Available"), "the reversal stands after the server round trip")
 
         // Confirmed again: still Pending — only the explicit Save restages.
         confirm(app, "assembly.\(qlaMS).option.POPT-ITM-MS-XL48")
         XCTAssertEqual(gateLabel(app), "GO · All 5 confirmed")
         sleep(4)
-        XCTAssertEqual(reviewLabel(app, "assembly.\(qlaMS).stage"), "Pending", "confirming is a prerequisite, never a staging trigger")
+        XCTAssertEqual(reviewLabel(app, "assembly.\(qlaMS).stage"), "Awaiting Staging", "confirming is a prerequisite, never a staging trigger")
         continueFromReview(app, memberUid: qlaMS)
         expectOnChecklist(app, unit: "QLA-MS1", name: "Mini Skid Steer Unit")
         fillChecklist(app, hourFields: 2, expectSelects: 6)   // server-prefilled: usually a no-op
@@ -1598,7 +1598,7 @@ final class PreparationLifecycleUITests: XCTestCase {
         backToReview(app)
         usleep(2_500_000)
         XCTAssertEqual(reviewLabel(app, "assembly.\(qlaMS).stage"), "Staged")
-        XCTAssertEqual(reviewLabel(app, "assembly.\(qlaTR).stage"), "Pending")
+        XCTAssertEqual(reviewLabel(app, "assembly.\(qlaTR).stage"), "Awaiting Staging")
         shootToDisk("d-review-restaged")
     }
 

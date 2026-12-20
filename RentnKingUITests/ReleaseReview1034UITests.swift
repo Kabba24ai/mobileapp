@@ -225,7 +225,7 @@ final class ReleaseReview1034UITests: XCTestCase {
         let card = app.cells.containing(NSPredicate(format: "label == %@", cards[index])).firstMatch
         for _ in 0..<10 where !(card.exists && card.isHittable) { app.swipeUp(); usleep(600_000) }
         XCTAssertTrue(card.exists, "no Dispatch card \(cards[index])")
-        let start = card.staticTexts["Start Delivery"].firstMatch
+        let start = card.buttons["dispatch.job.start"].firstMatch   // Start or Resume
         (start.exists ? start : card).tap()
         XCTAssertTrue(element(app, "orderDetails.checklist.delivery").waitForExistence(timeout: 30), "the order opens at the customer's site")
         sleep(2)
@@ -315,7 +315,7 @@ final class ReleaseReview1034UITests: XCTestCase {
     }
 
     private func toDispatch(_ app: XCUIApplication) {
-        for _ in 0..<5 where !element(app, "orderDetails.checklist.delivery").exists && app.cells.staticTexts["Start Delivery"].firstMatch.exists == false { back(app) }
+        for _ in 0..<5 where !element(app, "orderDetails.checklist.delivery").exists && app.cells.buttons["dispatch.job.start"].firstMatch.exists == false { back(app) }
         if element(app, "orderDetails.checklist.delivery").exists { back(app) }
         sleep(2)
     }

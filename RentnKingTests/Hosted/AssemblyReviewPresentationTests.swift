@@ -171,7 +171,7 @@ final class AssemblyReviewPresentationTests: XCTestCase {
         XCTAssertEqual(unconfirmed.backgroundColor, .clear, "unconfirmed = hollow Available")
         XCTAssertEqual(unconfirmed.accessibilityValue, "not confirmed")
         XCTAssertEqual(view(vc, "assembly.OP-EXC.option.POPT-NOBKT.icon")?.accessibilityLabel, "Not confirmed")
-        XCTAssertEqual((view(vc, "assembly.OP-EXC.option.POPT-NOBKT.icon") as? UIImageView)?.tintColor, UIColor.redText, "a red X")
+        XCTAssertEqual((view(vc, "assembly.OP-EXC.option.POPT-NOBKT.icon") as? UIImageView)?.tintColor, LightTheme.danger, "a red X")
         XCTAssertEqual(label(vc, "assembly.OP-EXC.option.POPT-NOBKT.state") ?? "", "", "an unconfirmed option carries no helper copy — the red X and Available say it")
 
         let confirmed = view(vc, "assembly.OP-SKID.option.POPT-TOOTH.available") as! UIButton
@@ -179,7 +179,7 @@ final class AssemblyReviewPresentationTests: XCTestCase {
         XCTAssertNotEqual(confirmed.backgroundColor, .clear, "confirmed = filled Available")
         XCTAssertEqual(confirmed.accessibilityValue, "confirmed")
         XCTAssertEqual(view(vc, "assembly.OP-SKID.option.POPT-TOOTH.icon")?.accessibilityLabel, "Confirmed")
-        XCTAssertNotEqual((view(vc, "assembly.OP-SKID.option.POPT-TOOTH.icon") as? UIImageView)?.tintColor, UIColor.redText, "a green check")
+        XCTAssertEqual((view(vc, "assembly.OP-SKID.option.POPT-TOOTH.icon") as? UIImageView)?.tintColor, LightTheme.confirm, "a green check")
 
         // A reversal (Not Available) reads as unconfirmed: X + hollow, and says why.
         let reversed = view(vc, "assembly.OP-EXC.option.POPT-24.available") as! UIButton
@@ -223,7 +223,7 @@ final class AssemblyReviewPresentationTests: XCTestCase {
                        "skid unit + Toothed Bucket + excavator unit confirmed; No Bucket, 24 Inch and the rake's unit not")
         XCTAssertEqual(label(stop, "assemblyReview.group.\(key)"), "Assembly · 3 items")
         XCTAssertEqual(label(stop, "assemblyReview.group.\(key).progress"), "1 of 3 items staged")
-        XCTAssertEqual((view(stop, "assemblyReview.group.\(key).stage") as? UILabel)?.text, "Pending", "one Pending member keeps the assembly Pending")
+        XCTAssertEqual((view(stop, "assemblyReview.group.\(key).stage") as? UILabel)?.text, "Awaiting Staging", "one pending member keeps the assembly pending")
         for uid in ["OP-SKID", "OP-EXC", "OP-RAKE"] {
             let button = view(stop, "assembly.\(uid).continue") as! UIButton
             XCTAssertFalse(button.isEnabled, "\(uid): no checklist may open while the assembly is STOP")
@@ -239,7 +239,7 @@ final class AssemblyReviewPresentationTests: XCTestCase {
         for uid in ["OP-SKID", "OP-CUT"] {
             let button = view(go, "assembly.\(uid).continue") as! UIButton
             XCTAssertTrue(button.isEnabled)
-            XCTAssertEqual(button.backgroundColor, UIColor.secondary, "\(uid): the established filled cyan primary action at GO")
+            XCTAssertEqual(button.backgroundColor, LightTheme.teal, "\(uid): the filled teal primary action at GO")
             XCTAssertEqual(button.accessibilityValue, "enabled")
         }
         XCTAssertEqual(label(go, "assembly.OP-CUT.dependency"), "Goes with Skid Steer")
@@ -841,16 +841,17 @@ final class AssemblyReviewPresentationTests: XCTestCase {
         }
     }
 
-    func testInTransitReadsBlackOnTheLightBlueBadgeAndEquipmentDeliveredIsUnchanged() throws {
+    func testInTransitIsTheTealBadgeAndEquipmentDeliveredTheGreyOne() throws {
         let envelope = try review(groups: [[Spec(uid: "OP-T", name: "Skid Steer", options: [], unitState: "available", stage: "in_transit")],
                                            [Spec(uid: "OP-D", name: "Boom Lift", options: [], unitState: "available", stage: "equipment_delivered")]])
         let vc = loaded(envelope)
         for id in ["assemblyReview.group.QLA-OP-T.stage", "assembly.OP-T.stage"] {
             let style = badgeStyle(vc, id)
-            XCTAssertEqual(style.text, .black, "\(id): black text")
-            XCTAssertEqual(style.background, UIColor.secondary, "\(id): the light-blue badge itself is unchanged")
+            XCTAssertEqual(style.text, LightTone.teal.foreground, id)
+            XCTAssertEqual(style.background, LightTone.teal.background, id)
         }
-        XCTAssertEqual(badgeStyle(vc, "assembly.OP-D.stage").text, .white, "Equipment Delivered keeps its styling")
+        XCTAssertEqual(badgeStyle(vc, "assembly.OP-D.stage").text, LightTone.grey.foreground)
+        XCTAssertEqual(badgeStyle(vc, "assembly.OP-D.stage").background, LightTone.grey.background)
     }
 
     func testUnconfirmedRowsShowNoHelperCopyWhileEverythingElseAboutThemIsUnchanged() throws {

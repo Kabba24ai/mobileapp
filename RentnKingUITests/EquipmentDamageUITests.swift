@@ -419,14 +419,13 @@ final class EquipmentDamageUITests: XCTestCase {
         shoot(app, "83-dispatch")
         let known = app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'Known damage'")).firstMatch
         XCTAssertTrue(known.waitForExistence(timeout: 10), "the row of the machine that comes back names its damage")
-        tap(app.buttons.matching(NSPredicate(format: "label CONTAINS 'Start Return'")).firstMatch.exists
-            ? app.buttons.matching(NSPredicate(format: "label CONTAINS 'Start Return'")).firstMatch : app.staticTexts["Start Return"].firstMatch)
+        tap(app.buttons.matching(NSPredicate(format: "label ENDSWITH ' Return'")).firstMatch)     // Start or Resume
         sleep(4)
         shoot(app, "84-dispatch-details")
         XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'Known damage'")).firstMatch.exists, "the checklist names it too")
         back(app)
         sleep(2)
-        tap(app.staticTexts["Start Delivery"].firstMatch)
+        tap(app.buttons.matching(NSPredicate(format: "label ENDSWITH ' Delivery'")).firstMatch)
         sleep(4)
         shoot(app, "85-delivery-checklist")
     }
@@ -438,7 +437,7 @@ final class EquipmentDamageUITests: XCTestCase {
         let app = signIn(as: "driver@edm.test")
         tap(app.buttons["home.dispatch"])
         sleep(6)
-        tap(app.staticTexts.matching(identifier: "Start Delivery").element(boundBy: 1))
+        tap(app.buttons.matching(NSPredicate(format: "label ENDSWITH ' Delivery'")).element(boundBy: 1))
         let confirm = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'assembly.' AND identifier ENDSWITH '.unit.available'")).firstMatch
         tap(confirm)
         sleep(2)

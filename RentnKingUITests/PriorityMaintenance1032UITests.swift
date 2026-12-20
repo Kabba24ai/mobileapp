@@ -207,7 +207,7 @@ final class PriorityMaintenance1032UITests: XCTestCase {
         for _ in 0..<10 where !(card.exists && card.isHittable) { app.swipeUp(); usleep(600_000) }
         if !card.exists { dump(app, "no-card-\(customer)") }
         XCTAssertTrue(card.exists, "a Dispatch card for \(customer)")
-        let button = card.staticTexts[start].firstMatch
+        let button = card.buttons[start].firstMatch
         (button.exists ? button : card).tap()
     }
 
