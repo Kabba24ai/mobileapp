@@ -27,7 +27,7 @@ final class CombinedManualDispatchUITests: XCTestCase {
         let env = ProcessInfo.processInfo.environment
         base = env["KABBA_BASE_URL"] ?? ""
         email = env["KABBA_EMAIL"] ?? "driver@combined.local"
-        password = env["KABBA_PASSWORD"] ?? "combined-pass-123"
+        password = env["KABBA_PASSWORD"] ?? ""
     }
 
     private func text(_ app: XCUIApplication, containing fragment: String) -> XCUIElement {

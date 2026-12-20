@@ -36,6 +36,36 @@ enum QueueLineTransportPresentation {
     }
 }
 
+/// The machine's status on a card, as Kabba has it now (2026-12-20). Until 1.0.33 every machine
+/// that was not on Maint. Hold read "Available", also a rented or a damaged one.
+///
+/// Tells, never decides: assigning, staging, double booking and dispatch follow Kabba's rules
+/// whatever is shown here.
+enum QueueLineUnitStatus: String, CaseIterable {
+    case available, rented, maintenance, damaged
+
+    /// Nil when Kabba did not say, or says something this app does not know: nothing is claimed then.
+    static func of(_ equipment: QueueLineEquipment?) -> QueueLineUnitStatus? {
+        guard let equipment else { return nil }
+        if let status = equipment.status, !status.isEmpty { return QueueLineUnitStatus(rawValue: status.lowercased()) }
+        return allCases.first { $0.word == equipment.status_label }
+    }
+
+    /// Kabba's own words for it (EquipmentCurrentStatus).
+    var word: String {
+        switch self {
+        case .available: return "Available"
+        case .rented: return "Rented"
+        case .maintenance: return "Maint. Hold"
+        case .damaged: return "Damaged"
+        }
+    }
+
+    func label(_ equipment: QueueLineEquipment) -> String {
+        equipment.status_label.flatMap { $0.isEmpty ? nil : $0 } ?? word
+    }
+}
+
 /// The ONE action on a Pending / Staged card: Update → the main Delivery Checklist.
 ///
 /// Solid (high-emphasis) by default. `beginLoading()` flips it to a hollow,

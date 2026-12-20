@@ -158,8 +158,9 @@ final class SyncRecordReviewViewController: UIViewController {
     private func stateLine(_ op: SyncOperation, _ review: SyncRecordReview) -> String {
         switch op.state {
         case .needsAttention:
+            if MediaIntegrity.isBroken(op), let why = review.explanation { return "Needs Attention — \(why.headline)" }
             return review.problem == .parkedOnPhone ? "Needs Attention — this phone could not send it" : "Needs Attention — Kabba refused this record"
-        case .synced:         return "Synced with Kabba"
+        case .synced:         return MediaIntegrity.isVerified(op) ? "Stored in Kabba — its copy was checked and is complete" : "Synced with Kabba"
         case .superseded:     return "Retired — kept as history"
         case .pending, .syncing: return SyncStatusRowText.status(op, review)
         }

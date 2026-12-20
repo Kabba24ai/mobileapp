@@ -32,7 +32,7 @@ final class PriorityMaintenance1032UITests: XCTestCase {
         let env = ProcessInfo.processInfo.environment
         base = env["KABBA_BASE_URL"] ?? ""
         email = env["KABBA_EMAIL"] ?? "driver@pm1032.local"
-        password = env["KABBA_PASSWORD"] ?? "pm1032-pass-123"
+        password = env["KABBA_PASSWORD"] ?? ""
     }
 
     // MARK: - Pickup delivery instructions

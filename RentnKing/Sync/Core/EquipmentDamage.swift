@@ -298,6 +298,8 @@ struct DamageMedia: Codable, Equatable {
     let thumbnailUrl: String?
     let requiresSignIn: Bool?
     let byteSize: Int64?
+    /// Of the stored file. Nil from a Kabba that does not say it.
+    var sha256: String? = nil
     let width: Int?
     let height: Int?
     let durationSeconds: Double?
@@ -880,7 +882,8 @@ enum DamageWords {
         return "\(EquipmentMode.damages.title) (\(open))"
     }
 
-    /// How far a record from this phone is. "Received" only after Kabba confirmed it.
+    /// How far a record from this phone is. "Received" only after Kabba confirmed it, "Stored"
+    /// for a photo or video only when its stored copy is the same file.
     static func state(_ status: DamageSyncItem.Status) -> String {
         switch status {
         case .waiting: return "Waiting to send"
@@ -888,6 +891,7 @@ enum DamageWords {
         case .failed: return "Not sent yet"
         case .needsAttention: return "Needs you"
         case .received: return "Received"
+        case .stored: return "Stored in Kabba"
         }
     }
 
@@ -895,7 +899,7 @@ enum DamageWords {
     static func why(_ status: DamageSyncItem.Status) -> String? {
         switch status {
         case .failed(let reason), .needsAttention(let reason): return reason
-        case .waiting, .uploading, .received: return nil
+        case .waiting, .uploading, .received, .stored: return nil
         }
     }
 

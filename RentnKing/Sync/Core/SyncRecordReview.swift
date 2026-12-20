@@ -76,6 +76,7 @@ enum SyncKabbaKnowledge: Equatable {
     case uncertain
 
     static func of(_ op: SyncOperation) -> SyncKabbaKnowledge {
+        if op.attempts.lastErrorCode == MediaIntegrity.notTheSame { return .uncertain }
         if op.state == .needsAttention {
             guard let status = op.attempts.lastStatusCode else { return .notReceived }
             return status >= 500 ? .uncertain : .refused     // an error inside Kabba refuses nothing
@@ -161,6 +162,7 @@ enum SyncRejectionCatalog {
         }
 
         let code = rawCode?.trimmingCharacters(in: .whitespacesAndNewlines).uppercased() ?? ""
+        if let broken = MediaIntegrity.explain(code: code, takeAgain: "on the order") { return broken }
         let usual = "Open the order to check what Kabba has now. If the work is already recorded there, this copy can be removed."
 
         switch code {

@@ -35,7 +35,7 @@ final class AssemblyDeliveryInstructionsUITests: XCTestCase {
         let env = ProcessInfo.processInfo.environment
         base = env["KABBA_BASE_URL"] ?? ""
         email = env["KABBA_EMAIL"] ?? "driver@instructions.local"
-        password = env["KABBA_PASSWORD"] ?? "instructions-pass-123"
+        password = env["KABBA_PASSWORD"] ?? ""
     }
 
     func testV1_instructionsAreAtTheTopOfTheAssemblyReview() {

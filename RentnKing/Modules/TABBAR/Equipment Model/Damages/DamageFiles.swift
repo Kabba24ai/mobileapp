@@ -79,6 +79,8 @@ final class DamageFileLoader: NSObject, URLSessionDownloadDelegate {
 
     private struct Waiting {
         let name: String
+        /// The original is compared with what Kabba says about it. A small picture is not described.
+        let original: DamageMedia?
         let progress: ((Double) -> Void)?
         let done: (Result<URL, APIError>) -> Void
     }
@@ -132,7 +134,8 @@ final class DamageFileLoader: NSObject, URLSessionDownloadDelegate {
             return job
         }
         let task = session.downloadTask(with: request)
-        waiting[task.taskIdentifier] = Waiting(name: Self.name(media, thumbnail: thumbnail && media.thumbnailUrl != nil), progress: progress) { result in
+        let isSmall = thumbnail && media.thumbnailUrl != nil
+        waiting[task.taskIdentifier] = Waiting(name: Self.name(media, thumbnail: isSmall), original: isSmall ? nil : media, progress: progress) { result in
             if !job.isCancelled { done(result) }
         }
         job.task = task
@@ -151,6 +154,10 @@ final class DamageFileLoader: NSObject, URLSessionDownloadDelegate {
         guard (200..<300).contains(http.statusCode) else {
             let error = APIErrorClassifier.classify(statusCode: http.statusCode, body: try? Data(contentsOf: location))
             return job.done(.failure(error))
+        }
+        // Part of a file is never kept: it would look like all of it (2026-12-20).
+        if let original = job.original, !MediaIntegrity.isWhole(location, byteSize: original.byteSize, sha256: original.sha256) {
+            return job.done(.failure(APIError(kind: .transport, message: "The file did not arrive completely. Try again.", transport: .connectionLost)))
         }
         guard let target = DamageCache.url(job.name) else { return job.done(.failure(APIError(kind: .invalidRequest, message: "Sign in first."))) }
         do {

@@ -660,9 +660,11 @@ enum SyncStatusRowText {
         case .rejected:
             return "Kabba refused this · " + (review.explanation?.headline ?? "needs review")
         case .parkedOnPhone:
-            return "Needs attention · this phone could not send it"
+            return "Needs attention · " + (MediaIntegrity.isBroken(op) ? review.explanation?.headline ?? "the file is damaged" : "this phone could not send it")
         case .waiting:
-            return op.state == .syncing ? "Sending now…" : "Waiting to send"
+            guard op.state == .syncing else { return "Waiting to send" }
+            guard let part = SyncBackgroundUploader.shared.progress(of: op.id) else { return "Sending now…" }
+            return part >= 1 ? "Sent · Kabba is checking it" : "Sending · \(Int(part * 100))%"
         case .waitingForConnection:
             return "Waiting for a connection · sends automatically"
         case .temporaryFailure:
@@ -672,7 +674,8 @@ enum SyncStatusRowText {
             return op.attempts.lastDisposition == .waitForAppUpdate ? "Paused until the app is updated" : "Paused until you sign in"
         case .none:
             if op.state == .superseded { return "Retired" + (op.supersession.map { " · \($0.summary)" } ?? "") }
-            return "Synced · \(SyncStatusFormat.relative(op.acknowledgment?.acknowledgedAt))"
+            // Kabba read its stored copy back and it is the file this phone had.
+            return (MediaIntegrity.isVerified(op) ? "Stored in Kabba, checked" : "Synced") + " · \(SyncStatusFormat.relative(op.acknowledgment?.acknowledgedAt))"
         }
     }
 }

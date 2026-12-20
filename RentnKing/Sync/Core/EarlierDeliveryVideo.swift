@@ -90,7 +90,7 @@ enum EarlierDeliveryVideos {
     /// one: Kabba does not have the file, so it can never be used for another machine.
     private static func isSavedVideo(_ op: SyncOperation) -> Bool {
         op.type == EffectiveFieldState.deliveryMediaType
-            && [.pending, .syncing, .synced].contains(op.state)
+            && [.pending, .syncing, .synced].contains(op.state) && !MediaIntegrity.isBroken(op)
             && op.assets.contains { $0.mimeType.hasPrefix("video/") }
     }
 
@@ -196,9 +196,9 @@ enum EarlierDeliveryVideoOperation {
     /// record and reason (SyncRejectionCatalog explains those).
     static func explanation(of operation: SyncOperation) -> SyncRejectionExplanation? {
         guard operation.type == EffectiveFieldState.deliveryVideoConfirmType,
-              ["EQUIPMENT_ASSIGNMENT_CONFLICT", "MEDIA_ASSOCIATION_INVALID"].contains(operation.attempts.lastErrorCode ?? "") else { return nil }
+              ["EQUIPMENT_ASSIGNMENT_CONFLICT", "MEDIA_ASSOCIATION_INVALID", MediaIntegrity.incomplete].contains(operation.attempts.lastErrorCode ?? "") else { return nil }
         return .init(headline: "The earlier video could not be used",
-                     detail: "The machine on the order changed again, the checklist was started over, or Kabba does not have that video.",
+                     detail: "The machine on the order changed again, the checklist was started over, or Kabba does not have all of that video.",
                      advice: "Record a delivery video of the machine that is on the order now, then remove this copy.",
                      retryMayHelp: false)
     }

@@ -79,7 +79,7 @@ struct DamagePhoneRecords {
         case .waiting, .failed: return .amber
         case .uploading: return .blue
         case .needsAttention: return .red
-        case .received: return .green
+        case .received, .stored: return .green
         }
     }
 }

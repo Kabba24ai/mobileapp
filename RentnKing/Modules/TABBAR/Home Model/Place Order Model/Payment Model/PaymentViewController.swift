@@ -430,17 +430,6 @@ class PaymentViewController: UIViewController, UIGestureRecognizerDelegate {
 
         //SET VIEW
         self.setHeader()
-        
-        
-#if DEBUG
-        self.txtFirstName.text = "jigar"
-        self.txtLastName.text = "khatri"
-        self.txtEmail.text = "khatri_\(randomNumber(length: 5))@gmail.com"
-        self.txtPhone.text = "(123) 123-1231"
-        self.txtAddress.text = "sdfsdfsdfsdf"
-        self.txtCity.text = "sdfsd"
-        self.txtZipCode.text = "1123d"
-#endif
     }
 }
 

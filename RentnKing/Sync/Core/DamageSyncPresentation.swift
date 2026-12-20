@@ -39,6 +39,8 @@ enum DamageRejectionCatalog {
                          retryMayHelp: false)
         }
 
+        if let broken = MediaIntegrity.explain(code: code, takeAgain: "and add it to the same damage") { return broken }
+
         switch code {
         case "DAMAGE_MANAGEMENT_OFF":
             return .init(headline: "Damage Management is switched off",
@@ -177,6 +179,8 @@ struct DamageSyncItem: Equatable, Identifiable {
         case needsAttention(String)
         /// Kabba confirmed it.
         case received
+        /// And confirmed by checksum that its stored copy is this file.
+        case stored
     }
 
     /// client_report_id, client_media_id or client_part_id.
@@ -214,7 +218,7 @@ struct DamageSyncItem: Equatable, Identifiable {
     /// A file that needs another report: its own was refused or removed, or its damage is closed.
     let needsAnotherReport: Bool
 
-    var isReceived: Bool { status == .received }
+    var isReceived: Bool { status == .received || status == .stored }
 }
 
 enum DamageSyncOverview {
@@ -290,7 +294,7 @@ enum DamageSyncOverview {
     static func status(of op: SyncOperation, refusedParent: SyncOperation?, pause: SyncPause, progress: (String) -> Double?) -> DamageSyncItem.Status {
         switch op.state {
         case .synced:
-            return .received
+            return MediaIntegrity.isVerified(op) ? .stored : .received
         case .superseded:
             return .needsAttention("This record was retired.")   // no damage record ever is
         case .syncing:

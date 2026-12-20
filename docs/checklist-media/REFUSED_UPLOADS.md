@@ -1,28 +1,36 @@
-# Refused uploads count as done on the phone
+# Refused uploads: which ones count on the phone
 
-Known behavior, not changed in 1.0.34. Gary asked on 2026-12-20 to document it and leave it alone for now.
+Documented on 2026-12-20, then corrected for broken files the same day (Gary: "Correct any behavior that allows a corrupt or incomplete video to be treated as successfully stored, while preserving legitimate checklist recovery workflows").
 
-## What happens
-A driver records the delivery video (or the return media, or a checklist). Kabba refuses it for good, and the record moves to **Needs your attention** in Settings › Sync.
+## The rule since 1.0.34
+Kabba can refuse a photo or video for good. The record then moves to **Needs your attention** in Settings › Sync. What happens to the requirement depends on why:
 
-The phone still counts that requirement as done:
-- Order Details does not ask for another video.
-- The driver can complete the leg. The app shows its sync warning in place of the success message.
-- The record stays on the phone with its file until someone uses **Try Again** or removes it. Kabba lists it under Mobile Sync Issues when the phone can report it.
+| Why | Counts as done? | What the app says |
+|---|---|---|
+| **The file is broken**: the video stops before its end, the file is gone from the phone or changed, or Kabba's copy is not the same file | **No**, in no state, also after Try Again until Kabba has it complete | "The video is not complete · record it again" |
+| **Something about the order**: deleted, reassigned, not allowed, a server rule | Yes, as before | "Video saved on this phone · office review needed" |
 
-So an order can be completed while Kabba holds no video for it. The only traces are the phone's record and the Mobile Sync Issue.
+In both cases the record and its file stay on the phone until a person removes them.
 
-## Why it was built this way
-The driver did the work, and an upload the server refused is the office's problem to sort out. Asking for the same video again at the customer's site would not fix a server refusal. The rule dates from 2026-09-11 (`877782c`).
+## Why the second kind still counts
+The driver did the work, and an upload the server refused for a reason of the order is the office's problem. Asking for the same video again at the customer's site would not fix it. The rule dates from 2026-09-11 (`877782c`).
+
+So an order can still be completed while Kabba holds no video for it, for a reason of the order. The traces are the phone's record and the Mobile Sync Issue.
+
+## How a broken file is found
+1. **Recording and choosing** (`VideoPreparation`): the original has to be a whole file. The smaller copy made from it is checked: whole, as long as the original, readable to its last picture. The original is deleted only when the copy is safe in the sync queue.
+2. **Before sending** (`MediaIntegrity.facts`): the file is there, has the size and checksum it was saved with, and is a whole video.
+3. **After Kabba answered** (`MediaIntegrity.confirmed`): Kabba reads its stored copy back and answers with its size and checksum. The phone lets its file go only when they are its own. An older Kabba answers with the size alone, and that is compared.
 
 ## Where it lives
-- `LegCompletionRequirements.status(from:)` returns `satisfiedNeedsAttention` when a refused record is the only evidence.
-- `MediaRequirementPolicy.deliveryVideoSatisfied` accepts any record that is still on the phone, whatever its state.
-- `LegCompletionEvaluatorTests` holds both cases in place.
+- `EffectiveFieldState.countsAsDurableEvidence(_ op:)`: a broken file is never evidence. Used by `LegCompletionRequirements`, `MediaRequirementPolicy` and the delivery-video rules.
+- `LegCompletionRequirements.status(from:)` returns `satisfiedNeedsAttention` for a refusal of the second kind.
+- `LegCompletionEvaluatorTests` and `MediaIntegrityTests` hold both in place.
 
-## What 1.0.34 does change nearby
-- A refused record no longer holds back other records.
-- The question about an earlier video (`EarlierDeliveryVideo`) offers only a video Kabba really has or can still receive. A missing or refused video is never offered, so the normal requirement applies.
+## Nearby
+- A refused record does not hold back other records.
+- The question about an earlier video (`EarlierDeliveryVideo`) offers only a video Kabba has complete or can still receive. Kabba refuses to confirm one it does not have complete.
+- Terms & Conditions signatures already work the strict way: a refused signature never counts.
 
-## If it is changed later
-Decide first what the driver should do when Kabba refuses a video at the customer's site: record it again, or complete with a manager's override. Terms & Conditions signatures already work the strict way: a refused signature never counts.
+## If the second kind is ever changed
+Decide first what the driver should do when Kabba refuses a video at the customer's site: record it again, or complete with a manager's override.

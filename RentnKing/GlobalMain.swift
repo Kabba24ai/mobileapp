@@ -318,12 +318,12 @@ func removeNewLineToSpace(str_Value : String) -> String{
 
 
 //MARK: -- Inicator AND LOADING --
-func indicatorShow(){
+func indicatorShow(_ message: String = str.appLoading){
     KRProgressHUD
         .set(style: .custom(background:  UIColor.backgroundView ?? UIColor.blue, text: UIColor.white, icon: nil))
         .set(activityIndicatorViewColors: [UIColor.white])
         .set(font: SetTheFont(fontName: GlobalMainConstants.APP_FONT_Roboto_Bold, size: 20.0))
-        .show(withMessage: str.appLoading)
+        .show(withMessage: message)
 }
 
 func indicatorShowEmpty(){
