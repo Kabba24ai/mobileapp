@@ -46,12 +46,16 @@ enum AppReleaseCatalog {
     static let history: [AppRelease] = [
         // 1.0.34 (1022) — one release of mobile PRs #14 (machine hours), #15 (Equipment Damage
         // Management, light Rental Ready), #16 (sync: one failing record) and #17 (earlier
-        // delivery video), complete videos and the Queue Line status, on top of 1.0.33 (1021) as
+        // delivery video), complete videos, the Queue Line status and the light design, on top of 1.0.33 (1021) as
         // released 2026-12-08. Text follows the owner's release instructions of 2026-12-20.
         AppRelease(version: "1.0.34", notes: [
             "New Equipment Damage Management: report damage, follow each machine's damage history and identify the parts it needs, with or without a connection (where your company has switched it on)",
             "Document equipment damage with photos and videos, and view them on the phone",
-            "Rental Ready has a new light design, with search by Equipment ID and filters for category, product and status",
+            "A new light design throughout the app, with the same colors for machine status everywhere: Available, Rented, Maint. Hold and Damaged",
+            "Dispatch: a separate Directions button shows the route without starting the job, and jobs you already started say Resume and In Progress",
+            "Schedule, Dispatch and Queue Line have compact filters, such as Truck, Store and All, or Today, Tomorrow and All",
+            "Orders show for delivery and return separately whether our truck or the customer transports the machine",
+            "Rental Ready: search by Equipment ID, and filters for category, product and status",
             "Machine hours you enter on Rental Ready are now saved. If a reading is lower than the last one, the app asks you to confirm it",
             "When the machine changes after you recorded the delivery video, the app asks whether that video shows the new machine instead of always asking for another one",
             "Photos and videos are checked for completeness before and after they are sent, and the app shows when each one is safely stored in Kabba",
