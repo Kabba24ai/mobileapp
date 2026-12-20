@@ -110,7 +110,9 @@ final class ReleaseReview1034UITests: XCTestCase {
         openOrder(app, card: 2)
         addVideo(app)
         sleep(6)
-        shoot("k1-refused-on-the-order")
+        openMediaAgain(app)
+        shoot("k1-refused-media-screen")
+        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'record it again'")).firstMatch.exists, "the media screen says so")
         toHome(app)
         openSync(app)
         sleep(2)
@@ -127,8 +129,9 @@ final class ReleaseReview1034UITests: XCTestCase {
         tap(app.tabBars.buttons.element(boundBy: 0))
         openOrder(app, card: 2)
         addVideo(app)
-        let stored = app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'stored in Kabba' OR label CONTAINS 'received by Kabba'")).firstMatch
-        _ = stored.waitForExistence(timeout: 20)
+        sleep(8)
+        openMediaAgain(app)
+        _ = app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'stored in Kabba'")).firstMatch.waitForExistence(timeout: 10)
         shoot("k4-recorded-again")
     }
 
@@ -298,6 +301,17 @@ final class ReleaseReview1034UITests: XCTestCase {
         sleep(3)
         tap(element(app, "checklist.submit"))
         tap(app.alerts.buttons["Yes"].firstMatch)
+    }
+
+    /// From wherever saving the video led to, back to the order and into its photos and videos.
+    private func openMediaAgain(_ app: XCUIApplication) {
+        for _ in 0..<3 where !element(app, "orderDetails.checklist.delivery").exists { back(app) }
+        XCTAssertTrue(element(app, "orderDetails.checklist.delivery").waitForExistence(timeout: 15), "the order")
+        let label = text(app, "Photo/Video Deliv")
+        for _ in 0..<8 where label.frame.maxY > app.frame.maxY - 100 { drag(app, by: -250); usleep(400_000) }
+        label.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+        XCTAssertTrue(app.staticTexts[machine].firstMatch.waitForExistence(timeout: 20))
+        sleep(3)
     }
 
     private func toDispatch(_ app: XCUIApplication) {
