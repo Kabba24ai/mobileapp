@@ -98,6 +98,30 @@ final class LightDesignHostedTests: XCTestCase {
         XCTAssertEqual(pill.buttons.map { $0.accessibilityTraits.contains(.selected) }, [false, true, false])
     }
 
+    /// Found in review: the old Queue Line tabs reloaded on every tap, also of the tab already shown.
+    func testTappingTheChosenOptionAgainIsReportedSeparately() {
+        let pill = LightPill([.init(title: "Pending"), .init(title: "Staged")])
+        var chosen: [Int] = [], again: [Int] = []
+        pill.onSelect = { chosen.append($0) }
+        pill.onReselect = { again.append($0) }
+        pill.select(0)
+        pill.button("Pending")?.sendActions(for: .touchUpInside)
+        pill.button("Staged")?.sendActions(for: .touchUpInside)
+        pill.button("Staged")?.sendActions(for: .touchUpInside)
+        XCTAssertEqual(chosen, [1])
+        XCTAssertEqual(again, [0, 1])
+    }
+
+    func testQueueLineReloadsWhenTheShownTabIsTappedAgain() {
+        let screen = QueueLineViewController()
+        _ = UINavigationController(rootViewController: screen)
+        screen.loadViewIfNeeded()
+        let before = screen.loadSerial
+        guard let pending = screen.view.lightPill(id: "queueLine.stage")?.button("Pending") else { return XCTFail("no stage pill") }
+        pending.sendActions(for: .touchUpInside)
+        XCTAssertEqual(screen.loadSerial, before + 1, "the list is loaded again")
+    }
+
     func testACompactPillStillTakesAFullFinger() {
         let pill = LightPill([.init(title: "Today"), .init(title: "All")], size: .compact)
         pill.frame = CGRect(x: 0, y: 0, width: 140, height: 36)
@@ -272,5 +296,13 @@ final class LightDesignHostedTests: XCTestCase {
         LightChrome.enterDark(camera)
         LightChrome.leaveDark(camera)
         XCTAssertEqual(styles, [.lightContent, .darkContent])
+    }
+}
+
+private extension UIView {
+    func lightPill(id: String) -> LightPill? {
+        if let pill = self as? LightPill, pill.accessibilityIdentifier == id { return pill }
+        for sub in subviews { if let hit = sub.lightPill(id: id) { return hit } }
+        return nil
     }
 }

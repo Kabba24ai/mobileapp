@@ -36,6 +36,8 @@ final class LightPill: UIView {
     private(set) var selectedIndex: Int?
     /// A person chose another option. Not called by `select`.
     var onSelect: ((Int) -> Void)?
+    /// A person tapped the option that is already chosen (Queue Line reloads then, as its tabs did).
+    var onReselect: ((Int) -> Void)?
 
     private(set) var buttons: [UIButton] = []
 
@@ -114,7 +116,7 @@ final class LightPill: UIView {
     }
 
     @objc private func pressed(_ button: UIButton) {
-        guard button.tag != selectedIndex else { return }
+        guard button.tag != selectedIndex else { onReselect?(button.tag); return }
         select(button.tag)
         UIAccessibility.post(notification: .layoutChanged, argument: button)
         onSelect?(button.tag)

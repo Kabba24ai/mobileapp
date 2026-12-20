@@ -685,7 +685,7 @@ extension ImageUploadViewController: UITableViewDelegate, UITableViewDataSource 
         viewHeader.backgroundColor = .clear
         
         let lbl = UILabel(frame: CGRect.init(x: 20, y: 12, width: self.tblView.frame.size.width - 40, height: 25))
-        lbl.textColor = .white
+        lbl.textColor = LightTheme.text
         lbl.text = self.objOrderDetail.arrProduct[section].product_name ?? ""
         if self.objOrderDetail.arrProduct[section].objProductData?.product_type == "Rental"{
             viewHeader.addSubview(lbl)

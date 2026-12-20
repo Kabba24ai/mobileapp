@@ -77,7 +77,7 @@ final class QueueLineViewController: UIViewController, UIGestureRecognizerDelega
     /// Shown only when this Kabba served its original list for All or Today Only.
     private let showNoticeLabel = UILabel()
     /// Only the newest load renders (Show switches start a new one).
-    private var loadSerial = 0
+    private(set) var loadSerial = 0
     /// The board's server read for a Show window (hosted tests inject; production calls the API).
     var queueLineRequest: ((QueueLineShowFilter, @escaping (Bool) -> Void) -> Void)?
 
@@ -612,6 +612,8 @@ final class QueueLineViewController: UIViewController, UIGestureRecognizerDelega
             self?.selectTab(index)
             self?.loadQueueLine()   // refresh the list from the API on each tab tap
         }
+        // The tab already shown, tapped again: refresh too (the old tabs did; the board has no pull-to-refresh).
+        stagePill.onReselect = { [weak self] _ in self?.loadQueueLine() }
         return stagePill
     }
 
