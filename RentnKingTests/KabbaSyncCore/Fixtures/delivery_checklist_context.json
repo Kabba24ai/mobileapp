@@ -165,6 +165,7 @@
             "blocked_reason": null,
             "delivery_video_present": false,
             "delivery_media_present": false,
+            "earlier_delivery_videos": [],
             "stage_blockers": [
                 {
                     "code": "unit_unconfirmed",

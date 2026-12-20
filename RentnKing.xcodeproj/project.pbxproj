@@ -9,6 +9,9 @@
 /* Begin PBXBuildFile section */
 		5A8000000000000000000005 /* CustomerSiteCompletionTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A8000000000000000000004 /* CustomerSiteCompletionTests.swift */; };
 		5A8000000000000000000003 /* CapturedMediaNotice.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A8000000000000000000001 /* CapturedMediaNotice.swift */; };
+		5A9B00000000000000000003 /* EarlierDeliveryVideo.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A9B00000000000000000001 /* EarlierDeliveryVideo.swift */; };
+		5A9B00000000000000000002 /* EarlierDeliveryVideo.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A9B00000000000000000001 /* EarlierDeliveryVideo.swift */; };
+		5A9B00000000000000000005 /* EarlierVideoQuestion.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A9B00000000000000000004 /* EarlierVideoQuestion.swift */; };
 		5A8000000000000000000002 /* CapturedMediaNotice.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A8000000000000000000001 /* CapturedMediaNotice.swift */; };
         5A5CBA7C0000000000000002 /* ChecklistBatchIsolationHostedTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A5CBA7C0000000000000001 /* ChecklistBatchIsolationHostedTests.swift */; };
         5A5CF0E10000000000000009 /* FuelDEFChecklistHostedTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A5CF0E10000000000000008 /* FuelDEFChecklistHostedTests.swift */; };
@@ -460,6 +463,7 @@
 		5A5F00000000000000000005 /* DeliveryWorkflowStageTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A5F00000000000000000004 /* DeliveryWorkflowStageTests.swift */; };
 		5A5F00000000000000000035 /* LoadMapAndGoDecisionTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A5F00000000000000000034 /* LoadMapAndGoDecisionTests.swift */; };
 		5A5F00000000000000000033 /* MediaRequirementPolicyTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A5F00000000000000000032 /* MediaRequirementPolicyTests.swift */; };
+		5A9B00000000000000000007 /* EarlierDeliveryVideoTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A9B00000000000000000006 /* EarlierDeliveryVideoTests.swift */; };
 		5A5F00000000000000000031 /* CustomerSiteRouterTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A5F00000000000000000030 /* CustomerSiteRouterTests.swift */; };
 		5A5F00000000000000000009 /* DriverChecklistContractTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A5F00000000000000000008 /* DriverChecklistContractTests.swift */; };
 		5A5F00000000000000000007 /* DriverChecklistGateTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A5F00000000000000000006 /* DriverChecklistGateTests.swift */; };
@@ -644,6 +648,8 @@
 /* Begin PBXFileReference section */
 		5A8000000000000000000004 /* CustomerSiteCompletionTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CustomerSiteCompletionTests.swift; sourceTree = "<group>"; };
 		5A8000000000000000000001 /* CapturedMediaNotice.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CapturedMediaNotice.swift; sourceTree = "<group>"; };
+		5A9B00000000000000000001 /* EarlierDeliveryVideo.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EarlierDeliveryVideo.swift; sourceTree = "<group>"; };
+		5A9B00000000000000000004 /* EarlierVideoQuestion.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EarlierVideoQuestion.swift; sourceTree = "<group>"; };
         5A5CBA7C0000000000000001 /* ChecklistBatchIsolationHostedTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChecklistBatchIsolationHostedTests.swift; sourceTree = "<group>"; };
         5A5CF0E10000000000000008 /* FuelDEFChecklistHostedTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FuelDEFChecklistHostedTests.swift; sourceTree = "<group>"; };
 		5A5E000000000000000000FF /* TermsSignatureMeasurementHostedTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TermsSignatureMeasurementHostedTests.swift; sourceTree = "<group>"; };
@@ -1048,6 +1054,7 @@
 		5A5F00000000000000000004 /* DeliveryWorkflowStageTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeliveryWorkflowStageTests.swift; sourceTree = "<group>"; };
 		5A5F00000000000000000034 /* LoadMapAndGoDecisionTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LoadMapAndGoDecisionTests.swift; sourceTree = "<group>"; };
 		5A5F00000000000000000032 /* MediaRequirementPolicyTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MediaRequirementPolicyTests.swift; sourceTree = "<group>"; };
+		5A9B00000000000000000006 /* EarlierDeliveryVideoTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EarlierDeliveryVideoTests.swift; sourceTree = "<group>"; };
 		5A5F00000000000000000030 /* CustomerSiteRouterTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CustomerSiteRouterTests.swift; sourceTree = "<group>"; };
 		5A5F00000000000000000008 /* DriverChecklistContractTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DriverChecklistContractTests.swift; sourceTree = "<group>"; };
 		5A5F00000000000000000006 /* DriverChecklistGateTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DriverChecklistGateTests.swift; sourceTree = "<group>"; };
@@ -2292,6 +2299,7 @@
 			isa = PBXGroup;
 			children = (
 				5A8000000000000000000001 /* CapturedMediaNotice.swift */,
+				5A9B00000000000000000001 /* EarlierDeliveryVideo.swift */,
 				5A5C00000000000000000021 /* ChecklistContext.swift */,
 				5A5C00000000000000000023 /* ChecklistContextStore.swift */,
 				5A5C00000000000000000025 /* SyncMultipartBuilder.swift */,
@@ -2425,6 +2433,7 @@
 				5A5CFADE0000000000000083 /* AssemblySyncHandlers.swift */,
 				5A5F00000000000000000038 /* DriverMissionStage.swift */,
 				5A5F0000000000000000003A /* CustomerSiteNavigation.swift */,
+				5A9B00000000000000000004 /* EarlierVideoQuestion.swift */,
 				5A5C0000000000000000001B /* KabbaSync.swift */,
 				5A5C0000000000000000001D /* SyncStatusUI.swift */,
 				5A5C0000000000000000001F /* KabbaSyncAppearance.swift */,
@@ -2531,6 +2540,7 @@
 				5A5F00000000000000000004 /* DeliveryWorkflowStageTests.swift */,
 				5A5F00000000000000000034 /* LoadMapAndGoDecisionTests.swift */,
 				5A5F00000000000000000032 /* MediaRequirementPolicyTests.swift */,
+				5A9B00000000000000000006 /* EarlierDeliveryVideoTests.swift */,
 				5A5F00000000000000000030 /* CustomerSiteRouterTests.swift */,
 				5A5F00000000000000000008 /* DriverChecklistContractTests.swift */,
 				5A5F00000000000000000006 /* DriverChecklistGateTests.swift */,
@@ -2943,6 +2953,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				5A8000000000000000000002 /* CapturedMediaNotice.swift in Sources */,
+				5A9B00000000000000000002 /* EarlierDeliveryVideo.swift in Sources */,
 				5A5C00000000000000000022 /* ChecklistContext.swift in Sources */,
 				5A5C00000000000000000024 /* ChecklistContextStore.swift in Sources */,
 				5A5C00000000000000000026 /* SyncMultipartBuilder.swift in Sources */,
@@ -3166,6 +3177,7 @@
 				5A5CFADE0000000000000084 /* AssemblySyncHandlers.swift in Sources */,
 				5A5F00000000000000000039 /* DriverMissionStage.swift in Sources */,
 				5A5F0000000000000000003B /* CustomerSiteNavigation.swift in Sources */,
+				5A9B00000000000000000005 /* EarlierVideoQuestion.swift in Sources */,
 				5A5CFADE0000000000000086 /* AssemblyReviewViewController.swift in Sources */,
 				5A6000000000000000000002 /* EquipmentAudit.swift in Sources */,
 				5A6000000000000000000007 /* EquipmentAuditAPI.swift in Sources */,
@@ -3282,6 +3294,7 @@
 			files = (
 				5A8000000000000000000005 /* CustomerSiteCompletionTests.swift in Sources */,
 				5A8000000000000000000003 /* CapturedMediaNotice.swift in Sources */,
+				5A9B00000000000000000003 /* EarlierDeliveryVideo.swift in Sources */,
 				5A5C00000000000000000061 /* APIEnvelopeTests.swift in Sources */,
 				5A5C00000000000000000063 /* APIErrorClassifierTests.swift in Sources */,
 				5A5C000000000000000000EA /* DispatchWorkloadTests.swift in Sources */,
@@ -3313,6 +3326,7 @@
 				5A5F00000000000000000005 /* DeliveryWorkflowStageTests.swift in Sources */,
 				5A5F00000000000000000035 /* LoadMapAndGoDecisionTests.swift in Sources */,
 				5A5F00000000000000000033 /* MediaRequirementPolicyTests.swift in Sources */,
+				5A9B00000000000000000007 /* EarlierDeliveryVideoTests.swift in Sources */,
 				5A5F00000000000000000031 /* CustomerSiteRouterTests.swift in Sources */,
 				5A5F00000000000000000009 /* DriverChecklistContractTests.swift in Sources */,
 				5A5F00000000000000000007 /* DriverChecklistGateTests.swift in Sources */,

@@ -1833,11 +1833,196 @@ final class DriverDeliveryFlowHostedTests: XCTestCase {
         let after = try orderDetails(ops: arrivedOps + [video, deliveryCompleteOp()], context: context)
         XCTAssertEqual(after.legCompletionDecision(for: .delivery).status(.deliveryMedia), .satisfied)
 
-        // A cycle-less video of ANOTHER machine (substituted on another phone) still asks for the video.
+        // A cycle-less video of ANOTHER machine (substituted on another phone) never counts by itself:
+        // the employee is asked whether it shows this one (2026-12-19), and without a Yes the video is required.
         nav.setViewControllers([list, details, upload, checklist, submit], animated: false)
         submit.operationsSnapshot = { self.arrivedOps + [self.cycleLessVideo(unit: "EQP-NOT-THIS-UNIT"), self.deliveryCompleteOp()] }
-        submit.routeAfterSubmit()
-        XCTAssertTrue(nav.topViewController === upload, "another machine's video never satisfies this unit")
+        answering(false) { asked in
+            submit.routeAfterSubmit()
+            XCTAssertEqual(asked().count, 1)
+            XCTAssertTrue(nav.topViewController === upload, "another machine's video never satisfies this unit")
+        }
+    }
+
+    // MARK: - The video recorded before the machine was picked (2026-12-19)
+
+    /// The mission's context after another machine was picked: a new cycle without a video, and
+    /// Kabba lists the one that was recorded a moment before. `listed` false = an older Kabba.
+    private func contextAfterASwitch(listed: Bool = true) throws -> ChecklistContext {
+        var json = try XCTUnwrap(package["checklist_context"])
+        json = setting(json, ["identity", "checklist_execution_id"], .string("ORD-CHK-AFTER-SWITCH"))
+        json = setting(json, ["server_state", "delivery_video_present"], .bool(false))
+        if listed {
+            json = setting(json, ["server_state", "earlier_delivery_videos"], .array([.object([
+                "order_media_unique_id": .string("ORD-MED-EARLIER"), "client_media_id": .string("cm-earlier"),
+                "captured_at": .string("2026-12-18T16:37:58-06:00"), "equipment_unique_id": .string("EQP-BEFORE"), "equipment_name": .string("Skid Steer 12"),
+            ])]))
+        } else if case .object(var root) = json, case .object(var state)? = root["server_state"] {
+            state["earlier_delivery_videos"] = nil
+            root["server_state"] = .object(state)
+            json = .object(root)
+        }
+        return try ChecklistContext.decode(envelopeData: try json.serialized())
+    }
+
+    /// Answers the question without showing it and counts how often it was asked.
+    private func answering(_ answer: Bool, _ body: (_ asked: () -> [String]) throws -> Void) rethrows {
+        let real = EarlierVideoQuestion.ask
+        var asked: [String] = []
+        EarlierVideoQuestion.ask = { question, _, reply in asked.append(question.message); reply(answer) }
+        EarlierVideoQuestion.forgetAnswers()
+        defer { EarlierVideoQuestion.ask = real; EarlierVideoQuestion.forgetAnswers(); discardTestOperations() }
+        try body { asked }
+    }
+
+    private func liveOps(_ ops: [SyncOperation]) -> () -> [SyncOperation] { { ops + (KabbaSync.engine?.snapshot() ?? []) } }
+
+    private func confirmations() -> [SyncOperation] {
+        (KabbaSync.engine?.snapshot() ?? []).filter { $0.type == EffectiveFieldState.deliveryVideoConfirmType && $0.identity.orderProductUniqueId == productId }
+    }
+
+    private func stack() throws -> (nav: UINavigationController, details: OrderDetailsViewController) {
+        let details = try orderDetails(ops: arrivedOps)
+        let nav = UINavigationController(rootViewController: DispatchListViewController())
+        nav.pushViewController(details, animated: false)
+        return (nav, details)
+    }
+
+    /// The reported workflow: video uploaded → checklist completed → the app went back to the media screen.
+    func testSubmitAsksAboutTheEarlierVideoAndYesGoesStraightToMainOrder() throws {
+        let context = try contextAfterASwitch()
+        let (nav, details) = try stack()
+        try answering(true) { asked in
+            let submit = try checklistSubmit(ops: [], context: context)
+            submit.operationsSnapshot = liveOps(arrivedOps + [deliveryCompleteOp()])
+            nav.pushViewController(submit, animated: false)
+            submit.routeAfterSubmit()
+
+            XCTAssertTrue(nav.topViewController === details, "done: Main Order, never the media screen")
+            XCTAssertEqual(asked().count, 1)
+            XCTAssertTrue(asked()[0].contains("Does that video show \(try XCTUnwrap(context.equipment.equipmentName))?"), asked()[0])
+            XCTAssertEqual(confirmations().count, 1)
+            XCTAssertEqual(confirmations().first?.identity.checklistExecutionId, context.executionId)
+
+            // Main Order agrees, and nothing asks again: not its Complete gate, not the media screen.
+            let after = try orderDetails(ops: [], context: context)
+            after.operationsSnapshot = liveOps(arrivedOps + [deliveryCompleteOp()])
+            XCTAssertEqual(after.legCompletionDecision(for: .delivery).status(.deliveryMedia), .satisfied)
+            submit.routeAfterSubmit()
+            XCTAssertEqual(asked().count, 1)
+            XCTAssertEqual(confirmations().count, 1, "a repeated Submit queues nothing twice")
+        }
+    }
+
+    func testNoOpensTheMediaScreenAndTheVideoIsStillRequired() throws {
+        let context = try contextAfterASwitch()
+        let (nav, _) = try stack()
+        try answering(false) { asked in
+            let submit = try checklistSubmit(ops: [], context: context)
+            submit.operationsSnapshot = liveOps(arrivedOps + [deliveryCompleteOp()])
+            nav.pushViewController(submit, animated: false)
+            submit.routeAfterSubmit()
+            let upload = try XCTUnwrap(nav.topViewController as? ImageUploadViewController)
+            XCTAssertTrue(confirmations().isEmpty)
+
+            upload.cachedChecklistContext = { _ in context }
+            upload.operationsSnapshot = submit.operationsSnapshot
+            upload.askAboutEarlierVideos()
+            XCTAssertEqual(asked().count, 1, "the media screen does not repeat a question just answered")
+            XCTAssertTrue(nav.topViewController === upload)
+            let after = try orderDetails(ops: arrivedOps + [deliveryCompleteOp()], context: context)
+            XCTAssertEqual(after.legCompletionDecision(for: .delivery).status(.deliveryMedia), .incomplete)
+        }
+    }
+
+    func testSaveAsksBeforeItOpensTheMediaScreen() throws {
+        let context = try contextAfterASwitch()
+        let (nav, details) = try stack()
+        try answering(true) { asked in
+            let checklist = try checklist(floor: .arrived, ops: [], context: context)
+            checklist.operationsSnapshot = liveOps(arrivedOps)
+            nav.pushViewController(checklist, animated: false)
+            checklist.routeAfterSave(staged: checklist.objOrderData.arrProduct)
+            XCTAssertEqual(asked().count, 1)
+            XCTAssertTrue(nav.topViewController === details)
+        }
+        // Nothing to ask about: today's route, at once.
+        try answering(true) { asked in
+            let checklist = try checklist(floor: .arrived, ops: arrivedOps, context: try self.context(videoPresent: false))
+            nav.pushViewController(checklist, animated: false)
+            checklist.routeAfterSave(staged: checklist.objOrderData.arrProduct)
+            XCTAssertTrue(asked().isEmpty)
+            XCTAssertTrue(nav.topViewController is ImageUploadViewController, "a missing video is still asked for")
+        }
+    }
+
+    func testTheMediaScreenItselfAsksAndLeavesOnceSettled() throws {
+        let context = try contextAfterASwitch()
+        let (nav, details) = try stack()
+        try answering(true) { asked in
+            details.btnDeliveryImageVideoUploadClicked(UIButton())
+            let upload = try XCTUnwrap(nav.topViewController as? ImageUploadViewController)
+            upload.cachedChecklistContext = { [productId] in $0 == productId ? context : nil }
+            upload.operationsSnapshot = liveOps(arrivedOps + [deliveryCompleteOp()])
+            upload.askAboutEarlierVideos()
+            XCTAssertEqual(asked().count, 1)
+            XCTAssertEqual(confirmations().count, 1)
+            XCTAssertTrue(nav.topViewController === details, "the checklist is complete and the video settled")
+        }
+    }
+
+    func testTheCompleteGateAsksBeforeItCallsTheVideoMissing() throws {
+        let context = try contextAfterASwitch()
+        for answer in [true, false] {
+            let (nav, details) = try stack()
+            try answering(answer) { asked in
+                details.cachedChecklistContext = { _ in context }
+                details.operationsSnapshot = liveOps(arrivedOps + [deliveryCompleteOp()])
+                details.btnDeliveryComplatedClicked(UIButton())
+                XCTAssertEqual(asked().count, 1)
+                XCTAssertEqual(details.legCompletionDecision(for: .delivery).status(.deliveryMedia), answer ? .satisfied : .incomplete)
+                if !answer { XCTAssertTrue((nav.topViewController as? WarningViewController)?.showVideo == true, "still named as missing") }
+            }
+        }
+    }
+
+    /// Nothing changes with a Kabba from before this change, on the return, or with a photo only.
+    func testWithoutAnEarlierVideoEveryRouteIsAsBefore() throws {
+        let (nav, _) = try stack()
+        try answering(true) { asked in
+            let submit = try checklistSubmit(ops: arrivedOps + [deliveryCompleteOp()], context: try contextAfterASwitch(listed: false))
+            nav.pushViewController(submit, animated: false)
+            submit.routeAfterSubmit()
+            XCTAssertTrue(nav.topViewController is ImageUploadViewController)
+
+            let (returnNav, _) = try stack()
+            let pickup = try checklistSubmit(ops: [], context: try contextAfterASwitch())
+            pickup.isDeliveryType = false
+            returnNav.pushViewController(pickup, animated: false)
+            pickup.routeAfterSubmit()
+            XCTAssertEqual((returnNav.topViewController as? ImageUploadViewController)?.strType, "pickup")
+            XCTAssertTrue(asked().isEmpty)
+        }
+    }
+
+    /// The real alert: both answers by name, on the screen that is showing.
+    func testTheQuestionIsARealAlertWithBothAnswers() throws {
+        let window = UIWindow(frame: UIScreen.main.bounds)
+        let screen = UIViewController()
+        window.rootViewController = screen
+        window.makeKeyAndVisible()
+        defer { window.isHidden = true }
+        EarlierVideoQuestion.forgetAnswers()
+        var done: Bool?
+        EarlierVideoQuestion.settle([try contextAfterASwitch()], on: screen, operations: liveOps(arrivedOps)) { done = $0 }
+        let deadline = Date().addingTimeInterval(3)
+        while screen.presentedViewController == nil, Date() < deadline { settle() }
+        let alert = try XCTUnwrap(screen.presentedViewController as? UIAlertController)
+        XCTAssertEqual(alert.actions.map(\.title), ["Yes, use that video", "No, record a new video"])
+        XCTAssertEqual(alert.preferredAction?.title, "Yes, use that video")
+        XCTAssertNil(done, "nothing happens until the person answers")
+        screen.dismiss(animated: false)
+        EarlierVideoQuestion.forgetAnswers()
     }
 
     /// Defect 1: the upload screen moved on before the export + durable enqueue finished, so a

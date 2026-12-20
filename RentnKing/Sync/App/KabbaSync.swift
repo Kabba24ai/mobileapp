@@ -105,6 +105,7 @@ enum KabbaSync {
                                         // as route evidence for Driver Efficiency (record-only).
                                         NextStopRouteEventSyncHandler(hasSession: hasSession),
                                         MediaUploadSyncHandler(kind: .delivery, hasSession: hasSession),
+                                        ConfirmDeliveryVideoSyncHandler(hasSession: hasSession),
                                         MediaUploadSyncHandler(kind: .pickup, hasSession: hasSession),
                                         MediaUploadSyncHandler(kind: .license, hasSession: hasSession),
                                     ])

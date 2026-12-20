@@ -92,12 +92,11 @@ class CheckListUpdateViewController: UIViewController, UIGestureRecognizerDelega
             switch CustomerSiteRouter.afterStep(.checklistCompleted, stage: stage, isDeliveryLeg: self.isDeliveryType,
                                                 videoRequirementMet: videoMet, checklistComplete: true) {
             case .video:
-                CustomerSiteNavigation.goToVideo(on: self.navigationController) {
-                    CustomerSiteNavigation.makeMediaUpload(orderUniqueId: self.strOrderUniqueId, order: self.objOrderData,
-                                                           isDelivery: self.isDeliveryType, selectIndex: self.selectIndex,
-                                                           focusOrderProductUniqueId: self.focusOrderProductUniqueId,
-                                                           executionIds: self.checklistContexts.mapValues { $0.executionId },
-                                                           floor: self.driverStageFloor, isQueueLine: false)
+                // A video recorded before this machine was chosen may show it: ask before asking for
+                // another one (2026-12-19). "Yes" counts at once, so the route is decided again.
+                let context = self.isDeliveryType ? self.checklistContexts[self.focusOrderProductUniqueId] : nil
+                EarlierVideoQuestion.settle([context].compactMap { $0 }, on: self, operations: self.operationsSnapshot) { [weak self] confirmed in
+                    if confirmed { self?.routeAfterSubmit() } else { self?.openMediaUpload() }
                 }
             case .mainOrder, .checklist, .assemblyReview:
                 CustomerSiteNavigation.goToMainOrder(on: self.navigationController)
@@ -115,6 +114,16 @@ class CheckListUpdateViewController: UIViewController, UIGestureRecognizerDelega
                     self.navigationController?.popToViewController(targetViewController, animated: true)
                 }
             }
+        }
+    }
+
+    private func openMediaUpload() {
+        CustomerSiteNavigation.goToVideo(on: self.navigationController) {
+            CustomerSiteNavigation.makeMediaUpload(orderUniqueId: self.strOrderUniqueId, order: self.objOrderData,
+                                                   isDelivery: self.isDeliveryType, selectIndex: self.selectIndex,
+                                                   focusOrderProductUniqueId: self.focusOrderProductUniqueId,
+                                                   executionIds: self.checklistContexts.mapValues { $0.executionId },
+                                                   floor: self.driverStageFloor, isQueueLine: false)
         }
     }
 
