@@ -95,6 +95,10 @@ Same iPhone and test copy. For mobile data Gary approved a temporary HTTPS addre
 | Photo library | Passed | Three made-up photos (colored quarters, "KABBA TEST PHOTO n OF 3") added with add-only access, found in Apple's picker by their exact time. Two went on an order's delivery media over mobile data, one on a damage report over Wi-Fi. All three checked on the server: they are the test photos. No other picture was chosen or recorded |
 | Wi-Fi on again | Passed | The phone reported Wi-Fi in use again |
 
-Seen once, through the temporary address only: with a fresh sign-in on mobile data, a machine chosen from the Damages list opened on Rental Ready. Over Wi-Fi with a normal server address it opened on Damages as it should. Damage Management is off on Rent 'n King, so nobody can meet it there; to be looked at before the module is switched on.
+Seen through the temporary address only (two of two tries): with a fresh sign-in on mobile data, a machine chosen from the Damages list opened on Rental Ready. Over Wi-Fi with a normal server address it opened on Damages as it should. Damage Management is off on Rent 'n King, so nobody can meet it there; to be looked at before the module is switched on.
+
+### Dates
+
+Gary saw day-first dates (20/12/2026) in the review pictures. They came from the test servers, not from the app: Dispatch, the Driver Checklist, Schedule and Orders show the date exactly as Kabba sends it, and Kabba formats it with its `DATE_FORMAT` setting, which falls back to day first (`d/m/Y`) when an installation does not set it. The test servers had no setting. With the settings of Kabba's `.env.example` (`DATE_FORMAT=m/d/Y`, `DATE_TIME_FORMAT=m/d/Y - H:i`, America/Chicago) every screen reads 12/20/2026; the review pictures were taken again that way, on the iPhone 17, the iPhone SE and at the largest text size. The dates the app formats itself were already month first (MM/dd/yyyy, "Dec 20, 7:40 AM"). No app change.
 
 The three test photos stay in the phone's photo library (Recents, 4:15 PM on 2026-12-20) for Gary to delete; the test had add-only access and could not delete them.
