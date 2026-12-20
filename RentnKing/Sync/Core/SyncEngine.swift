@@ -544,12 +544,15 @@ final class SyncEngine {
 
         switch disposition {
         case .retry:
-            // Temporary: keep it, back off, and STOP this pass — the network/server is the
-            // problem, not the operation, so hammering the next one helps nobody.
+            // Temporary: keep it and back off. When nobody can be reached, or Kabba asks for a
+            // pause, STOP this pass: hammering the next one helps nobody. When Kabba answered
+            // and failed on THIS record, the pass goes on: the oldest record is tried first,
+            // so one that keeps failing would hold back every other record on the phone
+            // (2026-12-19). Later steps of the same item still wait behind it.
             op.state = .pending
             op.attempts.nextAttemptAt = now.addingTimeInterval(policy.delay(afterAttempt: op.attempts.attemptCount))
             log("retry later \(op.type) \(short(op.id)) — \(error.code ?? error.transport?.rawValue ?? "transport")")
-            return false
+            return error.concernsOnlyThisRequest
 
         case .waitForAuthentication:
             op.state = .pending

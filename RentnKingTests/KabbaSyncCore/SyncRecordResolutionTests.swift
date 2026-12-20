@@ -65,6 +65,50 @@ final class SyncRecordResolutionTests: XCTestCase {
         XCTAssertFalse(review.officeSees, "a driver step is not on the office's Mobile Sync Issues list")
     }
 
+    // 2026-12-19: the driver step that was sent 461 times for a deleted order.
+    func testADriverStepForADeletedOrderSaysSoAndCanGoAgainOnceTheOrderIsBack() throws {
+        client.enqueue(Fixtures.failure(404, code: "ORDER_PRODUCT_NOT_FOUND", retryable: false, message: "This order was deleted in Kabba."))
+        client.defaultResult = Fixtures.ok()
+        let engine = SyncEngine(store: try store(), httpClient: client, handlers: [DriverStepHandler()], policy: SyncRetryPolicy(backoffSchedule: [0.05]))
+        let op = try engine.enqueue(type: EffectiveFieldState.driverChecklistType, payload: Fixtures.payload,
+                                    identity: SyncBusinessIdentity(orderProductUniqueId: "ORD-SCH-1"), capturedAt: Date())
+        waitUntil { engine.operation(id: op.id)?.state == .needsAttention }
+
+        let review = SyncRecordReview.of(engine.operation(id: op.id)!)
+        XCTAssertEqual(review.explanation?.headline, "This order was deleted")
+        XCTAssertEqual(review.explanation?.retryMayHelp, true, "the office may restore the order")
+        XCTAssertTrue(review.officeSees)
+        XCTAssertTrue(review.canRetry)
+        XCTAssertEqual(review.knowledge, .refused)
+
+        engine.retryNow(operationId: op.id)
+        waitUntil { engine.operation(id: op.id)?.state == .synced }
+        XCTAssertEqual(client.recorded.map(\.operationId), [op.id, op.id], "the same operation, so Kabba records it once")
+    }
+
+    func testARecordKabbaGaveUpOnIsNotCalledRefused() {
+        var op = SyncOperation(type: EffectiveFieldState.driverChecklistType, capturedAt: Date(), payload: .object([:]))
+        op.state = .needsAttention
+        op.attempts.lastStatusCode = 500
+        op.attempts.lastErrorCode = "DRIVER_CHECKLIST_FAILED"
+        let review = SyncRecordReview.of(op)
+        XCTAssertEqual(review.explanation?.headline, "Kabba couldn't record this")
+        XCTAssertEqual(review.explanation?.retryMayHelp, true)
+        XCTAssertEqual(review.knowledge, .uncertain)
+        XCTAssertTrue(review.officeSees)
+        op.attempts.lastErrorCode = "DISPATCH_ASSIGNMENT_CHANGED"
+        op.attempts.lastStatusCode = 409
+        XCTAssertFalse(SyncRecordReview.of(op).officeSees, "a reassigned job is settled by the reassignment")
+    }
+
+    private struct DriverStepHandler: SyncOperationHandler {
+        var operationType: String { EffectiveFieldState.driverChecklistType }
+        func makeRequest(for operation: SyncOperation) throws -> SyncHTTPRequest {
+            SyncHTTPRequest(method: "POST", path: "orders/schedules/driver-checklist", headers: ["X-Operation-Id": operation.id],
+                            jsonBody: operation.payload, operationId: operation.id)
+        }
+    }
+
     func testAChecklistQuestionMismatchSaysTheSameCopyWillNeverBeAccepted() {
         var op = SyncOperation(type: "return_checklist.complete", capturedAt: Date(), payload: .object([
             "answers": .array([

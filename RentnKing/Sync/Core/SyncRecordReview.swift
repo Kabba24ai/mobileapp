@@ -77,7 +77,8 @@ enum SyncKabbaKnowledge: Equatable {
 
     static func of(_ op: SyncOperation) -> SyncKabbaKnowledge {
         if op.state == .needsAttention {
-            return op.attempts.lastStatusCode == nil ? .notReceived : .refused
+            guard let status = op.attempts.lastStatusCode else { return .notReceived }
+            return status >= 500 ? .uncertain : .refused     // an error inside Kabba refuses nothing
         }
         guard op.attempts.attemptCount > 0 else { return .notReceived }
         if let transport = op.attempts.lastTransportFailure {
@@ -96,7 +97,7 @@ enum SyncKabbaKnowledge: Equatable {
         switch self {
         case .refused:     return "Kabba refused this record, so none of it is stored on Kabba."
         case .notReceived: return "Kabba has not received any of this."
-        case .uncertain:   return "This may already have reached Kabba — the connection ended before Kabba answered. Check the order before removing it."
+        case .uncertain:   return "This may already have reached Kabba — Kabba never confirmed it. Check the order before removing it."
         }
     }
 }
@@ -130,10 +131,18 @@ enum SyncRejectionCatalog {
         "terms.accept", "terms.sign",
     ]
 
+    /// A driver step reaches the office's list only when nobody else will deal with it: its order
+    /// was deleted, or Kabba gave up on it. A reassigned job or a held machine is settled elsewhere.
+    private static func officeSeesDriverStep(_ op: SyncOperation) -> Bool {
+        op.type == EffectiveFieldState.driverChecklistType
+            && (op.attempts.lastErrorCode == "ORDER_PRODUCT_NOT_FOUND" || (op.attempts.lastStatusCode ?? 0) >= 500)
+    }
+
     static func officeSees(_ op: SyncOperation) -> Bool {
         // Only a rejection the SERVER answered is on its ledger; a record this phone
         // could not even build never reached Laravel.
-        op.state == .needsAttention && op.attempts.lastStatusCode != nil && officeTrackedTypes.contains(op.type)
+        op.state == .needsAttention && op.attempts.lastStatusCode != nil
+            && (officeTrackedTypes.contains(op.type) || officeSeesDriverStep(op))
     }
 
     static func explain(_ op: SyncOperation) -> SyncRejectionExplanation {
@@ -141,6 +150,15 @@ enum SyncRejectionCatalog {
     }
 
     static func explain(code rawCode: String?, statusCode: Int?, serverMessage: String?) -> SyncRejectionExplanation {
+        // Parked after an error inside Kabba: Kabba gave up on it after many tries. Not a refusal
+        // of the work, so the code of the failing endpoint explains nothing to the employee.
+        if let statusCode, statusCode >= 500 {
+            return .init(headline: "Kabba couldn't record this",
+                         detail: "Kabba tried many times and failed each time. Nothing is wrong with what you recorded.",
+                         advice: "Keep this copy and tell the office. Tap Try Again once the problem is fixed.",
+                         retryMayHelp: true)
+        }
+
         let code = rawCode?.trimmingCharacters(in: .whitespacesAndNewlines).uppercased() ?? ""
         let usual = "Open the order to check what Kabba has now. If the work is already recorded there, this copy can be removed."
 
@@ -211,7 +229,12 @@ enum SyncRejectionCatalog {
                          detail: "The assigned unit or an option on this line is marked Not Available.",
                          advice: "Resolve the availability in the yard, then tap Try Again.",
                          retryMayHelp: true)
-        case "ORDER_NOT_FOUND", "ORDER_PRODUCT_NOT_FOUND", "EQUIPMENT_NOT_FOUND", "NOT_FOUND":
+        case "ORDER_NOT_FOUND", "ORDER_PRODUCT_NOT_FOUND":
+            return .init(headline: "This order was deleted",
+                         detail: "The order, or this item on it, is no longer on Kabba, so nothing was recorded.",
+                         advice: "Tell the office what was done. If they restore the order, tap Try Again. If the order is gone for good, this copy can be removed.",
+                         retryMayHelp: true)
+        case "EQUIPMENT_NOT_FOUND", "NOT_FOUND":
             return .init(headline: "Kabba couldn't find the order or equipment",
                          detail: "The order, the order line or the equipment no longer exists on Kabba (for example it was cancelled or removed).",
                          advice: usual,
