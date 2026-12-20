@@ -215,7 +215,7 @@ extension RantalReadyVC : UITextFieldDelegate{
     func textField(_ textField: UITextField, shouldChangeCharactersIn range: NSRange, replacementString string: String) -> Bool {
         
         if textField.tag == 100 {
-            let inverseSet = NSCharacterSet(charactersIn:"0123456789.").inverted
+            let inverseSet = NSCharacterSet(charactersIn:"0123456789.,").inverted   // "1,234.5" is a normal way to write a reading
             let components = string.components(separatedBy: inverseSet)
             let filtered = components.joined(separator: "")
             
@@ -287,17 +287,40 @@ extension RantalReadyVC{
 //            }
             
             
-             //TEMP COMMENT
-            let dicData : [String : Any] = [
-                "equipment_unique_id": self.strID,
-                "user_id": self.selectTequID,
-                "equipment_hours" : "0",
-                "checklist": self.getRentalReadyArray()
-            ]
-            
-            self.updateRentalReady(dicRentalReadyList: dicData)
-            
+            // Machine hours (2026-12-18): the reading the employee typed. This used to send "0" always.
+            self.strMachineHours = self.txtMachineHr.text ?? ""
+            let hours = MachineHoursEntry.read(self.strMachineHours)
+            guard let strHours = hours.requestValue else {
+                showAlert(MachineHoursEntry.unreadableMessage)
+                return
+            }
+            if let lowered = hours.lowered(onFile: self.objRentalReadyData?.equipment_hours) {
+                self.confirmLowerHours(lowered) { [weak self] in self?.saveRentalReady(strHours: strHours) }
+                return
+            }
+            self.saveRentalReady(strHours: strHours)
         }
+    }
+    
+    /// The same question the web asks before it saves a reading lower than the one on file.
+    private func confirmLowerHours(_ lowered: MachineHoursEntry.Lowered, confirmed: @escaping () -> Void) {
+        let alert = UIAlertController(title: MachineHoursEntry.Lowered.title, message: lowered.message, preferredStyle: .alert)
+        alert.addAction(UIAlertAction(title: MachineHoursEntry.Lowered.goBack, style: .cancel, handler: nil))
+        alert.addAction(UIAlertAction(title: MachineHoursEntry.Lowered.confirm, style: .default) { _ in confirmed() })
+        self.present(alert, animated: true)
+    }
+    
+    private func saveRentalReady(strHours: String) {
+        self.updateRentalReady(dicRentalReadyList: self.rentalReadySaveBody(strHours: strHours))
+    }
+    
+    func rentalReadySaveBody(strHours: String) -> [String : Any] {
+        return [
+            "equipment_unique_id": self.strID,
+            "user_id": self.selectTequID,
+            "equipment_hours" : strHours,
+            "checklist": self.getRentalReadyArray()
+        ]
     }
     
     

@@ -22,6 +22,10 @@ One row per build uploaded to App Store Connect. `Scripts/release-preflight.sh` 
 
 **1.0.28 is ONE combined release** (owner decision 2026-10-21): build 1015 from `release/1.0.28-combined` carries the route events of 1014 plus every MOBILE-QUALITY-01 improvement (prepared as 1.0.29, which was never uploaded). When Apple approves 1.0.28, change its status to Approved (the preflight then treats 1.0.28 as closed); the next build is then **1016 or higher** under a higher version.
 
+**Waiting for the next release (version above 1.0.33, build 1022 or higher): machine hours on Rental Ready** (`fix/rental-ready-machine-hours-2026-12-18`, 2026-12-18). Up to and including 1.0.33 the app sent "0" whatever was typed in Machine Hours, so the reading never reached Kabba. It now sends the typed reading, asks before saving one lower than the last, and shows why a save was refused. It works with every Kabba version in use: no server change is needed. Whoever cuts the release adds the line below to the new `AppReleaseCatalog` entry (none was added here, because the version has not been chosen):
+
+> Machine hours you enter on Rental Ready are now saved. If a reading is lower than the last one, the app asks you to confirm it.
+
 **1.0.32 is closed.** The App Store has served 1.0.32 since 2026-12-02 (checked with Apple's lookup API on 2026-12-07), so the next release is **1.0.33 with build 1021 or higher** (1020 was uploaded and superseded): 1.0.32 (1019) plus the Equipment Audit investigations work (`feature/equipment-audit-investigations-1.0.33`, Laravel PR #396).
 
 **1.0.31 is closed.** The App Store has served 1.0.31 since 2026-11-24 (checked with Apple's lookup API on 2026-12-01), so the next release is **1.0.32 with build 1019 or higher**: 1.0.31 (1018) plus the three approved improvements of the December 1 priority maintenance release (`release/1.0.32-1019`). The What's New text Apple shows for 1.0.31 was rewritten in App Store Connect and differs from the 1.0.31 catalog entry; the entry is left as it shipped in the binary.
