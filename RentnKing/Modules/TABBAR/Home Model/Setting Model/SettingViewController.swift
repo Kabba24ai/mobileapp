@@ -20,6 +20,7 @@ class SettingViewController: UIViewController, UIGestureRecognizerDelegate, Navi
 
     /// About / release-notes section (built once, below the email).
     private let aboutStack = UIStackView()
+    private let aboutScroll = UIScrollView()
     /// Build details for support — source revision, configuration, install channel and build
     /// time. Hidden until the Version line is tapped, so normal Settings stays uncluttered.
     private let buildDetailsLabel = UILabel()
@@ -160,7 +161,11 @@ class SettingViewController: UIViewController, UIGestureRecognizerDelegate, Navi
         aboutStack.alignment = .leading
         aboutStack.spacing = 16
         aboutStack.translatesAutoresizingMaskIntoConstraints = false
-        view.addSubview(aboutStack)
+        // Long release notes scroll above Log Out; they never lie over it (2026-12-20).
+        aboutScroll.accessibilityIdentifier = "settings.about"
+        aboutScroll.translatesAutoresizingMaskIntoConstraints = false
+        view.addSubview(aboutScroll)
+        aboutScroll.addSubview(aboutStack)
 
         aboutStack.addArrangedSubview(versionLabel)
         aboutStack.addArrangedSubview(buildDetailsLabel)
@@ -181,9 +186,15 @@ class SettingViewController: UIViewController, UIGestureRecognizerDelegate, Navi
         aboutStack.setCustomSpacing(10, after: notesHeader)
 
         NSLayoutConstraint.activate([
-            aboutStack.topAnchor.constraint(equalTo: lblEmail.bottomAnchor, constant: 28),
-            aboutStack.leadingAnchor.constraint(equalTo: lblName.leadingAnchor),
-            aboutStack.trailingAnchor.constraint(lessThanOrEqualTo: view.trailingAnchor, constant: -16),
+            aboutScroll.topAnchor.constraint(equalTo: lblEmail.bottomAnchor, constant: 28),
+            aboutScroll.leadingAnchor.constraint(equalTo: lblName.leadingAnchor),
+            aboutScroll.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -16),
+            aboutScroll.bottomAnchor.constraint(equalTo: viewLogOut.topAnchor, constant: -12),
+            aboutStack.topAnchor.constraint(equalTo: aboutScroll.contentLayoutGuide.topAnchor),
+            aboutStack.bottomAnchor.constraint(equalTo: aboutScroll.contentLayoutGuide.bottomAnchor),
+            aboutStack.leadingAnchor.constraint(equalTo: aboutScroll.contentLayoutGuide.leadingAnchor),
+            aboutStack.trailingAnchor.constraint(equalTo: aboutScroll.contentLayoutGuide.trailingAnchor),
+            aboutStack.widthAnchor.constraint(equalTo: aboutScroll.frameLayoutGuide.widthAnchor),
         ])
     }
 

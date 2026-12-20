@@ -219,4 +219,25 @@ final class SyncStatusHostedTests: XCTestCase {
         XCTAssertNil(review.presentedViewController, "no second confirmation")
         XCTAssertEqual(log.entries().map(\.operationId), [refused.id])
     }
+
+    // MARK: - Settings
+
+    /// Found in the 1.0.34 screen review: the notes of a large release lay over Log Out and ran off the screen.
+    func testLongReleaseNotesScrollAboveLogOut() throws {
+        let storyboard = UIStoryboard(name: GlobalMainConstants.HOME_MODEL, bundle: nil)
+        let settings = try XCTUnwrap(storyboard.instantiateViewController(withIdentifier: "SettingViewController") as? SettingViewController)
+        let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 375, height: 667))
+        window.rootViewController = settings
+        window.isHidden = false
+        defer { window.isHidden = true; window.rootViewController = nil }
+        window.layoutIfNeeded()
+
+        let about = try XCTUnwrap(settings.view.subviews.first { $0.accessibilityIdentifier == "settings.about" } as? UIScrollView)
+        let logOut = settings.viewLogOut.convert(settings.viewLogOut.bounds, to: window)
+        XCTAssertLessThanOrEqual(about.convert(about.bounds, to: window).maxY, logOut.minY, "nothing lies over Log Out")
+        XCTAssertGreaterThan(about.bounds.height, 100, "the notes keep room on the smallest iPhone")
+        XCTAssertGreaterThan(about.contentSize.height, about.bounds.height, "the rest is reached by scrolling")
+        XCTAssertLessThanOrEqual(about.contentSize.width, about.bounds.width + 0.5, "never sideways")
+        XCTAssertTrue(window.hitTest(CGPoint(x: logOut.midX, y: logOut.midY), with: nil) === settings.btnLogOut, "a tap reaches Log Out")
+    }
 }
