@@ -14,7 +14,7 @@ A simulator cannot show these things: a real camera recording, a long upload ove
 - [ ] Open V1, go to its photos and videos, and record a **20-second video**. Wait until it says it is synced.
 - [ ] On Assembly Review, pick the **other machine**.
 - [ ] Open the checklist, answer everything, submit.
-- [ ] The app asks **"Use the video you already have?"** and names the time and the new machine. **Screenshot.**
+- [ ] The app asks **"Use the video you already have?"** and names the time and the new machine with its ID (two machines of one kind can share a name). **Screenshot.**
 - [ ] Tap **Yes, use that video**. The app goes to the order, **not** to the media screen. The video tile is done.
 - [ ] Complete the delivery. Nothing asks for another video.
 - [ ] In Kabba, the order shows **one** video, at the new machine, with an entry in the order history. **Screenshot.**

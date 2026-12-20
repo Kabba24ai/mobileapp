@@ -52,7 +52,7 @@ final class EarlierDeliveryVideoTests: XCTestCase {
 
     /// The checklist context Laravel answers (the shared fixture), for a cycle and its machine.
     /// `earlier` nil = a Kabba from before this change: the key is absent.
-    private func context(cycle: String = "CX-B", unit: String = "EQP-B", name: String = "Skid Steer 15",
+    private func context(cycle: String = "CX-B", unit: String = "EQP-B", name: String = "Skid Steer 15", code: String = "SS-15",
                          earlier: [[String: String]]? = [], videoPresent: Bool = false, leg: String = "delivery",
                          writtenAt: Date = Date()) throws -> ChecklistContext {
         let url = URL(fileURLWithPath: #filePath).deletingLastPathComponent().appendingPathComponent("Fixtures/delivery_checklist_context.json")
@@ -63,6 +63,7 @@ final class EarlierDeliveryVideoTests: XCTestCase {
         json = setting(json, ["identity", "leg"], .string(leg))
         json = setting(json, ["equipment", "equipment_unique_id"], unit.isEmpty ? .null : .string(unit))
         json = setting(json, ["equipment", "equipment_name"], .string(name))
+        json = setting(json, ["equipment", "equipment_code"], .string(code))
         json = setting(json, ["server_state", "delivery_video_present"], .bool(videoPresent))
         json = setting(json, ["server_state", "earlier_delivery_videos"],
                        earlier.map { .array($0.map { .object($0.mapValues { JSONValue.string($0) }) }) })
@@ -376,9 +377,20 @@ final class EarlierDeliveryVideoTests: XCTestCase {
                 .message.replacingOccurrences(of: "\u{202F}", with: " ")
         }
         XCTAssertEqual(try message("2026-12-18T16:37:58-06:00"),
-                       "A delivery video was recorded at 4:37 PM, before Skid Steer 15 was chosen for this order. Does that video show Skid Steer 15?")
+                       "A delivery video was recorded at 4:37 PM, before Skid Steer 15 · #SS-15 was chosen for this order. Does that video show Skid Steer 15 · #SS-15?")
         XCTAssertTrue(try message("2026-12-17T09:05:00-06:00").hasPrefix("A delivery video was recorded on Dec 17, 2026"))
         XCTAssertTrue(try message(nil).hasPrefix("A delivery video was recorded, before Skid Steer 15"))
+    }
+
+    /// Two machines of one kind share a name: only the ID says which of them is meant.
+    func testTheQuestionTellsMachinesWithTheSameNameApart() throws {
+        func ask(_ unit: String, _ name: String, _ code: String) throws -> String {
+            EarlierDeliveryVideos.question(about: EarlierDeliveryVideo(), context: try context(unit: unit, name: name, code: code)).message
+        }
+        XCTAssertTrue(try ask("EQP-A", "Track Loader TL-100", "TL-0031").hasSuffix("Does that video show Track Loader TL-100 · #TL-0031?"))
+        XCTAssertTrue(try ask("EQP-B", "Track Loader TL-100", "TL-0032").hasSuffix("Does that video show Track Loader TL-100 · #TL-0032?"))
+        XCTAssertTrue(try ask("EQP-C", "", "TL-0033").hasSuffix("Does that video show #TL-0033?"))
+        XCTAssertTrue(try ask("EQP-D", "", "").hasSuffix("Does that video show this machine?"))
     }
 
     /// The media screen said "Video received by Kabba" while it asked for another one.

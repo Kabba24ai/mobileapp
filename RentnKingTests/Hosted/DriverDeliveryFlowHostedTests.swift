@@ -1988,7 +1988,7 @@ final class DriverDeliveryFlowHostedTests: XCTestCase {
 
             XCTAssertTrue(nav.topViewController === details, "done: Main Order, never the media screen")
             XCTAssertEqual(asked().count, 1)
-            XCTAssertTrue(asked()[0].contains("Does that video show \(try XCTUnwrap(context.equipment.equipmentName))?"), asked()[0])
+            XCTAssertTrue(asked()[0].contains("Does that video show \(EquipmentIdentity.line(name: context.equipment.equipmentName, displayId: context.equipment.equipmentCode))?"), asked()[0])
             XCTAssertEqual(confirmations().count, 1)
             XCTAssertEqual(confirmations().first?.identity.checklistExecutionId, context.executionId)
 

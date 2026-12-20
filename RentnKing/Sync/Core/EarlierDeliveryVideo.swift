@@ -129,7 +129,10 @@ enum EarlierDeliveryVideos {
 
     static func question(about video: EarlierDeliveryVideo, context: ChecklistContext, now: Date = Date(),
                          calendar: Calendar = .current, locale: Locale = .current) -> Question {
-        let machine = (context.equipment.equipmentName).flatMap { $0.isEmpty ? nil : $0 } ?? "this machine"
+        // With its ID, as Assembly Review shows it: machines of one kind often share a name, and
+        // the one in the video may be the other "Track Loader" (2026-12-20).
+        let unit = EquipmentIdentity.line(name: context.equipment.equipmentName, displayId: context.equipment.equipmentCode)
+        let machine = unit.isEmpty ? "this machine" : unit
         var recorded = "A delivery video was recorded"
         if let date = video.capturedDate {
             let formatter = DateFormatter()
@@ -165,7 +168,7 @@ enum EarlierDeliveryVideoOperation {
         ]
         if let id = video.clientMediaId, !id.isEmpty { body["client_media_id"] = .string(id) }
         else { body["order_media_unique_id"] = .string(video.orderMediaUniqueId ?? "") }
-        let name = context.equipment.equipmentName ?? ""
+        let name = EquipmentIdentity.line(name: context.equipment.equipmentName, displayId: context.equipment.equipmentCode)
         return try engine.enqueue(type: EffectiveFieldState.deliveryVideoConfirmType,
                                   payload: .object(body),
                                   identity: SyncBusinessIdentity(orderUniqueId: context.identity.orderUniqueId,
