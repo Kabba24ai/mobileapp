@@ -28,9 +28,9 @@ Ready as before, in the light look, without the pill and without any damage word
   server checks again when it is saved.
 - **Sending** goes through `KabbaDamageSync` (`RentnKing/Sync/App`). A report, its files and a part are kept on the phone first
   and sent later; a file waits for its report. "Received" is shown only after the server confirmed it.
-- **Light screens in a dark app.** `LightChrome` in `EquipmentLight/EquipmentLightChrome.swift` sets the header and the status
-  bar text for these screens and puts the app's own back when the last one leaves. Colors, fonts and controls live in
-  `EquipmentLight/`; no shared color or control was changed.
+- **The light look.** Colors, fonts and controls live in `EquipmentLight/`. Since the light design of 1.0.34 (#19) the whole app
+  uses them, and the shared colors have the same values. `LightChrome` in `EquipmentLight/EquipmentLightChrome.swift` sets the
+  header and the dark status bar text; the camera and the launch screen ask it for white text while they are in front.
 - **Damage media is private.** It is requested with the sign-in token, kept protected on the phone, and removed when somebody else
   signs in.
 - **On My Way on an order's delivery.** The server refuses it (409 `DAMAGE_HOLD`) when the machine has damage that keeps it off rent.

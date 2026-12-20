@@ -11,10 +11,10 @@
 | TestFlight | Not used (Gary, 2026-12-20) |
 
 ## Before uploading
-- [ ] Gary approved the screens.
+- [x] Gary approved the light design (2026-12-20). Pictures of the finished app are in the review record.
 - [ ] `PHONE_TEST_1.0.34.md` passed on a real iPhone. Part 0 (videos stored whole and played to the end) must pass: no submission while the video defect is open.
 - [ ] The Apple account in Xcode works again. On 2026-12-20 the store export failed: "Unable to log in with account" and no distribution certificate.
-- [ ] #14 to #18 are merged into `release/1.0.34-1022`; the commit is tagged `v1.0.34-1022`.
+- [ ] #14 to #19 are merged into `release/1.0.34-1022`; the commit is tagged `v1.0.34-1022`.
 - [ ] Preflight, core tests and hosted tests pass on that commit; new archive from it.
 - [ ] The exported app has `aps-environment` = production and `get-task-allow` = false, and contains no test sign-in code.
 - [ ] The sign-in Apple's reviewers use still works.
