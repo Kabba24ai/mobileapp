@@ -33,7 +33,7 @@ final class HomeTilesUITests: XCTestCase {
         let env = ProcessInfo.processInfo.environment
         base = env["KABBA_BASE_URL"] ?? ""
         email = env["KABBA_EMAIL"] ?? "driver@callphone.local"
-        password = env["KABBA_PASSWORD"] ?? "callphone-pass-123"
+        password = env["KABBA_PASSWORD"] ?? ""
     }
 
     func testH1_theEightTilesSitInTheOwnersFourRowsOnScreen() {

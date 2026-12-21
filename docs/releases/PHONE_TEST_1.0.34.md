@@ -3,13 +3,21 @@
 **For Gary.** One short session that replaces running the separate lists in `docs/checklist-media` and `docs/stuck-records` one after the other. It covers what a simulator cannot show: the real camera, video, a weak signal, and iOS closing the app. Claude runs the test server on the Mac, watches it, and says when to go on.
 
 **Safety**
-1. Before anything else, open the current Kabba app and look at Settings › Sync. It must say **All synced**. If it does not, stop: that work has to reach Kabba first.
-2. Delete the current Kabba app from this phone. The test version needs an empty start, so it can never use your real sign-in. You get the normal app back from the App Store afterwards.
+1. The Kabba app you use every day stays on the phone, with its sign-in, its waiting records and its files. Do not delete it and do not update it for this test.
+2. Claude installs a second app beside it, named **Kabba TEST**. It has its own id, storage and sign-in, and it talks only to a test server on this Mac. Open that one for every step below.
 3. Never sign in by hand. If you see the Login screen, stop and tell Claude.
 4. "Offline" means Airplane Mode on **and** Wi-Fi off.
 5. All orders, people and machines are invented.
 
 **Stop the release** if a photo, video or answer disappears, if the app asks for a video that was already filmed and confirmed, if a delivery can finish without its video, if a record is sent again and again, or if the app crashes.
+
+## 0. Videos of every length (orders 92031 to 92036) — Claude drives the phone
+The phone is unlocked, Auto-Lock is set to Never, and it lies beside the Mac. `VideoLengthsDeviceUITests` does the tapping; nobody has to touch it.
+- [ ] Films 5, 10, 20 and 30 seconds with the camera and sends them. Claude compares size, checksum and length of what Kabba stored with what left the phone.
+- [ ] Plays every stored file on this iPhone from start to end. Each has to end by itself at its full length.
+- [ ] Opens a stored video inside the app and watches it to the end.
+- [ ] 60 and 125 seconds: both cameras in the app stop at 30 seconds, so longer videos come only from the photo library. `VideoPreparationHostedTests` makes them on this iPhone and runs them through the same preparation. Nobody's own photo library is opened.
+- [ ] The test server stops in the middle of an upload and comes back: the video arrives once, complete.
 
 ## 1. Normal delivery and return (order 92005)
 - [ ] Assembly Review: confirm the machine. Delivery checklist: answer, sign, record a **20-second video** with sound. Complete the delivery.
@@ -26,7 +34,7 @@
 - [ ] Go online. It reaches **All synced** by itself.
 
 ## 4. Weak signal, app closed during the upload (order 92004)
-- [ ] Wi-Fi off, mobile data on, in a spot with one bar (or Settings › Developer › Network Link Conditioner › Very Bad Network). Record a **2-minute** video.
+- [ ] Wi-Fi off, mobile data on, in a spot with one bar (or Settings › Developer › Network Link Conditioner › Very Bad Network). Record a **30-second** video.
 - [ ] Lock the phone while it uploads, then close the app. Wait 5 minutes. Open it.
 - [ ] No second video is asked for, and it finishes by itself. Switch Network Link Conditioner off.
 
@@ -47,14 +55,19 @@
 - [ ] On Rental Ready, enter machine hours and save. Claude confirms the number in Kabba. Enter a lower number: the app asks you to confirm.
 
 ## Afterwards
-- [ ] Claude closes the test server. Delete the test version and install Kabba from the App Store again.
+- [ ] Claude stops the test server. Delete **Kabba TEST** (only that one) from the phone.
+
+### Results, 2026-12-20
+
+iPhone 17 Pro Max, Wi-Fi, "Kabba TEST" 1.0.34 (1022), test server with the code of Kabba `main` plus #520. `VideoLengthsDeviceUITests` did every step; each file was measured on the server afterwards (size, checksum, every picture decoded).
 
 | Part | Result | Notes |
 |---|---|---|
-| 1 | | |
-| 2 | | |
-| 3 | | |
-| 4 | | |
-| 5 | | |
-| 6 | | |
-| 7 | | |
+| 0 | Passed | Camera: 5, 6, 8, 10, 15, 20 and 30 s, each stored once and whole, then played from the server to the last moment on this iPhone. 62 and 125 s: prepared on the iPhone without loss; stored files of that length played to the end. Three recordings from the live Rent 'n King server (10, 19 and 23 s) also played to the end. The stored 20 s video plays to its end inside the app |
+| 1 | Passed in parts | Delivery checklist with signature and video, and a 10 s return video, on the iPhone. The return checklist: simulator |
+| 2 | Passed | "Yes": no second video. "No": the new video is required and counts |
+| 3 | Passed | Three videos waiting without service, app closed and reopened, all sent by themselves, once each |
+| 4 | Passed on Wi-Fi | Upload broken off halfway four to eight times, app closed in between, a file that arrived without its end (refused), 25 KB per second: every video once and whole. Mobile data: open |
+| 5 | Passed | The order deleted while its video waited: refused, kept on the phone with "This order was deleted"; after the order was restored, Try Again stored the same record once |
+| 6 | Passed in parts | Damage report with one photo and a 12 s video from the camera, received once, the video whole and in the story; module switched off: filming and sending are the same. Offline report, parts and On My Way refusal: simulator |
+| 7 | Simulator only | Passed there |

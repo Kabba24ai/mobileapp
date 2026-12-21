@@ -213,6 +213,51 @@ final class QueueLineBoardHostedTests: XCTestCase {
         XCTAssertTrue(row.arrangedSubviews.contains { texts(in: $0) == ["Available"] }, "Paid sits beside Available")
     }
 
+    // MARK: - The machine's status (2026-12-20)
+
+    private func unit(_ n: Int, _ status: Any, label: Any, ready: String? = "Rental Ready", lane: String = "pending", completed: Bool = false) -> QueueLineModel {
+        var json = item(n, payment: ["status": "paid", "label": "Paid", "needs_review": false]).toJSON()
+        json["status"] = lane
+        json["completed"] = completed
+        json["equipment"] = ["unique_id": "EQP-\(n)", "display_id": "SS-\(n)", "name": "Skid \(n)", "status": status, "status_label": label, "rental_ready": ready as Any]
+        return QueueLineModel(JSON: json)!
+    }
+
+    private func statusText(_ model: QueueLineModel, in screen: QueueLineViewController) -> String? {
+        guard let badge = find(UIView.self, id: "queueLine.status.\(model.itemOrderProductUniqueId)", in: screen.view) else { return nil }
+        return (badge as? UIButton)?.title(for: .normal) ?? texts(in: badge).first
+    }
+
+    func testEveryCardShowsTheStatusKabbaHas() throws {
+        let cards = [unit(1, "available", label: "Available"), unit(2, "rented", label: "Rented"), unit(3, "maintenance", label: "Maint. Hold"),
+                     unit(4, "damaged", label: "Damaged")]
+        let (_, screen) = board(cards)
+        XCTAssertEqual(cards.map { statusText($0, in: screen) }, ["Available", "Rented", "Maint. Hold", "Damaged"])
+
+        // Four different looks, and only Maint. Hold opens something.
+        let badges = try cards.map { try XCTUnwrap(find(UIView.self, id: "queueLine.status.\($0.itemOrderProductUniqueId)", in: screen.view)) }
+        XCTAssertEqual(Set([0, 1, 3].map { badges[$0].backgroundColor }).count, 3)
+        XCTAssertEqual(badges.map { $0 is UIButton }, [false, false, true, false])
+    }
+
+    func testAMachineIsNeverCalledAvailableWhenKabbaDidNotSaySo() {
+        let cards = [unit(1, "in_transit", label: "In Transit"), unit(2, NSNull(), label: NSNull()), unit(3, NSNull(), label: "Damaged"),
+                     unit(4, "rented", label: NSNull(), ready: nil), unit(5, "available", label: NSNull(), ready: nil)]
+        let (_, screen) = board(cards)
+        XCTAssertEqual(cards.map { statusText($0, in: screen) }, [nil, nil, "Damaged", "Rented", "Available"])
+    }
+
+    /// The status tells; it takes nothing away. Every open card keeps its Update button.
+    func testTheStatusChangesNothingAboutWhatCanBeDone() throws {
+        let cards = [unit(1, "available", label: "Available"), unit(2, "rented", label: "Rented"), unit(3, "maintenance", label: "Maint. Hold"),
+                     unit(4, "damaged", label: "Damaged")]
+        let (_, screen) = board(cards)
+        func updates(_ view: UIView) -> [QueueLineUpdateButton] { (view as? QueueLineUpdateButton).map { [$0] } ?? view.subviews.flatMap(updates) }
+        let buttons = updates(screen.view)
+        XCTAssertEqual(buttons.compactMap { $0.item?.itemOrderProductUniqueId }, cards.map(\.itemOrderProductUniqueId))
+        XCTAssertTrue(buttons.allSatisfy(\.isEnabled))
+    }
+
     /// Owner decision 2026-10-21: Kabba orders the board — scheduled date first, then Paid before
     /// Pending on the same date. The phone draws the cards in exactly that order and never
     /// regroups them by payment.

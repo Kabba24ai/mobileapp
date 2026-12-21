@@ -23,6 +23,7 @@ final class QueueLineViewController: UIViewController, UIGestureRecognizerDelega
         static let amber    = UIColor.secondaryText
         static let blue     = UIColor(hex: 0x1B6EC2)
         static let green    = UIColor(hex: 0x1FA155)
+        static let red      = UIColor(hex: 0xC0392B)
         static let grayHead = UIColor(hex: 0x334155)
         static let navyBar  = UIColor(hex: 0x22303F)
     }
@@ -1010,9 +1011,9 @@ final class QueueLineViewController: UIViewController, UIGestureRecognizerDelega
         code.attributedText = attr(codeText, UIColor(hex: 0xC7CED8), rFont(medium, 13))
 
         var machineViews: [UIView] = [name, code]
-        // Availability and Paid / Pending side by side (MOBILE-QUALITY-01, item 08): every
+        // The machine's status and Paid / Pending side by side (MOBILE-QUALITY-01, item 08): every
         // card shows exactly one payment classification, with or without equipment.
-        let statusRow = UIStackView(arrangedSubviews: (availabilityBadge(for: item).map { [$0] } ?? []) + [paymentBadge(for: item), UIView()])
+        let statusRow = UIStackView(arrangedSubviews: (statusBadge(for: item).map { [$0] } ?? []) + [paymentBadge(for: item), UIView()])
         statusRow.axis = .horizontal
         statusRow.spacing = 8
         statusRow.alignment = .center
@@ -1054,22 +1055,25 @@ final class QueueLineViewController: UIViewController, UIGestureRecognizerDelega
         return card
     }
 
-    /// Equipment status badge: tappable amber "Maint. Hold" or green-filled "Available".
-    private func availabilityBadge(for item: QueueLineModel) -> UIView? {
-        guard let eq = item.equipment else { return nil }
-
-        // Completed cards show Maint. Hold as a plain (non-tappable) badge.
-        let isCompleted = (item.status ?? "") == "completed" || item.completed == true
-
-        if eq.status == "maintenance", let label = eq.status_label, !label.isEmpty {
-            if isCompleted {
-                return makeBadge(label, bg: .clear, text: Palette.amber, bordered: true)   // non-tappable
-            }
-            return maintHoldBadge(text: label, item: item)                                 // tappable
-        } else if let ready = eq.rental_ready, !ready.isEmpty {
-            return makeBadge("Available", bg: Palette.green, text: .white, bordered: false) // filled green
+    /// The machine's status in the colors it has everywhere else: green Available, blue Rented,
+    /// amber Maint. Hold (tappable while the card is open), red Damaged.
+    private func statusBadge(for item: QueueLineModel) -> UIView? {
+        guard let unit = item.equipment, let status = QueueLineUnitStatus.of(unit) else { return nil }
+        let label = status.label(unit)
+        let badge: UIView
+        switch status {
+        case .available:
+            badge = makeBadge(label, bg: Palette.green, text: .white, bordered: false)
+        case .rented:
+            badge = makeBadge(label, bg: Palette.blue, text: .white, bordered: false)
+        case .damaged:
+            badge = makeBadge(label, bg: Palette.red, text: .white, bordered: false)
+        case .maintenance:
+            let isCompleted = (item.status ?? "") == "completed" || item.completed == true
+            badge = isCompleted ? makeBadge(label, bg: .clear, text: Palette.amber, bordered: true) : maintHoldBadge(text: label, item: item)
         }
-        return nil
+        badge.accessibilityIdentifier = "queueLine.status.\(item.itemOrderProductUniqueId)"
+        return badge
     }
 
     /// A red "Wrong Location — at <place>" when the machine is at the wrong store.

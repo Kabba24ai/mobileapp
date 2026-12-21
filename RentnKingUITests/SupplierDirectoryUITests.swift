@@ -157,7 +157,7 @@ final class SupplierDirectoryUITests: XCTestCase {
         XCTAssertFalse(base.isEmpty, "KABBA_BASE_URL not provided")
         let app = XCUIApplication()
         app.launchArguments += ["-KabbaBaseURL", base, "-KabbaCompanyCode", "KABBA",
-                                "-KabbaEmail", email, "-KabbaPassword", env["KABBA_PASSWORD"] ?? "supplier-pass-123"]
+                                "-KabbaEmail", email, "-KabbaPassword", env["KABBA_PASSWORD"] ?? ""]
         app.launch()
         let login = app.buttons["login.button"]
         XCTAssertTrue(login.waitForExistence(timeout: 40), "staging Login screen did not appear")

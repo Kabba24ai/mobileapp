@@ -554,7 +554,7 @@ final class EquipmentDamageUITests: XCTestCase {
         XCTAssertTrue(base.contains("localhost") || base.contains("127.0.0.1"), "a local server only")
         let app = XCUIApplication()
         app.launchArguments += ["-KabbaBaseURL", base, "-KabbaCompanyCode", "KABBA",
-                                "-KabbaEmail", email, "-KabbaPassword", env["KABBA_PASSWORD"] ?? "edm-check-123"] + extra
+                                "-KabbaEmail", email, "-KabbaPassword", env["KABBA_PASSWORD"] ?? ""] + extra
         app.launch()
         let login = app.buttons["login.button"]
         XCTAssertTrue(login.waitForExistence(timeout: 60), "staging Login screen did not appear")

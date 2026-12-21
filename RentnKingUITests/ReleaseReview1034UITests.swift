@@ -11,6 +11,9 @@
 //    testS  an order is deleted while the phone is offline: its records are kept and named in Sync Status,
 //           another order's video still arrives, and Try Again sends them once the order is back.
 //
+//    testL  Queue Line shows Available, Rented, Maint. Hold and Damaged as Kabba has them.
+//    testK  Kabba refuses a video that is not complete; recording it again goes through.
+//
 //    testC  the funnel's Category and Product lists, and the machine hours on the light Rental Ready screen.
 //
 //  Env (runner): KABBA_BASE_URL, KABBA_PASSWORD, KABBA_SHOT_DIR (optional), KABBA_CARDS = the Dispatch
@@ -74,6 +77,62 @@ final class ReleaseReview1034UITests: XCTestCase {
         sleep(1)
         shoot("x-settings-end")
         XCTAssertTrue(app.buttons["settings.logout"].isHittable)
+    }
+
+    // MARK: - Queue Line
+
+    /// Every machine on the board carries the status Kabba has for it, in the colors it has everywhere else.
+    func testL_queueLineShowsTheRealStatus() {
+        mode("ok"); mode("allstatuses")
+        let app = signIn(as: "master@edm.test")
+        tap(app.buttons["home.queueLine"])
+        sleep(4)
+        var missing = ["Available", "Rented", "Maint. Hold", "Damaged"]
+        for page in 1...6 {
+            let badges = app.descendants(matching: .any).matching(NSPredicate(format: "identifier BEGINSWITH 'queueLine.status.'")).allElementsBoundByIndex
+            let seen = badges.filter { $0.isHittable }.map(\.label)
+            missing.removeAll { status in seen.contains { $0.localizedCaseInsensitiveContains(status) } }
+            shoot("q\(page)-queue-line-statuses")
+            if missing.isEmpty { break }
+            drag(app, by: -420)
+            sleep(1)
+        }
+        XCTAssertEqual(missing, [], "statuses that no card shows")
+    }
+
+    // MARK: - A video that is not complete
+
+    /// Kabba refuses a video that broke off: it counts for nothing, stays on the phone and is named with what to do.
+    /// Recording it again goes through, and only then does the screen say it is stored.
+    func testK_anIncompleteVideoIsNoVideo() {
+        mode("ok"); mode("restoreorder"); mode("incomplete")
+        let app = signIn()
+        openOrder(app, card: 2)
+        addVideo(app)
+        sleep(6)
+        openMediaAgain(app)
+        shoot("k1-refused-media-screen")
+        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'record it again'")).firstMatch.exists, "the media screen says so")
+        toHome(app)
+        openSync(app)
+        sleep(2)
+        shoot("k2-sync-status")
+        tap(app.cells.matching(NSPredicate(format: "identifier BEGINSWITH 'sync.status.row.'")).firstMatch)
+        sleep(2)
+        shoot("k3-why")
+        XCTAssertTrue(app.staticTexts["This video is not complete"].exists, "it says why")
+        mode("ok")
+        for _ in 0..<2 {                                                       // out of Sync Status
+            app.windows.firstMatch.coordinate(withNormalizedOffset: CGVector(dx: 0.08, dy: 0.1)).tap()
+            sleep(2)
+        }
+        tap(app.tabBars.buttons.element(boundBy: 0))
+        openOrder(app, card: 2)
+        addVideo(app)
+        sleep(8)
+        openMediaAgain(app)
+        _ = app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'stored in Kabba'")).firstMatch.waitForExistence(timeout: 10)
+        shoot("k4-recorded-again")
     }
 
     // MARK: - The delivery video and a changed machine
@@ -242,6 +301,17 @@ final class ReleaseReview1034UITests: XCTestCase {
         sleep(3)
         tap(element(app, "checklist.submit"))
         tap(app.alerts.buttons["Yes"].firstMatch)
+    }
+
+    /// From wherever saving the video led to, back to the order and into its photos and videos.
+    private func openMediaAgain(_ app: XCUIApplication) {
+        for _ in 0..<3 where !element(app, "orderDetails.checklist.delivery").exists { back(app) }
+        XCTAssertTrue(element(app, "orderDetails.checklist.delivery").waitForExistence(timeout: 15), "the order")
+        let label = text(app, "Photo/Video Deliv")
+        for _ in 0..<8 where label.frame.maxY > app.frame.maxY - 100 { drag(app, by: -250); usleep(400_000) }
+        label.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+        XCTAssertTrue(app.staticTexts[machine].firstMatch.waitForExistence(timeout: 20))
+        sleep(3)
     }
 
     private func toDispatch(_ app: XCUIApplication) {

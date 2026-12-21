@@ -68,6 +68,12 @@ enum EffectiveFieldState {
         }
     }
 
+    /// The same for one record, unless its photo or video is broken: there is nothing to see then,
+    /// so the work still has to be done (MediaIntegrity, 2026-12-20).
+    static func countsAsDurableEvidence(_ op: SyncOperation) -> Bool {
+        countsAsDurableEvidence(op.state) && !MediaIntegrity.isBroken(op)
+    }
+
     /// Is there durable local evidence of an operation of one of `types` for
     /// this identity? nil identity fields are wildcards; provided fields must
     /// match the op's SyncBusinessIdentity exactly.
@@ -76,7 +82,7 @@ enum EffectiveFieldState {
                                           orderUniqueId: String? = nil,
                                           orderProductUniqueId: String? = nil) -> Bool {
         operations.contains { op in
-            guard types.contains(op.type), countsAsDurableEvidence(op.state) else { return false }
+            guard types.contains(op.type), countsAsDurableEvidence(op) else { return false }
             if let orderUniqueId, op.identity.orderUniqueId != orderUniqueId { return false }
             if let orderProductUniqueId, op.identity.orderProductUniqueId != orderProductUniqueId { return false }
             return true
@@ -253,7 +259,7 @@ enum EffectiveFieldState {
             let isVideo = op.type == deliveryMediaType && op.assets.contains(where: { $0.mimeType.hasPrefix("video/") })
             let isConfirmation = op.type == deliveryVideoConfirmType && op.state != .needsAttention
             guard isVideo || isConfirmation,
-                  countsAsDurableEvidence(op.state),
+                  countsAsDurableEvidence(op),
                   op.identity.orderProductUniqueId == orderProductUniqueId else { return false }
 
             // Kabba's decision, once it has one (2026-11-14): Laravel anchors a file the

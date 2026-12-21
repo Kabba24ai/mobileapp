@@ -340,7 +340,7 @@ final class EquipmentAuditUITests: XCTestCase {
         XCTAssertFalse(base.isEmpty, "KABBA_BASE_URL not provided")
         let app = XCUIApplication()
         app.launchArguments += ["-KabbaBaseURL", base, "-KabbaCompanyCode", "KABBA",
-                                "-KabbaEmail", email, "-KabbaPassword", env["KABBA_PASSWORD"] ?? "audit-pass-123"]
+                                "-KabbaEmail", email, "-KabbaPassword", env["KABBA_PASSWORD"] ?? ""]
         app.launch()
         let login = app.buttons["login.button"]
         XCTAssertTrue(login.waitForExistence(timeout: 40), "staging Login screen did not appear")

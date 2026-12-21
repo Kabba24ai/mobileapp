@@ -245,6 +245,24 @@ final class EarlierDeliveryVideoTests: XCTestCase {
         XCTAssertTrue(met(phone, context), "recording it settles the delivery")
     }
 
+    /// Kabba looked at its stored copy and it is not all there (2026-12-20).
+    func testAVideoKabbaDoesNotHaveCompleteIsRecordedAgain() throws {
+        let phone = try engine()
+        try film(phone)
+        waitUntil { phone.summary().pending == 1 && self.client.requestCount == 1 }
+        client.enqueue(uploaded("CX-A"), Fixtures.failure(422, code: "MEDIA_INCOMPLETE", retryable: false, message: "Kabba does not have all of this video."))
+        let context = try context()
+        let yes = try EarlierDeliveryVideoOperation.enqueue(try XCTUnwrap(offered(phone, context)), context: context, into: phone)
+        phone.kick(reason: "connected", ignoreBackoff: true)
+        waitUntil("refused") { self.state(phone, yes) == .needsAttention }
+
+        XCTAssertFalse(met(phone, context))
+        XCTAssertNil(offered(phone, context))
+        let review = SyncRecordReview.of(try XCTUnwrap(phone.operation(id: yes.id)))
+        XCTAssertEqual(review.explanation?.headline, "The earlier video could not be used")
+        XCTAssertTrue(review.explanation?.advice.contains("Record a delivery video") == true)
+    }
+
     // MARK: - Media that is genuinely missing
 
     func testNothingIsOfferedWhenTheVideoIsReallyMissing() throws {

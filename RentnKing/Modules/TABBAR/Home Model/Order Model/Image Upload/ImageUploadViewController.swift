@@ -66,8 +66,27 @@ class ImageUploadViewController: UIViewController, UIGestureRecognizerDelegate {
     /// Token for the block-based AVPlayerItem observer, so it can be removed (it isn't auto-removed).
     private var videoFailObserver: NSObjectProtocol?
 
+    /// The line under each heading follows the upload while this screen is open.
+    private var noticeObservers: [NSObjectProtocol] = []
+    private var shownNotices: [String?] = []
+
     deinit {
         if let obs = videoFailObserver { NotificationCenter.default.removeObserver(obs) }
+        noticeObservers.forEach(NotificationCenter.default.removeObserver)
+    }
+
+    private func followUploads() {
+        noticeObservers = [Notification.Name.kabbaSyncQueueChanged, .kabbaUploadProgressed].map {
+            NotificationCenter.default.addObserver(forName: $0, object: nil, queue: .main) { [weak self] _ in self?.refreshNotices() }
+        }
+    }
+
+    private func refreshNotices() {
+        guard isViewLoaded, view.window != nil, !isSavingMedia, let order = objOrderDetail else { return }
+        let notices = order.arrProduct.indices.map { capturedMediaNotice(section: $0)?.text }
+        guard notices != shownNotices else { return }
+        shownNotices = notices
+        tblView.reloadData()
     }
 
     override func viewDidLoad() {
@@ -75,6 +94,7 @@ class ImageUploadViewController: UIViewController, UIGestureRecognizerDelegate {
         self.imagePicker.delegate = self
         self.videoPicker.delegate = self
         self.viewSubmit.isHidden = true
+        self.followUploads()
         
         // Do any additional setup after loading the view.
 
@@ -472,22 +492,27 @@ extension ImageUploadViewController {
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.5){
                 // Compress + write OFF the main thread (video export can take a while),
                 // then hop back to main for the Core Data save + recursion (UI-safe).
+                let isImage = (obj.type == "img")
+                if !isImage { indicatorShow("Preparing video…") }
                 DispatchQueue.global(qos: .userInitiated).async {
 
-                    let isImage = (obj.type == "img")
                     let fileName = isImage
                         ? "\(self.strOrderID)_\(Date().timeIntervalSince1970).jpg"
                         : "\(self.strOrderID)_\(Date().timeIntervalSince1970).mov"
 
-                    let saved = self.writeMedia?(obj, uploadPath, fileName) ?? (isImage
-                        ? self.saveImage(dataPath: uploadPath, image: obj.image, orderID: self.strOrderID, imageName: fileName)
-                        : self.saveVideo(dataPath: uploadPath, videoURL: obj.strVideo, orderID: self.strOrderID, videoName: fileName))
+                    var problem: VideoPreparation.Problem?
+                    let saved = self.writeMedia?(obj, uploadPath, fileName) ?? {
+                        if isImage { return self.saveImage(dataPath: uploadPath, image: obj.image, orderID: self.strOrderID, imageName: fileName) }
+                        problem = self.saveVideo(dataPath: uploadPath, videoURL: obj.strVideo, videoName: fileName)
+                        return problem == nil
+                    }()
 
                     DispatchQueue.main.async {
                         guard saved else {
                             // Nothing about THIS item was stored; items saved before it keep their
                             // records (and are no longer "new"), so a retry repeats only what failed.
-                            self.mediaSaveFailed("Could not save the \(isImage ? "photo" : "video") on this phone. Nothing was lost — please tap Submit to try again.")
+                            self.mediaSaveFailed(problem?.errorDescription
+                                ?? "Could not save the \(isImage ? "photo" : "video") on this phone. Nothing was lost — please tap Submit to try again.")
                             return
                         }
 
@@ -567,11 +592,17 @@ extension ImageUploadViewController {
     }
 
     /// One selected item is now durably on this phone: it is no longer "new" (a retry or a
-    /// second Submit never queues it again), and its preview points at the stored copy —
-    /// the picker's temporary original was deleted by the export.
+    /// second Submit never queues it again), and its preview points at the stored copy. Only
+    /// now does the picker's temporary original go (hundreds of MB).
     func markDurablySaved(_ item: ImageVideoModel, isImage: Bool, savedFile: URL?) {
         item.recentSelect = false
-        if !isImage, let savedFile { item.strVideo = savedFile }
+        guard !isImage, let savedFile else { return }
+        let original = item.strVideo
+        item.strVideo = savedFile
+        let temporary = FileManager.default.temporaryDirectory.resolvingSymlinksInPath().path
+        if original.isFileURL, original.resolvingSymlinksInPath().path.hasPrefix(temporary) {
+            try? FileManager.default.removeItem(at: original)
+        }
     }
 
     /// The physical unit this line's media documents — the unit Main Order shows the driver
@@ -601,39 +632,18 @@ extension ImageUploadViewController {
         }
     }
 
-    func saveVideo(dataPath : URL, videoURL: URL, orderID : String, videoName : String) -> Bool {
-        // Export a compressed copy instead of storing the raw video (raw clips are 100-400 MB).
-        // Must run OFF the main thread — this method is called from a background queue.
-        let asset = AVURLAsset(url: videoURL)
-        let destURL = dataPath.appendingPathComponent(videoName)
-        try? FileManager.default.removeItem(at: destURL)
-
-        guard let export = AVAssetExportSession(asset: asset, presetName: AVAssetExportPresetMediumQuality) else {
-            return false
+    /// A smaller copy of the clip for Kabba (raw clips are 100-400 MB), checked to its last picture.
+    /// The original stays until the copy is in the sync queue (markDurablySaved). Nil = it is ready.
+    /// Must run OFF the main thread.
+    func saveVideo(dataPath: URL, videoURL: URL, videoName: String) -> VideoPreparation.Problem? {
+        let finished = DispatchSemaphore(value: 0)
+        var problem: VideoPreparation.Problem?
+        VideoPreparation.prepare(videoURL, as: .mov, to: dataPath.appendingPathComponent(videoName)) { result in
+            if case .failure(let why) = result { problem = why }
+            finished.signal()
         }
-        export.outputURL = destURL
-        export.outputFileType = .mov
-        export.shouldOptimizeForNetworkUse = true
-
-        let semaphore = DispatchSemaphore(value: 0)
-        var success = false
-        export.exportAsynchronously {
-            success = (export.status == .completed)
-            if !success {
-                print("Video export failed: \(export.error?.localizedDescription ?? "unknown")")
-            }
-            semaphore.signal()
-        }
-        semaphore.wait()
-
-        // The original picked clip has been re-encoded into the upload dir — delete the
-        // source so multi-hundred-MB originals don't linger in the temporary directory.
-        // Guard: NEVER delete a file that lives in the persistent upload directory (that's
-        // the copy we keep and show locally); only the picker's temp source is removed.
-        if success, !videoURL.path.hasPrefix(dataPath.path) {
-            try? FileManager.default.removeItem(at: videoURL)
-        }
-        return success
+        finished.wait()
+        return problem
     }
 
     
@@ -686,10 +696,10 @@ extension ImageUploadViewController: UITableViewDelegate, UITableViewDataSource 
         if let notice = self.capturedMediaNotice(section: section) {
             let noticeLabel = UILabel(frame: CGRect(x: 20, y: 38, width: self.tblView.frame.size.width - 40, height: 20))
             noticeLabel.font = UIFont(name: GlobalMainConstants.APP_FONT_Roboto_Medium, size: 13) ?? .systemFont(ofSize: 13, weight: .medium)
-            noticeLabel.textColor = notice.stage == .needsAttention ? .systemOrange : .systemGreen
+            noticeLabel.textColor = notice.isWarning ? .systemOrange : .systemGreen
             noticeLabel.adjustsFontSizeToFitWidth = true
             noticeLabel.minimumScaleFactor = 0.8
-            noticeLabel.text = (notice.stage == .needsAttention ? "⚠︎ " : "✓ ") + notice.text
+            noticeLabel.text = (notice.isWarning ? "⚠︎ " : "✓ ") + notice.text
             noticeLabel.accessibilityIdentifier = "mediaUpload.notice.\(self.objOrderDetail.arrProduct[section].unique_id ?? "")"
             viewHeader.addSubview(noticeLabel)
         }
@@ -722,7 +732,8 @@ extension ImageUploadViewController: UITableViewDelegate, UITableViewDataSource 
                                           deliveryVideoMet: isPickup ? nil : self.cachedChecklistContext(uid).map {
                                               CustomerSiteNavigation.deliveryVideoRequirementMet(product: product, context: $0, orderUniqueId: self.strOrderID,
                                                                                                  operations: self.operationsSnapshot())
-                                          })
+                                          },
+                                          progress: { SyncBackgroundUploader.shared.progress(of: $0) })
     }
     
     func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {

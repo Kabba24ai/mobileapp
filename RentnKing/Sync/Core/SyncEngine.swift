@@ -525,6 +525,7 @@ final class SyncEngine {
 
         let now = clock()
         var continueDraining = true
+        var confirmedFiles: [SyncAsset] = []
 
         switch result {
         case .failure(let error):
@@ -544,12 +545,8 @@ final class SyncEngine {
                 op.attempts.lastTransportFailure = nil
                 op.attempts.lastDisposition = nil
                 // Local evidence is eligible for cleanup ONLY now — the server confirmed it.
-                for index in op.assets.indices {
-                    op.assets[index].acknowledgedAt = now
-                    if handler.removesAssetsAfterAcknowledgment {
-                        SyncAssetWriter.remove(op.assets[index], in: store.assetsDirectory)
-                    }
-                }
+                for index in op.assets.indices { op.assets[index].acknowledgedAt = now }
+                if handler.removesAssetsAfterAcknowledgment { confirmedFiles = op.assets }
                 log("synced \(op.type) \(short(op.id))\(ack.replayed ? " (replayed)" : "")\(handler.removesAssetsAfterAcknowledgment && !op.assets.isEmpty ? " · local file removed" : "")")
             case .failed(let error):
                 continueDraining = applyFailure(&op, error, now: now) || handler.waitsAlone(after: error)
@@ -557,7 +554,9 @@ final class SyncEngine {
         }
 
         operations[op.id] = op
-        persistQuietly(op)
+        // "Sent" is on disk before the file goes. The other way round, a phone that stops in
+        // between would hold an unsent record without its file.
+        if persistQuietly(op) { confirmedFiles.forEach { SyncAssetWriter.remove($0, in: store.assetsDirectory) } }
         emit(.operationChanged(op))
 
         // The pass this result belongs to is over BEFORE .drainFinished, so Sync Now callers are
@@ -734,11 +733,14 @@ final class SyncEngine {
         }
     }
 
-    private func persistQuietly(_ op: SyncOperation) {
+    @discardableResult
+    private func persistQuietly(_ op: SyncOperation) -> Bool {
         do {
             try store.save(op)
+            return true
         } catch {
             log("persist failed for \(short(op.id)): \(error.localizedDescription)")
+            return false
         }
     }
 

@@ -87,19 +87,15 @@ enum DamageCapture {
         return format.date(from: text + (offset ?? "")).flatMap { $0 <= now.addingTimeInterval(60) ? $0 : nil }
     }
 
-    /// A video from the camera or the library, made smaller. `done` is on the main queue.
+    /// A video from the camera or the library, made smaller and checked to its last picture
+    /// (VideoPreparation). `file` is left as it is. `done` is on the main queue.
     static func video(file: URL, fromCamera: Bool, done: @escaping (Result<DamageCapturedFile, Error>) -> Void) {
         let finish: (Result<DamageCapturedFile, Error>) -> Void = { result in DispatchQueue.main.async { done(result) } }
-        let asset = AVURLAsset(url: file)
         let target: URL
         do { target = try folder().appendingPathComponent(UUID().uuidString + ".mp4") } catch { return finish(.failure(Problem.noSpace)) }
-        guard asset.tracks(withMediaType: .video).first != nil,
-              let export = AVAssetExportSession(asset: asset, presetName: AVAssetExportPresetMediumQuality) else { return finish(.failure(Problem.unreadable)) }
-        export.outputURL = target
-        export.outputFileType = .mp4
-        export.shouldOptimizeForNetworkUse = true
-        export.exportAsynchronously {
-            guard export.status == .completed else { return finish(.failure(Problem.unreadable)) }
+        let taken = fromCamera ? Date() : (AVURLAsset(url: file).creationDate?.dateValue ?? Date())
+        VideoPreparation.prepare(file, as: .mp4, to: target) { result in
+            if case .failure(let problem) = result { return finish(.failure(problem)) }
             let size = (try? target.resourceValues(forKeys: [.fileSizeKey]))?.fileSize ?? 0
             guard Int64(size) <= limits.videoMaxBytes else {
                 try? FileManager.default.removeItem(at: target)
@@ -108,7 +104,6 @@ enum DamageCapture {
             try? FileManager.default.setAttributes([.protectionKey: FileProtectionType.completeUntilFirstUserAuthentication], ofItemAtPath: target.path)
             let made = AVURLAsset(url: target), track = made.tracks(withMediaType: .video).first
             let shape = track.map { $0.naturalSize.applying($0.preferredTransform) }
-            let taken = fromCamera ? Date() : (asset.creationDate?.dateValue ?? Date())
             finish(.success(DamageCapturedFile(url: target, isVideo: true, capturedAt: min(taken, Date()),
                                                thumbnailJPEG: DamagePicture.frame(target)?.jpegData(compressionQuality: 0.7),
                                                width: shape.map { Int(abs($0.width)) }, height: shape.map { Int(abs($0.height)) },
@@ -274,14 +269,33 @@ final class DamageCaptureBox: UIView, UIImagePickerControllerDelegate, UINavigat
     private func prepare(_ movie: URL, fromCamera: Bool) {
         preparing += 1
         DamageCapture.video(file: movie, fromCamera: fromCamera) { [weak self] result in
-            try? FileManager.default.removeItem(at: movie)
-            guard let self else { if case .success(let file) = result { DamageCapture.delete([file]) }; return }
+            guard let self else {
+                // The form is gone, and the recording with it.
+                try? FileManager.default.removeItem(at: movie)
+                if case .success(let file) = result { DamageCapture.delete([file]) }
+                return
+            }
             self.preparing -= 1
             switch result {
-            case .success(let file): self.add(file)
-            case .failure(let error): self.fail(error)
+            case .success(let file):
+                try? FileManager.default.removeItem(at: movie)
+                self.add(file)
+            case .failure(let problem as VideoPreparation.Problem) where problem.mayWorkAgain:
+                self.offerAgain(movie, fromCamera: fromCamera, problem)
+            case .failure(let error):
+                try? FileManager.default.removeItem(at: movie)
+                self.fail(error)
             }
         }
+    }
+
+    /// The recording is fine and still here; only its smaller copy failed.
+    private func offerAgain(_ movie: URL, fromCamera: Bool, _ problem: VideoPreparation.Problem) {
+        guard let host else { return }
+        LightAlert.show(on: host, title: "The video is not ready", message: problem.errorDescription!, actions: [
+            .init(title: "Delete recording", style: .destructive) { try? FileManager.default.removeItem(at: movie) },
+            .init(title: "Try again") { [weak self] in self?.prepare(movie, fromCamera: fromCamera) },
+        ])
     }
 
     // MARK: Library

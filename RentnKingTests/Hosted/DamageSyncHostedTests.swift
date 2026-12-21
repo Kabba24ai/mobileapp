@@ -60,7 +60,8 @@ final class DamageSyncHostedTests: XCTestCase {
         client.uploader = uploader
         let engine = SyncEngine(store: store, httpClient: client,
                                 handlers: DamageSyncHandler.all(hasSession: { true }, currentTenantKey: { [unowned self] in self.tenantKey },
-                                                                senderId: { [unowned self] in self.userId }),
+                                                                senderId: { [unowned self] in self.userId },
+                                                                assetsDirectory: { store.assetsDirectory }),
                                 policy: SyncRetryPolicy(backoffSchedule: [0.2]))
         engine.eventHandler = { event in
             if case .operationChanged(let op) = event { KabbaDamageSync.operationChanged(op) }
@@ -138,6 +139,79 @@ final class DamageSyncHostedTests: XCTestCase {
         server.releaseAll()
         wait { self.status(video) == .received }
         XCTAssertEqual(status(video), .received)
+    }
+
+    // MARK: The whole file, or nothing (2026-12-20)
+
+    private func sample(_ name: String) -> URL {
+        URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().appendingPathComponent("KabbaSyncCore/Fixtures/videos/\(name)")
+    }
+
+    func testAVideoIsStoredOnlyWhenKabbaHasTheSameFile() throws {
+        let video = try Data(contentsOf: sample("index-first.mp4"))
+        server.describeMedia = { #","byte_size":\#(video.count),"sha256":"\#(MediaIntegrity.sha256(of: video))""# }
+        let mediaId = try addMedia(sample("index-first.mp4"), video: true, to: .finding(id: 41, observationId: nil))
+        wait { self.items().first?.isReceived == true }
+        XCTAssertEqual(status(mediaId), .stored)
+        let sent = try XCTUnwrap(server.requests.last)
+        XCTAssertEqual(sent.field("byte_size"), "\(video.count)")
+        XCTAssertEqual(sent.field("sha256"), MediaIntegrity.sha256(of: video))
+        XCTAssertNotNil(sent.body.range(of: video))
+    }
+
+    func testAnAnswerAboutAnotherFileKeepsTheVideoOnThisPhone() throws {
+        let video = try Data(contentsOf: sample("index-first.mp4"))
+        server.describeMedia = { #","byte_size":\#(video.count - 1_000),"sha256":"\#(MediaIntegrity.sha256(of: video.dropLast(1_000)))""# }
+        let mediaId = try addMedia(sample("index-first.mp4"), video: true, to: .finding(id: 41, observationId: nil))
+        wait { self.needsAPerson(mediaId) }
+        XCTAssertTrue(needsAPerson(mediaId))
+        let kept = try XCTUnwrap(items().first?.fileURL)
+        XCTAssertEqual(try Data(contentsOf: kept), video)
+    }
+
+    func testACutVideoIsNotSentAndSaysWhatToDo() throws {
+        let mediaId = try addMedia(sample("cut-index-first.mp4"), video: true, to: .finding(id: 41, observationId: nil))
+        wait { self.needsAPerson(mediaId) }
+        XCTAssertTrue(needsAPerson(mediaId))
+        XCTAssertTrue(server.requests.isEmpty, "nothing left this phone")
+        let operationId = try XCTUnwrap(items().first?.operationId)
+        let screen = SyncRecordReviewViewController(operationId: operationId, theme: .system, engine: { [unowned self] in self.engine })
+        screen.loadViewIfNeeded()
+        screen.beginAppearanceTransition(true, animated: false)
+        screen.endAppearanceTransition()
+        let words = Self.texts(in: screen.view).joined(separator: "\n")
+        XCTAssertTrue(words.contains("This video is not complete"), words)
+    }
+
+    func testPartOfADownloadIsNeverKept() throws {
+        let identity = DamageFeature.identity, cache = DamageCache.root
+        defer { DamageFeature.identity = identity; DamageCache.root = cache }
+        DamageFeature.identity = { ("test-only", 11) }
+        DamageCache.root = root.appendingPathComponent("damage-cache", isDirectory: true)
+        let loader = DamageFileLoader()
+        loader.clientProvider = { [unowned self] in self.client }
+        let whole = "all of the video", sum = MediaIntegrity.sha256(of: Data(whole.utf8))
+
+        func open(_ id: String, answering body: String, size: Int?, sum: String?) throws -> Result<URL, APIError> {
+            server.answer = (200, body)
+            var json: [String: Any] = ["id": id, "kind": "video", "mime_type": "video/mp4", "url": server.url.appendingPathComponent("file/\(id)").absoluteString, "requires_sign_in": true]
+            json["byte_size"] = size
+            json["sha256"] = sum
+            let decoder = JSONDecoder()
+            decoder.keyDecodingStrategy = .convertFromSnakeCase
+            let media = try decoder.decode(DamageMedia.self, from: JSONSerialization.data(withJSONObject: json))
+            var result: Result<URL, APIError>?
+            loader.load(media) { result = $0 }
+            wait { result != nil }
+            let got = try XCTUnwrap(result)
+            if case .failure = got { XCTAssertNil(DamageFileLoader.kept(media), "what did not arrive completely is asked for again") }
+            return got
+        }
+
+        guard case .failure = try open("short", answering: "all of", size: whole.utf8.count, sum: nil) else { return XCTFail("a short file was kept") }
+        guard case .failure = try open("other", answering: "all of the v1deo", size: whole.utf8.count, sum: sum) else { return XCTFail("a different file was kept") }
+        XCTAssertEqual(try Data(contentsOf: open("whole", answering: whole, size: whole.utf8.count, sum: sum).get()), Data(whole.utf8))
+        XCTAssertNoThrow(try open("older", answering: whole, size: nil, sum: nil).get(), "a Kabba that does not say the size")
     }
 
     func testNothingGoesToAnotherCompanyEvenWhenItChangesAtTheLastMoment() throws {
@@ -308,10 +382,13 @@ private final class DamageLoopback {
     private var fixed: (Int, String)?
     private var holding = false
     private var held: [() -> Void] = []
+    private var description: () -> String = { "" }
     let url: URL
 
     var requests: [Request] { lock.withLock { received } }
     var answer: (Int, String)? { get { lock.withLock { fixed } } set { lock.withLock { fixed = newValue } } }
+    /// What the answer says about a stored file, besides its ids.
+    var describeMedia: () -> String { get { lock.withLock { description } } set { lock.withLock { description = newValue } } }
     var holdMedia: Bool { get { lock.withLock { holding } } set { lock.withLock { holding = newValue } } }
 
     init() throws {
@@ -376,7 +453,7 @@ private final class DamageLoopback {
             }
             let reply = { [weak self] in
                 guard let self = self else { return }
-                let data = isMedia ? #"{"media":{"id":"MED-\#(number)","media_id":\#(number)},"replayed":false}"#
+                let data = isMedia ? #"{"media":{"id":"MED-\#(number)","media_id":\#(number)\#(self.describeMedia())},"replayed":false}"#
                                    : #"{"finding_id":\#(number),"observation_id":\#(number),"replayed":false}"#
                 let answer = self.answer ?? (201, #"{"success":true,"message":"Saved.","data":\#(data)}"#)
                 let text = "HTTP/1.1 \(answer.0) Test\r\nContent-Type: application/json\r\nContent-Length: \(answer.1.utf8.count)\r\nConnection: close\r\n\r\n\(answer.1)"

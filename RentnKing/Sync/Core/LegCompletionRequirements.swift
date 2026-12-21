@@ -377,9 +377,10 @@ enum LegCompletionEvaluator {
 
     /// Durable evidence → status. Any healthy record (pending / syncing /
     /// synced) outranks a parked one; a parked record alone is still the
-    /// driver's work, reported as Needs Attention rather than missing.
+    /// driver's work, reported as Needs Attention rather than missing. A
+    /// broken photo or video is neither (MediaIntegrity): it must be taken again.
     private static func status(from evidence: [SyncOperation]) -> RequirementStatus {
-        let durable = evidence.filter { EffectiveFieldState.countsAsDurableEvidence($0.state) }
+        let durable = evidence.filter { EffectiveFieldState.countsAsDurableEvidence($0) }
         if durable.contains(where: { $0.state != .needsAttention }) { return .satisfied }
         if let parked = durable.first(where: { $0.state == .needsAttention }) {
             return .satisfiedNeedsAttention(operationId: parked.id)

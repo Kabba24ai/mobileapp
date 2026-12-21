@@ -30,7 +30,7 @@ final class CustomerCallPhoneUITests: XCTestCase {
         let env = ProcessInfo.processInfo.environment
         base = env["KABBA_BASE_URL"] ?? ""
         email = env["KABBA_EMAIL"] ?? "driver@callphone.local"
-        password = env["KABBA_PASSWORD"] ?? "callphone-pass-123"
+        password = env["KABBA_PASSWORD"] ?? ""
         customer = env["KABBA_CALL_CUSTOMER"] ?? "Pat Phone"
         phone = env["KABBA_CALL_PHONE"] ?? "(865) 555-0142"
         noPhoneCustomer = env["KABBA_NOPHONE_CUSTOMER"] ?? "Nora Nophone"

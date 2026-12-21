@@ -177,10 +177,28 @@ enum MediaRequestFactory {
     }
 }
 
+struct MediaUploadSyncHandler: SyncOperationHandler {
+    let kind: MediaKind
+    let hasSession: () -> Bool
+    let assetsDirectory: () -> URL?
+
+    var operationType: String { kind.operationType }
+    var removesAssetsAfterAcknowledgment: Bool { MediaCleanupPolicy.deleteAssetsAfterAcknowledgment }
+
+    func makeRequest(for operation: SyncOperation) throws -> SyncHTTPRequest {
+        guard hasSession() else { throw SyncHandlerError.notAuthenticated("No active session") }
+        return try MediaIntegrity.describing(MediaRequestFactory.uploadRequest(for: operation), fileOf: operation, in: assetsDirectory())
+    }
+
+    func interpret(_ response: SyncHTTPResponse, for operation: SyncOperation, now: Date) -> SyncOutcome {
+        MediaIntegrity.confirmed(SyncResponseInterpreter.interpret(response, now: now), for: operation, in: assetsDirectory())
+    }
+}
+
 /// The ONE local-cleanup rule for media evidence (Step 18).
 ///
 ///  • A file is eligible for deletion ONLY after Laravel acknowledged the operation
-///    that carries it (2xx, canonical envelope). The engine deletes it at that moment
+///    that carries it (2xx, canonical envelope) and described the same file (MediaIntegrity). The engine deletes it at that moment
 ///    for media operations (`removesAssetsAfterAcknowledgment`), so a driver's-license
 ///    image never outlives its successful upload on the phone.
 ///  • A lost acknowledgment keeps the file: the operation is still pending, the retry

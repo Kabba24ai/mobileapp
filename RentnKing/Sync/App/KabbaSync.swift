@@ -22,6 +22,8 @@ extension Notification.Name {
     /// userInfo: ["operationId": String, "state": String]
     static let kabbaSyncOperationChanged = Notification.Name("ai.kabba.sync.operationChanged")
     static let kabbaSyncQueueChanged     = Notification.Name("ai.kabba.sync.queueChanged")
+    /// A photo or video got further on its way to Kabba. At most once per percent.
+    static let kabbaUploadProgressed     = Notification.Name("ai.kabba.sync.uploadProgressed")
     /// userInfo: ["pause": String]
     static let kabbaSyncPauseChanged     = Notification.Name("ai.kabba.sync.pauseChanged")
 }
@@ -69,6 +71,7 @@ enum KabbaSync {
             )
             let client = KabbaAPIClient.configure(configuration)
 
+            let assets: () -> URL? = { store.assetsDirectory }
             let hasSession: () -> Bool = { accessToken().map { !$0.isEmpty } ?? false && baseURL() != nil }
             client.assetsDirectory = store.assetsDirectory
             let engine = SyncEngine(store: store,
@@ -104,13 +107,14 @@ enum KabbaSync {
                                         // Next Stop route events (2026-10-20) — the driver's answers
                                         // as route evidence for Driver Efficiency (record-only).
                                         NextStopRouteEventSyncHandler(hasSession: hasSession),
-                                        MediaUploadSyncHandler(kind: .delivery, hasSession: hasSession),
+                                        MediaUploadSyncHandler(kind: .delivery, hasSession: hasSession, assetsDirectory: assets),
                                         ConfirmDeliveryVideoSyncHandler(hasSession: hasSession),
-                                        MediaUploadSyncHandler(kind: .pickup, hasSession: hasSession),
-                                        MediaUploadSyncHandler(kind: .license, hasSession: hasSession),
+                                        MediaUploadSyncHandler(kind: .pickup, hasSession: hasSession, assetsDirectory: assets),
+                                        MediaUploadSyncHandler(kind: .license, hasSession: hasSession, assetsDirectory: assets),
                                     ] + DamageSyncHandler.all(hasSession: hasSession,   // Equipment Damage Management (2026-12-18)
                                                               currentTenantKey: { KabbaTenantScope.currentKey },
-                                                              senderId: { UserDefaults.standard.user?.id }))
+                                                              senderId: { UserDefaults.standard.user?.id },
+                                                              assetsDirectory: assets))
 
             // Per company (Dispatch offline Phase 4, Amendment B): the login api_url's tenant key.
             let contextStore = try ChecklistContextStore(rootDirectory: root, tenantKey: { KabbaTenantScope.currentKey })
@@ -173,7 +177,10 @@ enum KabbaSync {
             uploader.externalCompletion = { operationId, result in
                 engine.completeExternalTransfer(operationId: operationId, result: result)
             }
-            uploader.progressChanged = { operationId, _ in KabbaDamageSync.transferProgressed(operationId) }
+            uploader.progressChanged = { operationId, _ in
+                KabbaDamageSync.transferProgressed(operationId)
+                DispatchQueue.main.async { NotificationCenter.default.post(name: .kabbaUploadProgressed, object: nil) }
+            }
             uploader.restore { inFlight in
                 inFlight.forEach { engine.holdForExternalTransfer(operationId: $0) }
                 engine.kick(reason: "launch")

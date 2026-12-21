@@ -461,6 +461,8 @@ struct DamageSyncHandler: SyncOperationHandler {
     let hasSession: () -> Bool
     let currentTenantKey: () -> String?
     let senderId: () -> String?
+    /// Where the files are. Nil in tests without files: nothing is checked then.
+    var assetsDirectory: () -> URL? = { nil }
 
     /// "The report has not arrived" is worth retrying, but not for ever: the report may have been
     /// removed on Kabba. After this many answers (about two hours) a person decides.
@@ -476,11 +478,11 @@ struct DamageSyncHandler: SyncOperationHandler {
     func makeRequest(for operation: SyncOperation) throws -> SyncHTTPRequest {
         guard hasSession() else { throw SyncHandlerError.notAuthenticated("No active session") }
         try DamageOperationGuard.check(operation, currentTenantKey: currentTenantKey())
-        return try DamageRequestFactory.request(for: operation, senderId: senderId())
+        return try MediaIntegrity.describing(DamageRequestFactory.request(for: operation, senderId: senderId()), fileOf: operation, in: assetsDirectory())
     }
 
     func interpret(_ response: SyncHTTPResponse, for operation: SyncOperation, now: Date) -> SyncOutcome {
-        let outcome = SyncResponseInterpreter.interpret(response, now: now)
+        let outcome = MediaIntegrity.confirmed(SyncResponseInterpreter.interpret(response, now: now), for: operation, in: assetsDirectory())
         guard case .failed(let error) = outcome, waitsAlone(after: error), operation.attempts.lastErrorCode == error.code,
               operation.attempts.attemptCount >= Self.attemptsBeforeAPersonDecides else { return outcome }
         return .failed(APIError(kind: error.kind, statusCode: error.statusCode, code: error.code, message: error.message,
@@ -491,9 +493,10 @@ struct DamageSyncHandler: SyncOperationHandler {
         DamageOperation.parentNotReceived.contains(error.code ?? "")
     }
 
-    static func all(hasSession: @escaping () -> Bool, currentTenantKey: @escaping () -> String?, senderId: @escaping () -> String?) -> [SyncOperationHandler] {
+    static func all(hasSession: @escaping () -> Bool, currentTenantKey: @escaping () -> String?, senderId: @escaping () -> String?,
+                    assetsDirectory: @escaping () -> URL? = { nil }) -> [SyncOperationHandler] {
         [DamageOperation.reportType, DamageOperation.partType, DamageOperation.mediaType].map {
-            DamageSyncHandler(operationType: $0, hasSession: hasSession, currentTenantKey: currentTenantKey, senderId: senderId)
+            DamageSyncHandler(operationType: $0, hasSession: hasSession, currentTenantKey: currentTenantKey, senderId: senderId, assetsDirectory: assetsDirectory)
         }
     }
 }

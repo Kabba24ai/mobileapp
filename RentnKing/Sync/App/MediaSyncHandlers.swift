@@ -11,19 +11,6 @@
 
 import Foundation
 
-struct MediaUploadSyncHandler: SyncOperationHandler {
-    let kind: MediaKind
-    let hasSession: () -> Bool
-
-    var operationType: String { kind.operationType }
-    var removesAssetsAfterAcknowledgment: Bool { MediaCleanupPolicy.deleteAssetsAfterAcknowledgment }
-
-    func makeRequest(for operation: SyncOperation) throws -> SyncHTTPRequest {
-        guard hasSession() else { throw SyncHandlerError.notAuthenticated("No active session") }
-        return try MediaRequestFactory.uploadRequest(for: operation)
-    }
-}
-
 /// "That earlier video shows this machine" (2026-12-19): a small JSON operation, the file stays where it is.
 struct ConfirmDeliveryVideoSyncHandler: SyncOperationHandler {
     let hasSession: () -> Bool

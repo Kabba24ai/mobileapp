@@ -34,13 +34,15 @@ enum SyncAssetWriter {
                          relativePath: scopeDir.lastPathComponent + "/" + filename,
                          mimeType: mimeType,
                          fieldName: fieldName,
-                         byteCount: Int64(data.count))
+                         byteCount: Int64(data.count),
+                         sha256: MediaIntegrity.sha256(of: data))
     }
 
     /// Moves (or copies) an existing file — a compressed photo, an exported video, a
     /// licence scan — into `<assets>/<scope>/<clientMediaId>.<ext>` with Data Protection.
     /// Used for media that is already on disk so multi-hundred-MB clips are never read
     /// into memory. The source is removed after a successful move; `copy: true` keeps it.
+    /// A copy that came out shorter is thrown away and the source stays.
     static func importFile(at source: URL,
                            in assetsDirectory: URL,
                            scope: String,
@@ -60,14 +62,22 @@ enum SyncAssetWriter {
         if fileManager.fileExists(atPath: destination.path) {
             try fileManager.removeItem(at: destination)
         }
-        if copy {
+        let expected = MediaIntegrity.byteCount(of: source)
+        func copyWhole() throws {
             try fileManager.copyItem(at: source, to: destination)
+            guard MediaIntegrity.byteCount(of: destination) == expected else {
+                try? fileManager.removeItem(at: destination)
+                throw CocoaError(.fileWriteUnknown)
+            }
+        }
+        if copy {
+            try copyWhole()
         } else {
             do {
                 try fileManager.moveItem(at: source, to: destination)
             } catch {
                 // Cross-volume or permission edge: fall back to copy + delete.
-                try fileManager.copyItem(at: source, to: destination)
+                try copyWhole()
                 try? fileManager.removeItem(at: source)
             }
         }
@@ -80,7 +90,8 @@ enum SyncAssetWriter {
                          relativePath: scopeDir.lastPathComponent + "/" + filename,
                          mimeType: mimeType,
                          fieldName: fieldName,
-                         byteCount: size)
+                         byteCount: size,
+                         sha256: MediaIntegrity.sha256(of: destination))
     }
 
     /// Absolute URL of an asset file.

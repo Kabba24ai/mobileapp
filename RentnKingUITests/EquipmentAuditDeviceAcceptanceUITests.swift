@@ -504,7 +504,7 @@ final class EquipmentAuditDeviceAcceptanceUITests: XCTestCase {
     private func signIn(_ email: String) {
         app = XCUIApplication()
         app.launchArguments += ["-KabbaBaseURL", env["KABBA_BASE_URL"] ?? "", "-KabbaCompanyCode", "KABBA",
-                                "-KabbaEmail", email, "-KabbaPassword", env["KABBA_PASSWORD"] ?? "audit-pass-123"]
+                                "-KabbaEmail", email, "-KabbaPassword", env["KABBA_PASSWORD"] ?? ""]
         app.launch()
         let login = app.buttons["login.button"]
         XCTAssertTrue(login.waitForExistence(timeout: 60), "staging Login did not appear")
@@ -718,7 +718,7 @@ final class EquipmentAuditDeviceAcceptanceUITests: XCTestCase {
     // A colleague's phone, through the same API (staging only).
     private func colleagueVerifies(_ equipmentId: String, as email: String) throws {
         let base = env["KABBA_BASE_URL"] ?? ""
-        let login = try call("POST", base + "login", ["email": email, "password": env["KABBA_PASSWORD"] ?? "audit-pass-123"], token: nil)
+        let login = try call("POST", base + "login", ["email": email, "password": env["KABBA_PASSWORD"] ?? ""], token: nil)
         let token = ((login["user"] as? [String: Any])?["token"] as? String) ?? ""
         let index = try call("GET", base + "equipment-audits", nil, token: token)
         let audits = ((index["data"] as? [String: Any])?["audits"] as? [[String: Any]]) ?? []
