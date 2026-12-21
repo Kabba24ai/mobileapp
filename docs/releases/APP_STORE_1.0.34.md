@@ -13,8 +13,9 @@
 ## Before uploading
 - [x] Gary approved the light design (2026-12-20). Pictures of the finished app are in the review record.
 - [x] `PHONE_TEST_1.0.34.md` passed on a real iPhone (2026-12-20: Wi-Fi, mobile data, photo library). Part 0 (videos stored whole and played to the end) must pass: no submission while the video defect is open.
-- [ ] The Apple account in Xcode works again. On 2026-12-20 the store export failed: "Unable to log in with account" and no distribution certificate.
-- [ ] #14 to #19 are merged into `release/1.0.34-1022`; the commit is tagged `v1.0.34-1022`.
+- [x] The Apple account in Xcode works again (Gary signed in on 2026-12-20 evening; the store export is signed "Apple Distribution").
+- [x] #14 to #19 are merged into `release/1.0.34-1022` (#18 and #19 on 2026-12-20; #14 to #17 earlier, their pull requests closed with the merge commits).
+- [ ] The archived commit is tagged `v1.0.34-1022`.
 - [ ] Preflight, core tests and hosted tests pass on that commit; new archive from it.
 - [ ] The exported app has `aps-environment` = production and `get-task-allow` = false, and contains no test sign-in code.
 - [ ] The sign-in Apple's reviewers use still works.
@@ -37,7 +38,7 @@ On 2026-12-20 the store page said **"Data Not Collected"**. That does not match 
 
 **Used for tracking: No.** No advertising id (AdSupport is not in the app), no ads, nothing shared with data brokers.
 **Not collected:** precise location, contacts, calendar (the app asks for access but adds nothing and sends nothing), health, browsing or search history, purchases, sensitive info. Firebase Auth is part of the app but not used.
-The app's own privacy file (`PrivacyInfo.xcprivacy`) lists no collected data. It should get the same entries once Gary has confirmed the list.
+The app's own privacy file (`PrivacyInfo.xcprivacy`) listed no collected data. From 1.0.34 (1022) it lists exactly the table above, so the build matches the label once Gary confirms it; if Gary changes the label, the file changes with it in a new build.
 
 ## If something goes wrong after release
 - Older Kabba servers do not answer with the size and checksum of a stored video. The app then works as 1.0.33 did: it accepts the server's answer and shows "Synced" instead of "Stored in Kabba, checked".
