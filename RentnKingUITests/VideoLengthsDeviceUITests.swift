@@ -15,6 +15,10 @@
 //    KABBA_UNIT      the machine for the damage video
 //    KABBA_WATCH     an order whose stored video is opened in the app and watched
 //    KABBA_CHANGE    the walk with a changed machine: "order:new machine:Yes" or "…:No"
+//    KABBA_LIBRARY   the order that gets two made-up photos from the photo library (the third goes on a damage
+//                    report for KABBA_UNIT); KABBA_PHOTO_TIMES reuses the three an earlier run added ("4:15,16:15")
+//    KABBA_MOBILE_DATA  "1": testA0 switches Wi-Fi off in Settings and testZZ switches it on again. KABBA_BASE_URL is
+//                    then a temporary HTTPS address of the test server; the phone stays on its cable to the Mac.
 //
 //  All walks can run in one go, so the phone never locks itself in between: a value for one walk only gets its letter,
 //  such as KABBA_ORDERS_D.
@@ -23,6 +27,8 @@
 //
 
 import AVFoundation
+import Network
+import Photos
 import XCTest
 
 final class VideoLengthsDeviceUITests: XCTestCase {
@@ -346,6 +352,137 @@ final class VideoLengthsDeviceUITests: XCTestCase {
         shoot("y1-module-off")
     }
 
+    // MARK: Mobile data only
+
+    /// Wi-Fi off in Settings, then proof that this iPhone reaches the test server over the mobile network only.
+    func testA0_mobileDataOnly() throws {
+        try XCTSkipIf(env["KABBA_MOBILE_DATA"] != "1", "KABBA_MOBILE_DATA is not 1")
+        #if targetEnvironment(simulator)
+        throw XCTSkip("a simulator has no mobile network")
+        #else
+        wifi(on: false)
+        var path = currentPath()
+        for _ in 0..<10 where path?.usesInterfaceType(.wifi) != false || path?.status != .satisfied { sleep(2); path = currentPath() }
+        print("NETWORK wifi=\(path?.usesInterfaceType(.wifi) ?? true) cellular=\(path?.usesInterfaceType(.cellular) ?? false) status=\(String(describing: path?.status))")
+        XCTAssertEqual(path?.usesInterfaceType(.wifi), false, "Wi-Fi is still in use")
+        XCTAssertEqual(path?.usesInterfaceType(.cellular), true, "no mobile network")
+        XCTAssertEqual(path?.status, .satisfied, "no mobile data")
+        print("SERVER answers \(answer(from: "login")) over the mobile network")
+        #endif
+    }
+
+    /// Wi-Fi on again, as it was before the test.
+    func testZZ_wifiBackOn() throws {
+        try XCTSkipIf(env["KABBA_MOBILE_DATA"] != "1", "KABBA_MOBILE_DATA is not 1")
+        #if targetEnvironment(simulator)
+        throw XCTSkip("a simulator has no Wi-Fi switch")
+        #else
+        wifi(on: true)
+        var path = currentPath()
+        for _ in 0..<15 where path?.usesInterfaceType(.wifi) != true { sleep(2); path = currentPath() }
+        print("NETWORK wifi=\(path?.usesInterfaceType(.wifi) ?? false) cellular=\(path?.usesInterfaceType(.cellular) ?? false)")
+        XCTAssertEqual(path?.usesInterfaceType(.wifi), true, "Wi-Fi is not back")
+        #endif
+    }
+
+    // MARK: The photo library
+
+    /// Three made-up photos are added to the library (add-only access: the test cannot see any other picture), then
+    /// chosen in the app by their exact time: two on an order's delivery media, one on a damage report. Nothing else is
+    /// chosen; when the three are not found, the picker is closed without a choice.
+    func testJ_photosFromTheLibrary() throws {
+        guard let order = value("KABBA_LIBRARY") else { throw XCTSkip("KABBA_LIBRARY is not set") }
+        // KABBA_PHOTO_TIMES ("4:15,16:15"): the three were added by an earlier run; never add more.
+        let times = try value("KABBA_PHOTO_TIMES").map { $0.split(separator: ",").map(String.init) } ?? addTestPhotos()
+        if order != "-" { try photosOnTheOrder(order, times) }    // "-": only the damage report
+        guard let unit = value("KABBA_UNIT") else { return }
+        try photoOnADamageReport(unit, times)
+    }
+
+    private func photosOnTheOrder(_ order: String, _ times: [String]) throws {
+        let app = signedIn()
+        openOrder(app, order)
+        openMedia(app)
+        for n in 0..<2 {
+            let add = try XCTUnwrap(addTile(app), "no tile to add a photo")
+            add.tap()
+            for choice in ["Select Image", "Choose Photo"] {
+                let button = app.buttons[choice].firstMatch
+                XCTAssertTrue(button.waitForExistence(timeout: 8), "no \(choice)")
+                button.tap()
+            }
+            try pickTestPhoto(app, times, number: n, then: "Choose")
+            sleep(3)
+        }
+        shoot("j1-two-test-photos-chosen")
+        app.staticTexts["Submit"].firstMatch.tap()
+        XCTAssertTrue(app.descendants(matching: .any)["orderDetails.checklist.delivery"].firstMatch.waitForExistence(timeout: 120), "\(order): back on the order")
+        shoot("j2-saved")
+        openMedia(app)
+        sleep(5)
+        shoot("j3-stored")
+        // The stored photo left of the tile to add one: opened full size.
+        if let add = addTile(app) {
+            app.windows.firstMatch.coordinate(withNormalizedOffset: .zero)
+                .withOffset(CGVector(dx: add.frame.midX - add.frame.width * 1.1, dy: add.frame.midY)).tap()
+            sleep(4)
+            shoot("j4-stored-photo-opened")
+        }
+    }
+
+    private func photoOnADamageReport(_ unit: String, _ times: [String]) throws {
+        let yard = signedIn(as: "yard@edm.test")
+        yard.buttons["home.equipment"].tap()
+        let damages = yard.buttons["equipment.mode.damages"]
+        XCTAssertTrue(damages.waitForExistence(timeout: 20))
+        sleep(2)
+        damages.tap()
+        sleep(2)
+        shoot("j5a-damages-list")
+        let search = yard.textFields["equipment.search"]
+        XCTAssertTrue(search.waitForExistence(timeout: 20))
+        search.tap()
+        if let old = search.value as? String, old != search.placeholderValue { search.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: old.count)) }
+        search.typeText(unit + "\n")
+        sleep(2)
+        shoot("j5b-searched")
+        let row = yard.cells["equipment.row.\(unit)"]
+        XCTAssertTrue(row.waitForExistence(timeout: 20))
+        row.tap()
+        sleep(2)
+        shoot("j5c-machine")
+        let report = yard.buttons["damage.report"]
+        XCTAssertTrue(report.waitForExistence(timeout: 20))
+        report.tap()
+        let note = yard.textViews["damage.report.note"]
+        XCTAssertTrue(note.waitForExistence(timeout: 10))
+        note.tap(); note.typeText("Test photo from the library")
+        let done = yard.toolbars.buttons.allElementsBoundByIndex.last ?? yard.buttons["Done"].firstMatch
+        if done.exists, done.isHittable { done.tap(); sleep(1) }
+        let library = yard.buttons["damage.capture.library"]
+        for _ in 0..<6 where !(library.exists && library.isHittable && library.frame.maxY < yard.frame.maxY * 0.55) { yard.swipeUp(velocity: .slow); usleep(400_000) }
+        library.tap()
+        try pickTestPhoto(yard, times, number: 2, then: "Add")
+        XCTAssertTrue(yard.images["damage.capture.file.1"].waitForExistence(timeout: 30), "the photo is on the form")
+        shoot("j5-damage-report-with-test-photo")
+        // A report needs a photo and a video, or the reason one is missing.
+        let reason = yard.textFields["damage.report.reason"]
+        for _ in 0..<6 where !(reason.exists && reason.isHittable) { yard.swipeUp(velocity: .slow); usleep(400_000) }
+        XCTAssertTrue(reason.exists, "no field for the reason")
+        reason.tap(); reason.typeText("Test: a photo only, no video")
+        let close = yard.toolbars.buttons.allElementsBoundByIndex.last ?? yard.buttons["Done"].firstMatch
+        if close.exists, close.isHittable { close.tap(); sleep(1) }
+        let save = yard.buttons["damage.report.save"]
+        for _ in 0..<6 where !(save.exists && save.isHittable) { yard.swipeUp(velocity: .slow); usleep(400_000) }
+        save.tap()
+        let received = yard.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'Received: report, 1 photo'")).firstMatch
+        XCTAssertTrue(received.waitForExistence(timeout: 60), "Kabba has the report and its photo")
+        shoot("j6-received")
+        yard.buttons["View media"].firstMatch.tap()
+        sleep(4)
+        shoot("j7-the-photo-in-the-story")
+    }
+
     // MARK: Steps
 
     /// Waits without letting the phone lock itself: a touch on the very top of the screen every few seconds.
@@ -549,6 +686,115 @@ final class VideoLengthsDeviceUITests: XCTestCase {
         let button = app.buttons["icon back"].firstMatch
         if button.waitForExistence(timeout: 5) { button.tap() }
         sleep(2)
+    }
+
+    /// The last tile on the media screen: the one that adds a file.
+    private func addTile(_ app: XCUIApplication) -> XCUIElement? {
+        app.buttons.allElementsBoundByIndex.filter { ($0.value as? String ?? "").hasPrefix("ORD-") }
+            .max { ($0.frame.minY, $0.frame.minX) < ($1.frame.minY, $1.frame.minX) }
+    }
+
+    /// Settings › Wi-Fi, the switch as asked. Settings is closed again afterwards.
+    private func wifi(on: Bool) {
+        let settings = XCUIApplication(bundleIdentifier: "com.apple.Preferences")
+        settings.launch()
+        let row = settings.staticTexts["Wi-Fi"].firstMatch
+        XCTAssertTrue(row.waitForExistence(timeout: 15), "no Wi-Fi in Settings")
+        row.tap()
+        let toggle = settings.switches["Wi-Fi"].firstMatch
+        XCTAssertTrue(toggle.waitForExistence(timeout: 15), "no Wi-Fi switch")
+        let isOn = { (toggle.value as? String) == "1" }
+        if isOn() != on { toggle.tap(); sleep(3) }
+        if isOn() != on { toggle.coordinate(withNormalizedOffset: CGVector(dx: 0.93, dy: 0.5)).tap(); sleep(3) }
+        XCTAssertEqual(isOn(), on, "the Wi-Fi switch")
+        sleep(4)
+        settings.terminate()
+    }
+
+    private final class Box<T>: @unchecked Sendable {
+        private let lock = NSLock(); private var stored: T?
+        var value: T? { get { lock.lock(); defer { lock.unlock() }; return stored } set { lock.lock(); stored = newValue; lock.unlock() } }
+    }
+
+    private func currentPath() -> NWPath? {
+        let monitor = NWPathMonitor(), box = Box<NWPath>()
+        monitor.pathUpdateHandler = { box.value = $0 }
+        monitor.start(queue: DispatchQueue(label: "path"))
+        for _ in 0..<50 where box.value == nil { usleep(100_000) }
+        monitor.cancel()
+        return box.value
+    }
+
+    /// The HTTP status of a GET to the test server, or the error.
+    private func answer(from endpoint: String) -> String {
+        guard let url = URL(string: endpoint, relativeTo: URL(string: env["KABBA_BASE_URL"] ?? "")) else { return "no address" }
+        let box = Box<String>()
+        URLSession.shared.dataTask(with: url) { _, response, error in
+            box.value = (response as? HTTPURLResponse).map { "HTTP \($0.statusCode)" } ?? "error \(error?.localizedDescription ?? "?")"
+        }.resume()
+        for _ in 0..<300 where box.value == nil { usleep(100_000) }
+        return box.value ?? "no answer in 30 s"
+    }
+
+    /// A made-up picture: four colored quarters and its number, so it can be recognised on the server.
+    private static func testPhoto(_ number: Int) -> UIImage {
+        let size = CGSize(width: 1200, height: 900)
+        return UIGraphicsImageRenderer(size: size).image { context in
+            let colors: [UIColor] = [.init(red: 1, green: 0, blue: 0, alpha: 1), .init(red: 0, green: 0.78, blue: 0, alpha: 1),
+                                     .init(red: 0, green: 0, blue: 1, alpha: 1), .init(red: 1, green: 0.86, blue: 0, alpha: 1)]
+            for (i, color) in colors.enumerated() {
+                color.setFill()
+                context.fill(CGRect(x: CGFloat(i % 2) * 600, y: CGFloat(i / 2) * 450, width: 600, height: 450))
+            }
+            UIColor.white.setFill()
+            context.fill(CGRect(x: 0, y: 380, width: 1200, height: 140))
+            let words = "KABBA TEST PHOTO \(number) OF 3 - MADE UP FOR TESTING" as NSString
+            words.draw(at: CGPoint(x: 40, y: 420), withAttributes: [.font: UIFont.boldSystemFont(ofSize: 44), .foregroundColor: UIColor.black])
+        }
+    }
+
+    /// Adds the three test photos with add-only access and returns the ways their time can be written ("4:21", "16:21").
+    private func addTestPhotos() throws -> [String] {
+        Bundle.main.bundleIdentifier.map { XCUIApplication(bundleIdentifier: $0).activate() }
+        let status = Box<PHAuthorizationStatus>()
+        PHPhotoLibrary.requestAuthorization(for: .addOnly) { status.value = $0 }
+        for _ in 0..<30 where status.value == nil { allowSystemQuestions(); usleep(500_000) }
+        XCTAssertEqual(status.value, .authorized, "adding to the photo library was not allowed")
+        let when = Date()
+        try PHPhotoLibrary.shared().performChangesAndWait {
+            for n in 1...3 { PHAssetChangeRequest.creationRequestForAsset(from: Self.testPhoto(n)).creationDate = when }
+        }
+        let short = DateFormatter(), long = DateFormatter()
+        short.dateFormat = "h:mm"; long.dateFormat = "HH:mm"
+        print("TEST PHOTOS added at \(short.string(from: when)) / \(long.string(from: when))")
+        return [short.string(from: when), long.string(from: when)]
+    }
+
+    /// In Apple's picker: one of the three test photos, found by "Photo" and its exact time, tapped by place (the picker
+    /// is another process). No picture of the picker is taken. Without all three, the picker is closed and nothing is chosen.
+    private func pickTestPhoto(_ app: XCUIApplication, _ times: [String], number: Int, then confirm: String) throws {
+        sleep(4)
+        let isTime = times.map { NSPredicate(format: "label CONTAINS[c] 'photo' AND label CONTAINS %@", $0) }
+        let query = app.descendants(matching: .any).matching(NSCompoundPredicate(orPredicateWithSubpredicates: isTime))
+        var found: [XCUIElement] = []
+        for _ in 0..<10 {
+            found = query.allElementsBoundByIndex.filter { $0.frame.width > 30 && $0.frame.height > 30 && $0.frame.width < 400 }
+            if found.count >= 3 { break }
+            sleep(1)
+        }
+        // Only the shape of the labels, never their content: digits become 9, letters x.
+        let shapes = Set(app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH[c] 'photo'")).allElementsBoundByIndex.prefix(40)
+            .map { $0.label.replacingOccurrences(of: "[0-9]", with: "9", options: .regularExpression).replacingOccurrences(of: "[A-Za-z]", with: "x", options: .regularExpression) })
+        print("PICKER \(found.count) test photos found; label shapes \(shapes.sorted().prefix(6))")
+        guard found.count >= 3 else {
+            for label in ["Cancel", "Close"] where app.buttons[label].firstMatch.exists { app.buttons[label].firstMatch.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap(); break }
+            throw XCTSkip("the three test photos were not found by their time; nothing was chosen")
+        }
+        let cell = found.sorted { ($0.frame.minY, $0.frame.minX) < ($1.frame.minY, $1.frame.minX) }[number]
+        app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: cell.frame.midX, dy: cell.frame.midY)).tap()
+        let button = app.buttons[confirm].firstMatch
+        XCTAssertTrue(button.waitForExistence(timeout: 10), "no \(confirm)")
+        button.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
     }
 
     private func shoot(_ name: String) {

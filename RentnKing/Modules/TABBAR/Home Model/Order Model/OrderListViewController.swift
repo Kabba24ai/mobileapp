@@ -98,7 +98,7 @@ class OrderListViewController: UIViewController, UIGestureRecognizerDelegate  {
         self.setupTableView()
         
         
-        self.txtSearch.configureText(bgColour: UIColor.clear, textColor: .secondary, fontName: GlobalMainConstants.APP_FONT_Roboto_Regular, fontSize: 16.0, text: "", placeholder: str.strSearch)
+        self.txtSearch.configureText(bgColour: UIColor.clear, textColor: .primary, fontName: GlobalMainConstants.APP_FONT_Roboto_Regular, fontSize: 16.0, text: "", placeholder: str.strSearch)
         self.txtSearch.clearButtonMode = .whileEditing
         self.txtSearch.text = ""
         if let clearButton = txtSearch.value(forKey: "_clearButton") as? UIButton{
@@ -106,11 +106,11 @@ class OrderListViewController: UIViewController, UIGestureRecognizerDelegate  {
             // Set the template image copy as the button image
             clearButton.setImage(templateImage, for: .normal)
             // Finally, set the image color
-            clearButton.tintColor = .gray
+            clearButton.tintColor = LightTheme.secondaryText
         }
         
         
-        self.txtOrderIDSearch.configureText(bgColour: UIColor.clear, textColor: .secondary, fontName: GlobalMainConstants.APP_FONT_Roboto_Regular, fontSize: 16.0, text: "", placeholder: str.strOrderIDSearch)
+        self.txtOrderIDSearch.configureText(bgColour: UIColor.clear, textColor: .primary, fontName: GlobalMainConstants.APP_FONT_Roboto_Regular, fontSize: 16.0, text: "", placeholder: str.strOrderIDSearch)
         self.txtOrderIDSearch.clearButtonMode = .whileEditing
         self.txtOrderIDSearch.text = ""
         if let clearButton = self.txtOrderIDSearch.value(forKey: "_clearButton") as? UIButton{
@@ -118,7 +118,7 @@ class OrderListViewController: UIViewController, UIGestureRecognizerDelegate  {
             // Set the template image copy as the button image
             clearButton.setImage(templateImage, for: .normal)
             // Finally, set the image color
-            clearButton.tintColor = .gray
+            clearButton.tintColor = LightTheme.secondaryText
         }
 
 
@@ -252,14 +252,10 @@ class OrderListViewController: UIViewController, UIGestureRecognizerDelegate  {
         self.objSearchIndicator.stopAnimating()
         
         //SET THE VIEW
-        self.viewSearch.backgroundColor = .clear
-        self.viewSearch.viewBorderCorneRadius(borderColour: .secondary)
-        self.viewSearch.viewCorneRadius(radius: 10.0, isRound: false)
+        self.viewSearch.lightSearchField()
         imgColor(imgColor: self.imgSearch, colorHex: .secondary)
         
-        self.viewOrderIDSearch.backgroundColor = .clear
-        self.viewOrderIDSearch.viewBorderCorneRadius(borderColour: .secondary)
-        self.viewOrderIDSearch.viewCorneRadius(radius: 10.0, isRound: false)
+        self.viewOrderIDSearch.lightSearchField()
         imgColor(imgColor: self.imgOrderIDSearch, colorHex: .secondary)
 
         
@@ -750,15 +746,14 @@ extension OrderListViewController : UITableViewDelegate, UITableViewDataSource, 
     
     func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
         if let cell = tableView.dequeueReusableCell(withIdentifier: "OrderListCell") as? OrderListCell{
-            cell.backgroundColor = UIColor.clear
-            cell.viewLine.isHidden = false
+            cell.lightCard()
+            cell.viewLine.isHidden = true
             
             cell.viewNotificaiton.backgroundColor = .redText
             cell.viewNotificaiton.viewCorneRadius(radius: 0.0, isRound: true)
             cell.viewNotificaiton.isHidden = true
             
             if isLoading {
-                cell.viewLine.isHidden = true
                 cell.lblOrderNumber.text = ""
                 cell.viewLicense.layer.borderWidth = 0
                 cell.viewTermsAndCondition.layer.borderWidth = 0
@@ -803,8 +798,8 @@ extension OrderListViewController : UITableViewDelegate, UITableViewDataSource, 
 
             cell.lblPhotVideoDeli.configureLable(textColor: .secondary, fontName: GlobalMainConstants.APP_FONT_Roboto_Bold, fontSize: 16, text: str.strPhotoAndVideoDeli)
             cell.lblPhotVideoRet.configureLable(textColor: .secondary, fontName: GlobalMainConstants.APP_FONT_Roboto_Bold, fontSize: 16, text: str.strPhotoAndVideoRec)
-            cell.lblDeliveryStatus.configureLable(textColor: .lightGray, fontName: GlobalMainConstants.APP_FONT_Roboto_Bold, fontSize: 16, text: str.strDeliveyStatus)
-            cell.lblPickupStatus.configureLable(textColor:  .lightGray, fontName: GlobalMainConstants.APP_FONT_Roboto_Bold, fontSize: 16, text: str.strPickupStatus)
+            cell.lblDeliveryStatus.configureLable(textColor: LightTheme.secondaryText, fontName: GlobalMainConstants.APP_FONT_Roboto_Bold, fontSize: 16, text: str.strDeliveyStatus)
+            cell.lblPickupStatus.configureLable(textColor:  LightTheme.secondaryText, fontName: GlobalMainConstants.APP_FONT_Roboto_Bold, fontSize: 16, text: str.strPickupStatus)
 
             //SET NAME
             var strProduct : String = ""
@@ -888,9 +883,9 @@ extension OrderListViewController : UITableViewDelegate, UITableViewDataSource, 
                 cell.viewTermsAndCondition.backgroundColor = .secondary
             }
             else if objData.terms_status == "Exempt"{
-                cell.viewTermsAndCondition.backgroundColor = .clear
-                cell.viewTermsAndCondition.viewBorderCorneRadius(radius: 10, borderColour: .lightGray)
-                cell.lblTermsAndCondition.textColor =  .lightGray
+                cell.viewTermsAndCondition.backgroundColor = LightTheme.disabledBackground
+                cell.viewTermsAndCondition.viewBorderCorneRadius(radius: 10, borderColour: LightTheme.disabledBorder)
+                cell.lblTermsAndCondition.textColor =  LightTheme.disabledText
             }
             
             //CHECKLIST
@@ -934,10 +929,10 @@ extension OrderListViewController : UITableViewDelegate, UITableViewDataSource, 
 
             
             if self.returnCheckListAvailable(selectIndex: indexPath.row) == false{
-                cell.lblCheckListRet.textColor = .lightGray
-                imgColor(imgColor: cell.imgCheckListRet, colorHex: .lightGray)
-                cell.viewCheckListRet.backgroundColor = .clear
-                cell.viewCheckListRet.viewBorderCorneRadius(borderColour: .lightGray, size: 1)
+                cell.lblCheckListRet.textColor = LightTheme.disabledText
+                imgColor(imgColor: cell.imgCheckListRet, colorHex: LightTheme.disabledText)
+                cell.viewCheckListRet.backgroundColor = LightTheme.disabledBackground
+                cell.viewCheckListRet.viewBorderCorneRadius(borderColour: LightTheme.disabledBorder, size: 1)
             }
             
             // BUTTON ACTION

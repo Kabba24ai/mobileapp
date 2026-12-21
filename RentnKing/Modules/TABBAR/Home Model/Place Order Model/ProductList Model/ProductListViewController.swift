@@ -132,7 +132,7 @@ class ProductListViewController: UIViewController, UIGestureRecognizerDelegate {
             // Set the template image copy as the button image
             clearButton.setImage(templateImage, for: .normal)
             // Finally, set the image color
-            clearButton.tintColor = .gray
+            clearButton.tintColor = LightTheme.secondaryText
         }
         
         //SET SEARCH TEXT

@@ -182,7 +182,7 @@ class PaymentView: UIView {
         self.viewMonth.setTheTextView(bgColor: .secondary )
         self.viewYear.setTheTextView(bgColor: .secondary )
         self.viewCVC.setTheTextView(bgColor: .secondary )
-        self.viewPay.backgroundColor = .secondaryTextView
+        self.viewPay.backgroundColor = LightTheme.teal
         self.viewClose.backgroundColor = .background
         self.viewClose.viewCorneRadius(radius: 0, isRound: true)
         self.viewClose.viewBorderCorneRadius(borderColour: .secondary)

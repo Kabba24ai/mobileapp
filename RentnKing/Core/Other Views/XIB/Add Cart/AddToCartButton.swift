@@ -79,7 +79,7 @@ class AddToCartButton: UIView {
         
         if isSoldOut{
             contentView.viewBorderCorneRadius(radius: contentView.frame.size.height / 2, borderColour: .clear)
-            contentView.backgroundColor = .secondaryText
+            contentView.backgroundColor = LightTheme.teal
             
             titleButton.configureLable(bgColour: .clear, textColor: UIColor.background, fontName: GlobalMainConstants.APP_FONT_Roboto_Bold, fontSize: 10.0, text: str.soldOut)
             
@@ -91,14 +91,14 @@ class AddToCartButton: UIView {
             contentView.backgroundColor = .clear
             
 
-            titleButton.configureLable(bgColour: .clear, textColor: .secondaryTextView, fontName: GlobalMainConstants.APP_FONT_Roboto_Bold, fontSize: 18.0, text: "")
+            titleButton.configureLable(bgColour: .clear, textColor: LightTheme.teal, fontName: GlobalMainConstants.APP_FONT_Roboto_Bold, fontSize: 18.0, text: "")
             titleButton.backgroundColor = .clear
             
-            addButton.configureLable(bgColour: .secondaryTextView, textColor: .background, fontName: GlobalMainConstants.APP_FONT_Roboto_Bold, fontSize: 18.0, text: "+")
+            addButton.configureLable(bgColour: LightTheme.teal, textColor: .background, fontName: GlobalMainConstants.APP_FONT_Roboto_Bold, fontSize: 18.0, text: "+")
             addButton.isHidden = true
             addButton.btnCorneRadius(radius: 0, isRound: true)
             
-            removeButton.configureLable(bgColour: .secondaryTextView, textColor: .background, fontName: GlobalMainConstants.APP_FONT_Roboto_Bold, fontSize: 18.0, text: "-")
+            removeButton.configureLable(bgColour: LightTheme.teal, textColor: .background, fontName: GlobalMainConstants.APP_FONT_Roboto_Bold, fontSize: 18.0, text: "-")
             removeButton.isHidden = true
             removeButton.btnCorneRadius(radius: 0, isRound: true)
         }
@@ -151,7 +151,7 @@ class AddToCartButton: UIView {
             if self.isSoldOut{
                 
                 self.contentView.viewBorderCorneRadius(radius: self.contentView.frame.size.height / 2, borderColour: .clear)
-                self.contentView.backgroundColor = .secondaryText
+                self.contentView.backgroundColor = LightTheme.teal
 
                 self.titleButton.configureLable(bgColour: .clear, textColor: UIColor.background, fontName: GlobalMainConstants.APP_FONT_Roboto_Regular, fontSize: 10.0, text: str.soldOut)
                 

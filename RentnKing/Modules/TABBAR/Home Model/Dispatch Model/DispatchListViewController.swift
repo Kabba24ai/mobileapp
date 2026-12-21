@@ -20,13 +20,11 @@ class DispatchListViewController: UIViewController, UIGestureRecognizerDelegate,
     @IBOutlet weak var imgSelectDriver: UIImageView!
     @IBOutlet weak var lblSelectDriver: UILabel!
 
-    @IBOutlet weak var viewDelivery: UIView!
-    @IBOutlet weak var lblDelivery: UILabel!
+    /// All | Deliveries | Returns.
+    @IBOutlet weak var viewTypeFilter: UIView!
     @IBOutlet weak var imgDelivery: UIImageView!
     @IBOutlet weak var imgSelectDelivery: UIImageView!
 
-    @IBOutlet weak var viewPickup: UIView!
-    @IBOutlet weak var lblPickup: UILabel!
     @IBOutlet weak var imgPickup: UIImageView!
     @IBOutlet weak var imgSelectPickup: UIImageView!
 
@@ -73,6 +71,8 @@ class DispatchListViewController: UIViewController, UIGestureRecognizerDelegate,
     private let lblFreshness = UILabel()
     /// The offline/stale line, when there is one (see updateFreshnessLine).
     private var freshnessLineText: String?
+    /// Apple Maps; a seam for tests.
+    var openMaps: (String, @escaping (Bool) -> Void) -> Void = { address, done in openAddressInMap(address: address, completion: done) }
     /// The shop stop on this phone (Next Stop); a seam for tests.
     var nextStopTrip: () -> NextStopState = { NextStopCoordinator.state() }
     /// Builds the Next Stop screen beginNextStopFlow shows; a seam for tests.
@@ -144,11 +144,13 @@ class DispatchListViewController: UIViewController, UIGestureRecognizerDelegate,
     var isSelectDelivery : Bool = true
     var selectDeliveryType : String = "Truck"
 
-    private let segmentedControl: UISegmentedControl = {
-        let control = UISegmentedControl(items: ["Today", "All"])
-        control.selectedSegmentIndex = 0   // default: Today
-        return control
-    }()
+    /// All | Deliveries | Returns — what isDeliverySelect / isReturnSelect say, in one control.
+    let typePill = LightPill([.init(title: "All", spoken: "All jobs", identifier: "dispatch.type.all"),
+                              .init(title: "Deliveries", identifier: "dispatch.type.deliveries"),
+                              .init(title: "Returns", identifier: "dispatch.type.returns")], identifier: "dispatch.type")
+    let dayPill = LightPill([.init(title: "Today", identifier: "dispatch.day.today"),
+                             .init(title: "All", spoken: "All days", identifier: "dispatch.day.all")], size: .compact, identifier: "dispatch.day")
+    private let driverChevron = UIImageView(image: UIImage(systemName: "chevron.down", withConfiguration: UIImage.SymbolConfiguration(pointSize: 12, weight: .bold)))
     var strSelectDay = "Today"
     let dispatchPlaceholderMarker = Placeholder()
 
@@ -191,6 +193,7 @@ class DispatchListViewController: UIViewController, UIGestureRecognizerDelegate,
 
         //MANUAL DISPATCH CELL (programmatic — no storyboard prototype)
         self.tblView.register(ManualDispatchListCell.self, forCellReuseIdentifier: ManualDispatchListCell.reuseId)
+        self.tblView.register(DispatchListCell.self, forCellReuseIdentifier: DispatchListCell.reuseId)
 
         //FOREGROUND REFRESH — a phone left on this screen must learn about a
         //web-side reassignment when it comes back to the app.
@@ -768,47 +771,12 @@ class DispatchListViewController: UIViewController, UIGestureRecognizerDelegate,
 
         self.viewSelectDriver.backgroundColor = .clear
 
-        // Today / All toggle (design only) — pinned to the right of the "All Driver" row
-        if segmentedControl.superview == nil {
-            segmentedControl.translatesAutoresizingMaskIntoConstraints = false
-            segmentedControl.selectedSegmentIndex = 0   // default: Today
-            segmentedControl.backgroundColor = .clear
-            segmentedControl.selectedSegmentTintColor = .secondaryView
-            segmentedControl.layer.borderWidth = 1
-            segmentedControl.layer.borderColor = UIColor.secondaryView?.cgColor
-            segmentedControl.layer.cornerRadius = 8
-            segmentedControl.layer.masksToBounds = true
-            segmentedControl.setTitleTextAttributes([
-                .foregroundColor: UIColor.secondaryView ?? .cyan,
-                .font: SetTheFont(fontName: GlobalMainConstants.APP_FONT_Roboto_Medium, size: 12.0)
-            ], for: .normal)
-            segmentedControl.setTitleTextAttributes([
-                .foregroundColor: UIColor.black,
-                .font: SetTheFont(fontName: GlobalMainConstants.APP_FONT_Roboto_Bold, size: 12.0)
-            ], for: .selected)
+        self.installPills()
 
-            segmentedControl.addTarget(self, action: #selector(segmentDayChanged(_:)), for: .valueChanged)
-
-            self.viewSelectDriver.addSubview(segmentedControl)
-
-            NSLayoutConstraint.activate([
-                segmentedControl.trailingAnchor.constraint(equalTo: self.viewSelectDriver.trailingAnchor, constant: -16),
-                segmentedControl.centerYAnchor.constraint(equalTo: self.viewSelectDriver.centerYAnchor),
-                segmentedControl.widthAnchor.constraint(equalToConstant: 116),
-                segmentedControl.heightAnchor.constraint(equalToConstant: 28)
-            ])
-        }
-
-        
         //SET IMAGE
         imgColor(imgColor: self.imgDelivery, colorHex: .secondary)
         imgColor(imgColor: self.imgPickup, colorHex: .secondary)
         self.setDeliveryType()
-        
-        //SET FONT
-        self.lblDelivery.configureLable(textColor: .primary, fontName: GlobalMainConstants.APP_FONT_Roboto_Bold, fontSize: 18, text: str.strDelivery)
-        self.lblPickup.configureLable(textColor: .primary, fontName: GlobalMainConstants.APP_FONT_Roboto_Bold, fontSize: 18, text: str.strPickup)
-        
         self.setTheType()
         
         //SET DRIVER
@@ -833,23 +801,40 @@ class DispatchListViewController: UIViewController, UIGestureRecognizerDelegate,
 
     }
     
-    func setTheType(){
-       
-        
-        self.lblDelivery.textColor = self.isDeliverySelect == true ? .background : .primary
-        self.lblPickup.textColor = self.isReturnSelect == true ? .background : .primary
-
-        //SET VIEW
-        self.viewDelivery.viewCorneRadius(radius: 10.0, isRound: false)
-        self.viewPickup.viewCorneRadius(radius: 10.0, isRound: false)
-        self.viewDelivery.viewBorderCorneRadius(borderColour: .secondary)
-        self.viewPickup.viewBorderCorneRadius(borderColour: .secondary)
-        
-        self.viewDelivery.backgroundColor = self.isDeliverySelect == true ? .secondary : .clear
-        self.viewPickup.backgroundColor = self.isReturnSelect == true ? .secondary : .clear
-        
+    /// The two pills, once: the type at the top, the day at the right of the driver.
+    private func installPills() {
+        if typePill.superview == nil, let host = self.viewTypeFilter {
+            host.backgroundColor = .clear
+            typePill.pin(to: host, insets: UIEdgeInsets(top: 0, left: 16, bottom: 0, right: 16))
+            typePill.onSelect = { [weak self] index in self?.typeChanged(index) }
+        }
+        guard dayPill.superview == nil, let host = self.viewSelectDriver else { return }
+        dayPill.translatesAutoresizingMaskIntoConstraints = false
+        driverChevron.translatesAutoresizingMaskIntoConstraints = false
+        driverChevron.tintColor = LightTheme.teal
+        host.addSubview(driverChevron)
+        host.addSubview(dayPill)
+        dayPill.onSelect = { [weak self] index in self?.dayChanged(index) }
+        self.lblSelectDriver.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
+        NSLayoutConstraint.activate([
+            dayPill.trailingAnchor.constraint(equalTo: host.trailingAnchor, constant: -16),
+            dayPill.centerYAnchor.constraint(equalTo: host.centerYAnchor),
+            driverChevron.leadingAnchor.constraint(equalTo: self.lblSelectDriver.trailingAnchor, constant: 6),
+            driverChevron.centerYAnchor.constraint(equalTo: self.lblSelectDriver.centerYAnchor, constant: 1),
+            driverChevron.trailingAnchor.constraint(lessThanOrEqualTo: dayPill.leadingAnchor, constant: -10),
+        ])
     }
-    
+
+    /// The pill follows the two switches; both on, or both off, is "All" (selectScheduleType).
+    func setTheType(){
+        switch self.selectScheduleType() {
+        case "Delivery": self.typePill.select(1)
+        case "Return": self.typePill.select(2)
+        default: self.typePill.select(0)
+        }
+        self.dayPill.select(self.strSelectDay == "Today" ? 0 : 1)
+    }
+
     func setDeliveryType(){
         
         
@@ -897,16 +882,14 @@ class DispatchListViewController: UIViewController, UIGestureRecognizerDelegate,
         self.txtSearch.addTarget(self, action: #selector(textFieldDidChangeSearch), for: .editingDidEndOnExit)
         
         self.viewSearch.isHidden = true
-        self.viewDelivery.isHidden = false
-        self.viewPickup.isHidden = false
+        self.viewTypeFilter.isHidden = false
         
         //SEARCH VIEW
         self.con_statusHeight.constant = 0
         self.con_searchTop.constant = -(self.viewSearch.frame.size.height)
         if isHide == false{
             self.con_statusHeight.constant = 0
-            self.viewDelivery.isHidden = true
-            self.viewPickup.isHidden = true
+            self.viewTypeFilter.isHidden = true
             UIView.animate(withDuration: 0.2) {
                 self.viewSearch.isHidden = false
                 self.con_searchTop.constant = 0
@@ -998,31 +981,10 @@ extension DispatchListViewController : FilterProtocol{
 extension DispatchListViewController {
 
     
-    @IBAction func btnDeliveryClicked(_ sender: UIButton) {
-        if self.isDeliverySelect == false{
-            self.isDeliverySelect = true
-        }
-        else{
-            self.isDeliverySelect = false
-        }
-        
-        
-        //SET VIEW
-        self.setTheType()
-        
-        //CALL API
-        self.reloadDispatch(reconcile: nil)
-    }
-    
-    @IBAction func btnPickupClicked(_ sender: UIButton) {
-        if self.isReturnSelect == false{
-            self.isReturnSelect = true
-        }
-        else{
-            self.isReturnSelect = false
-        }
-        
-        //SET VIEW
+    /// 0 All, 1 Deliveries, 2 Returns — the same two switches as before, set together.
+    func typeChanged(_ index: Int) {
+        self.isDeliverySelect = index != 2
+        self.isReturnSelect = index != 1
         self.setTheType()
 
         //CALL API
@@ -1056,8 +1018,8 @@ extension DispatchListViewController {
     }
     
     
-    @objc func segmentDayChanged(_ sender: UISegmentedControl) {
-        self.strSelectDay = sender.selectedSegmentIndex == 0 ? "Today" : "All"
+    func dayChanged(_ index: Int) {
+        self.strSelectDay = index == 0 ? "Today" : "All"
         self.reloadDispatch(reconcile: nil)
     }
 
@@ -1284,79 +1246,64 @@ extension DispatchListViewController{
 
 
 //MARK: -- TABLE CELL --
-class DispatchListCell : UITableViewCell{
-    @IBOutlet weak var lblOrderNumber: UILabel!
-    @IBOutlet weak var lblName: UILabel!
-    @IBOutlet weak var lblPhone: UILabel!
-    @IBOutlet weak var viewLine: UIView!
-    @IBOutlet weak var lblProductName: UILabel!
-    @IBOutlet weak var imgCall: UIImageView!
-    @IBOutlet weak var btnCall: UIButton!
-    @IBOutlet weak var lblDateTime: UILabel!
-    @IBOutlet weak var imgOrderType: UIImageView!
-    @IBOutlet weak var lblStatus: UILabel!
-    @IBOutlet weak var btnStatus: UIButton!
-    @IBOutlet weak var viewStatus: UIView!
+/// A job on the Dispatch list: one card with the shared job header.
+final class DispatchListCell: UITableViewCell {
 
+    static let reuseId = "DispatchListCell"
 
-    @IBOutlet weak var lblAddress: UILabel!
-    @IBOutlet weak var btnAddress: UIButton!
+    let job = DispatchJobHeader(hasAction: true)
 
-    @IBOutlet weak var lblReturnAddress: UILabel!
-    @IBOutlet weak var btnReturnAddress: UIButton!
-    
-    @IBOutlet weak var lblDriver: UILabel!
-    @IBOutlet weak var imgDriver: UIImageView!
-    @IBOutlet weak var btnDriver: UIButton!
+    var onAction: (() -> Void)?
+    var onDirections: (() -> Void)?
+    var onPhone: (() -> Void)?
+    var onDriver: (() -> Void)?
 
-    /// Sets the customer name and, when overdue, prepends an inline red warning icon
-    /// INSIDE the name label so the layout/spacing doesn't move.
-    func setName(_ number: String, overdue: Bool) {
-        let font = lblOrderNumber.font ?? UIFont.systemFont(ofSize: 14)
-        let color = lblOrderNumber.textColor ?? .label
+    override init(style: UITableViewCell.CellStyle, reuseIdentifier: String?) {
+        super.init(style: style, reuseIdentifier: reuseIdentifier)
+        backgroundColor = .clear
+        contentView.backgroundColor = .clear
+        selectionStyle = .none
+        job.pin(to: contentView, insets: UIEdgeInsets(top: 5, left: 16, bottom: 5, right: 16))
+        job.actionButton.addAction(UIAction { [weak self] _ in self?.onAction?() }, for: .touchUpInside)
+        job.directionsButton.addAction(UIAction { [weak self] _ in self?.onDirections?() }, for: .touchUpInside)
+        job.phoneButton.addAction(UIAction { [weak self] _ in self?.onPhone?() }, for: .touchUpInside)
+        job.driverButton.addAction(UIAction { [weak self] _ in self?.onDriver?() }, for: .touchUpInside)
+    }
 
-        guard overdue else {
-            lblOrderNumber.text = number
-            return
-        }
+    required init?(coder: NSCoder) { fatalError("init(coder:) is not used") }
 
-        let attachment = NSTextAttachment()
-        let cfg = UIImage.SymbolConfiguration(pointSize: font.pointSize, weight: .bold)
-        attachment.image = UIImage(systemName: "exclamationmark.triangle.fill", withConfiguration: cfg)?
-            .withTintColor(.systemRed, renderingMode: .alwaysOriginal)
+    override func prepareForReuse() {
+        super.prepareForReuse()
+        (onAction, onDirections, onPhone, onDriver) = (nil, nil, nil, nil)
+    }
 
-        let result = NSMutableAttributedString(attachment: attachment)
-        result.append(NSAttributedString(string: "  " + number,
-                                         attributes: [.font: font, .foregroundColor: color]))
-        lblOrderNumber.attributedText = result
+    /// While the first list loads: the shape of a card, for the shimmer to cover.
+    func showPlaceholder() {
+        var sample = DispatchJobPresentation()
+        sample.dateTime = "12/31/2026 · 12:00 PM"
+        sample.driver = "Driver"
+        sample.customer = "Customer name"
+        sample.phone = "(000) 000-0000"
+        sample.product = "Equipment"
+        job.show(sample, showsOrderNumber: false)
+        isUserInteractionEnabled = false
+    }
+
+    func show(_ presentation: DispatchJobPresentation) {
+        job.show(presentation, showsOrderNumber: true)
+        isUserInteractionEnabled = true
     }
 
     func getAnimableSubviews() -> [UIView] {
-        return [UIView](getAllSubviews())
-    }
-    
-    private func getAllSubviews() -> [UIView] {
-        return [
-            lblName,
-            viewStatus,
-            lblPhone,
-            imgCall,
-            lblProductName,
-            viewLine,
-            lblAddress,
-            lblReturnAddress,
-            lblDateTime,
-            imgOrderType,
-            lblDriver,
-            imgDriver
-        ]
+        [job.dateLabel, job.driverButton, job.customerLabel, job.phoneButton, job.productLabel,
+         job.route.fromLabel, job.route.toLabel, job.directionsButton, job.actionButton]
     }
 }
 
 
 //MARK: -- UITABEL DELEGATE --
 
-extension DispatchListViewController : UITableViewDelegate, UITableViewDataSource, MFMessageComposeViewControllerDelegate , OrderDetailsDelegate, UpdateDriverDelegate{
+extension DispatchListViewController : UITableViewDelegate, UITableViewDataSource, OrderDetailsDelegate, UpdateDriverDelegate{
 
 
     
@@ -1449,12 +1396,9 @@ extension DispatchListViewController : UITableViewDelegate, UITableViewDataSourc
             return manualCell
         }
 
-        if let cell = tableView.dequeueReusableCell(withIdentifier: "DispatchListCell") as? DispatchListCell{
-            cell.backgroundColor = UIColor.clear
-            cell.viewLine.isHidden = false
-
+        if let cell = tableView.dequeueReusableCell(withIdentifier: DispatchListCell.reuseId) as? DispatchListCell {
             if isLoading {
-                cell.viewLine.isHidden = true
+                cell.showPlaceholder()
                 self.dispatchPlaceholderMarker.register(cell.getAnimableSubviews())
                 self.dispatchPlaceholderMarker.startAnimation()
                 return cell
@@ -1464,251 +1408,26 @@ extension DispatchListViewController : UITableViewDelegate, UITableViewDataSourc
                 return cell
             }
 
-            //GET DATA — with the driver's durable trip stage (F2)
+            //GET DATA — with the driver's durable trip stage (F2). Resume / In Progress: saved
+            //Driver Checklist progress for THIS order product and leg (local or server), or On
+            //My Way. It only names the button: where Start / Resume goes is openMission's.
             let objData = self.presentedRow(orderIndex)
+            let leg = objData.is_delivered == false ? DriverChecklistLocalState.legDelivery : DriverChecklistLocalState.legPickup
+            cell.show(DispatchJobPresentation(row: objData, hasSavedProgress: hasSavedDriverProgress(objData, leg: leg)))
 
-            //OVERDUE FLAG — delivery rows use is_delivery_overdue, pickup rows use is_pickup_overdue
-            let isRowOverdue = (objData.is_delivered == false) ? (objData.is_delivery_overdue ?? false) : (objData.is_pickup_overdue ?? false)
-
-            //SET FONT
-            cell.lblOrderNumber.configureLable(textAlignment: .right, textColor: .primary, fontName: GlobalMainConstants.APP_FONT_Roboto_Regular, fontSize: 14, text: "#\(objData.order?.id ?? 0)")
-            cell.setName("#\(objData.order?.id ?? 0)", overdue: isRowOverdue)
-
-            cell.lblName.configureLable(textColor: .primary, fontName: GlobalMainConstants.APP_FONT_Roboto_Bold, fontSize: 16, text: "\(objData.order?.customer_name ?? "")")
-            
-//            #if DEBUG
-//            cell.lblName.configureLable(textColor: .primary, fontName: GlobalMainConstants.APP_FONT_Roboto_Bold, fontSize: 16, text: "\(objData.id ?? 0) : \(objData.name ?? "")")
-//            #endif
-            cell.lblPhone.configureLable(textColor: .primary, fontName: GlobalMainConstants.APP_FONT_Roboto_Bold, fontSize: 16, text: "\(objData.order?.customer_phone ?? "")")
-            imgColor(imgColor: cell.imgCall, colorHex: .secondary)
-            
-//            cell.lblDelivery.configureLable(textColor: .secondary, fontName: GlobalMainConstants.APP_FONT_Roboto_Bold, fontSize: 16, text: str.strLinces)
-            
-            //SET ADDRESS
-            cell.lblPhone.configureLable(textColor: .primary, fontName: GlobalMainConstants.APP_FONT_Roboto_Bold, fontSize: 16, text: "\(objData.order?.customer_phone ?? "")")
-            cell.lblPhone.configureLable(textColor: .primary, fontName: GlobalMainConstants.APP_FONT_Roboto_Bold, fontSize: 16, text: "\(objData.order?.customer_phone ?? "")")
-            cell.lblDriver.configureLable(textColor: .secondary, fontName: GlobalMainConstants.APP_FONT_Roboto_Bold, fontSize: 16, text: "+ Assign")
-
-            //SET ADDRESS
-            //SET DATE
-            var strDate : String = ""
-            var strTime : String = ""
-            
-            imgColor(imgColor: cell.imgDriver, colorHex: .secondary)
-            var textStart = "Start Point: Pending"
-            var textEnd = "End Point: Pending"
-            cell.btnAddress.isHidden = true
-            cell.btnReturnAddress.isHidden = true
-            
-            cell.viewStatus.backgroundColor = .secondaryText
-            cell.viewStatus.viewCorneRadius(radius: 10, isRound: false)
-
-            // Button colour reflects driver progress: amber (pending) until the driver has saved a
-            // Driver Checklist for this item, then green (started). Applies to delivery AND return.
-
-            //CHECK STATUS
-           
-            
-//            if objData.is_delivered == false {
-//               
-//            }
-//            else{
-//                //PICKUP CASE
-//                is_arrived = objData.pickup_checklist?.is_arrived ?? false
-//                ready_to_go_at = objData.pickup_checklist?.ready_to_go_at ?? ""
-//                
-//            }
-//            
-            if objData.is_delivered == false {
-                //DELIVERY STATUS
-//                let is_arrived: Bool = objData.delivery_checklist?.is_arrived ?? false
-//                let ready_to_go_at: String = objData.delivery_checklist?.ready_to_go_at ?? ""
-                let stringStatus : String = "Start Delivery"
-//                if is_arrived == true{
-//                    stringStatus = "Complete Delivery"
-//                }
-//                else if ready_to_go_at != ""{
-//                    stringStatus = "Arrived Delivery"
-//                }
-//                
-                
-                //DELIVERY CASE — GREEN band = saved Driver Checklist progress for THIS
-                //order product's delivery leg (local or server). Progress indicator only:
-                //it never changes routing (Start always opens the Driver Checklist).
-                let isDriverStarted = hasSavedDriverProgress(objData, leg: DriverChecklistLocalState.legDelivery)
-                let ready_to_go_at: String = objData.delivery_checklist?.ready_to_go_at ?? ""
-
-                cell.viewStatus.backgroundColor = hexStringToUIColor(hex: "4DA3FF")
-                cell.viewStatus.viewBorderCorneRadius(borderColour: (ready_to_go_at != "" || isDriverStarted) ? .greenText : .clear, size: 4)
-                cell.lblStatus.configureLable(textColor:  .background, fontName: GlobalMainConstants.APP_FONT_Roboto_Bold, fontSize: 14, text: stringStatus)
-
-                if let stack = cell.lblStatus.superview as? UIStackView,
-                   let imgLogo = stack.arrangedSubviews.compactMap({ $0 as? UIImageView }).first {
-                    stack.spacing = 8
-                    imgLogo.transform = .identity
-                    // Match the icon colour to the label (dark once ready to go). Reload the asset
-                    // fresh as a template so the tint reliably applies.
-                    imgLogo.image = UIImage(named: "icon_delivery_pending")?.withRenderingMode(.alwaysTemplate)
-                    imgLogo.tintColor = ready_to_go_at != "" ? .primary : .background
-                    stack.insertArrangedSubview(cell.lblStatus, at: 0)
-                    stack.insertArrangedSubview(imgLogo, at: 1)
-                }
-
-                //SET DRIVER NAME
-                if let objTransport = objData.delivery_employee, let name = objTransport.name{
-                    cell.lblDriver.configureLable(textColor: .secondary, fontName: GlobalMainConstants.APP_FONT_Roboto_Bold, fontSize: 16, text: name)
-                }
-                
-                //GET DELIVERY DATA
-                strDate = "\(objData.delivery_date ?? "")"
-                strTime = "\(objData.delivery_time ?? "")"
-                
-                //GET ADDRESS
-                var locationDelivery : String = "Pending"
-                if let objData = objData.objEquipment{
-                    if let objDelivery = objData.equipment_store, let name = objDelivery.name{
-                        locationDelivery = name
-                    }
-                }
-                
-                cell.lblAddress.configureLable(textColor: .primary, fontName: GlobalMainConstants.APP_FONT_Roboto_Regular, fontSize: 16, text: locationDelivery)
-                
-                cell.lblReturnAddress.configureLable(textColor: .primary, fontName: GlobalMainConstants.APP_FONT_Roboto_Regular, fontSize: 16, text: "\(objData.order?.objDeliveryAddress?.full_address ?? "")")
-                cell.btnReturnAddress.isHidden = false
-
-                textStart = "Start Point: \(locationDelivery)"
-                textEnd = "End Point:\n\(objData.order?.objDeliveryAddress?.full_address ?? "")"
-
-            }
-            else {
-                //PICKUP STATUS
-//                let is_arrived: Bool = objData.pickup_checklist?.is_arrived ?? false
-//                let ready_to_go_at: String = objData.pickup_checklist?.ready_to_go_at ?? ""
-                let stringStatus : String = "Start Return"
-//                if is_arrived == true{
-//                    stringStatus = "Complete Return"
-//                }
-//                else if ready_to_go_at != ""{
-//                    stringStatus = "Arrived Return"
-//                }
-                
-
-
-                //RETURN CASE — GREEN band = saved Driver Checklist progress for THIS
-                //order product's return leg (local or server). Progress indicator only:
-                //it never changes routing (Start always opens the Driver Checklist).
-                let isDriverStarted = hasSavedDriverProgress(objData, leg: DriverChecklistLocalState.legPickup)
-                let ready_to_go_at: String = objData.pickup_checklist?.ready_to_go_at ?? ""
-
-                cell.viewStatus.backgroundColor = .secondaryText
-                cell.viewStatus.viewBorderCorneRadius(borderColour: (ready_to_go_at != "" || isDriverStarted) ? .greenText : .clear, size: 4)
-                cell.lblStatus.configureLable(textColor: .background, fontName: GlobalMainConstants.APP_FONT_Roboto_Bold, fontSize: 14, text: stringStatus)
-
-                //RETURN BUTTON — flipped logo first then text; green only once the driver started
-                if let stack = cell.lblStatus.superview as? UIStackView,
-                   let imgLogo = stack.arrangedSubviews.compactMap({ $0 as? UIImageView }).first {
-                    // Smaller gap: the flipped truck's speed-lines sit next to the text and add visual space
-                    stack.spacing = 2
-                    imgLogo.transform = CGAffineTransform(scaleX: -1, y: 1)
-                    // Match the icon colour to the label (dark once ready to go). Reload the asset
-                    // fresh as a template so the tint reliably applies.
-                    imgLogo.image = UIImage(named: "icon_delivery_pending")?.withRenderingMode(.alwaysTemplate)
-                    imgLogo.tintColor = ready_to_go_at != "" ? .primary : .background
-                    stack.insertArrangedSubview(imgLogo, at: 0)
-                    stack.insertArrangedSubview(cell.lblStatus, at: 1)
-                }
-
-                //SET DRIVER NAME
-                if let objTransport = objData.pickup_employee, let name = objTransport.name{
-                    cell.lblDriver.configureLable(textColor: .secondary, fontName: GlobalMainConstants.APP_FONT_Roboto_Bold, fontSize: 16, text: name)
-                }
-                
-                //GET PICKUP DATA
-                strDate = "\(objData.pickup_date ?? "")"
-                strTime = "\(objData.pickup_time ?? "")"
-
-                //GET ADDRESS
-                var locationDelivery : String = "Pending"
-                if let objData = objData.objEquipment{
-                    if let objDelivery = objData.equipment_store, let name = objDelivery.name{
-                        locationDelivery = name
-                    }
-                }
-
-                cell.lblAddress.configureLable(textColor: .primary, fontName: GlobalMainConstants.APP_FONT_Roboto_Regular, fontSize: 16, text: "\(objData.order?.objDeliveryAddress?.full_address ?? "")")
-                cell.btnAddress.isHidden = false
-
-                cell.lblReturnAddress.configureLable(textColor: .primary, fontName: GlobalMainConstants.APP_FONT_Roboto_Regular, fontSize: 16, text: locationDelivery)
-
-                textStart = "Start Point:\n\(objData.order?.objDeliveryAddress?.full_address ?? "") "
-                textEnd = "End Point: \(locationDelivery)"
-
-            }
-            
-            
-
-            //START POINT
-            let linkTextStartWithColor = "Start Point:"
-            let rangeStart = (textStart as NSString).range(of: linkTextStartWithColor)
-            let attributedStartString = NSMutableAttributedString(string:textStart)
-            attributedStartString.addAttribute(NSAttributedString.Key.foregroundColor, value: UIColor.secondary , range: rangeStart)
-
-            cell.lblAddress.attributedText = attributedStartString
-            cell.lblAddress.numberOfLines = 2
-            
-            //END POINT
-            let linkTextEndWithColor = "End Point:"
-            let rangeEnd = (textEnd as NSString).range(of: linkTextEndWithColor)
-            let attributedEndString = NSMutableAttributedString(string:textEnd)
-            attributedEndString.addAttribute(NSAttributedString.Key.foregroundColor, value: UIColor.secondary , range: rangeEnd)
-
-            cell.lblReturnAddress.attributedText = attributedEndString
-            cell.lblReturnAddress.numberOfLines = 2
-            
-            
-            //SET IMAGE
-            if objData.delivery_transport_mode == "Truck"{
-                cell.imgOrderType.image = UIImage(named: "icon_delivery_pending")
-            }
-            else{
-                cell.imgOrderType.image = UIImage(named: "icon_store")
-            }
-            
-            cell.lblDateTime.configureLable(textColor: .primary.withAlphaComponent(0.6), fontName: GlobalMainConstants.APP_FONT_Roboto_Bold, fontSize: 16, text: "\(strDate) \(strTime)")
-            imgColor(imgColor: cell.imgOrderType, colorHex: .background)
-            
-          
-            
-            //SET STORE NAME
-            cell.lblProductName.configureLable(textColor: .primary, fontName: GlobalMainConstants.APP_FONT_Roboto_Bold, fontSize: 18, text: "\(objData.product_name ?? "")")
             // Known damage of a machine coming back, or why On My Way was refused.
             DispatchDamageNotice.apply(DispatchDamageNotice.notice(for: objData, operations: KabbaSync.engine?.snapshot() ?? []),
-                                       name: objData.product_name ?? "", to: cell.lblProductName)
-            
-                    
-            // BUTTON ACTION — tags carry the ORDER-ARRAY index (not the table
-            // row): manual cards share the table, so row numbers no longer
-            // line up with arrDispatchList, and every handler + child-screen
-            // callback (checklist update, driver change, row removal) indexes
+                                       name: objData.product_name ?? "", to: cell.job.productLabel)
+
+            // BUTTON ACTION — by the ORDER-ARRAY index (not the table row): manual cards share
+            // the table, so row numbers do not line up with arrDispatchList, and every handler +
+            // child-screen callback (checklist update, driver change, row removal) indexes
             // arrDispatchList.
-            cell.btnCall.tag = orderIndex
-            cell.btnCall.addTarget(self, action: #selector(self.btnCallClicked(_:)), for: .touchUpInside)
-
-            cell.btnAddress.tag = orderIndex
-            cell.btnAddress.addTarget(self, action: #selector(self.btnMapClicked(_:)), for: .touchUpInside)
-
-            cell.btnReturnAddress.tag = orderIndex
-            cell.btnReturnAddress.addTarget(self, action: #selector(self.btnMapClicked(_:)), for: .touchUpInside)
-
-            cell.btnDriver.tag = orderIndex
-            cell.btnDriver.addTarget(self, action: #selector(self.btnAssingDriverClicked(_:)), for: .touchUpInside)
-
-            cell.btnStatus.tag = orderIndex
-            cell.btnStatus.addTarget(self, action: #selector(self.btnStatusCallClicked(_:)), for: .touchUpInside)
-
-            cell.layoutIfNeeded()
+            cell.onPhone = { [weak self] in self?.callCustomer(at: orderIndex) }
+            cell.onDirections = { [weak self] in self?.showDirections(at: orderIndex) }
+            cell.onDriver = { [weak self] in self?.strAssignDriver(index: orderIndex) }
+            cell.onAction = { [weak self] in self?.startOrResume(at: orderIndex) }
             return cell
-
         }
         return UITableViewCell()
     }
@@ -1743,21 +1462,19 @@ extension DispatchListViewController : UITableViewDelegate, UITableViewDataSourc
         }
     }
     
-    @objc func btnStatusCallClicked(_ sender : UIButton) {
-        if self.arrDispatchList.count == 0{
-            return
-        }
-        guard sender.tag < self.arrDispatchList.count else { return }
+    /// Start / Resume on a card.
+    func startOrResume(at index: Int) {
+        guard index >= 0, index < self.arrDispatchList.count else { return }
         // The active leg's driver must be assigned before a mission can start.
-        let objData = self.arrDispatchList[sender.tag]
+        let objData = self.arrDispatchList[index]
         let driver = objData.is_delivered == false ? objData.delivery_employee : objData.pickup_employee
         let isDriverAssign = driver?.name != nil
 
         if isDriverAssign == false {
-            self.strAssignDriver(index: sender.tag)
+            self.strAssignDriver(index: index)
         }
         else {
-            self.openMission(at: sender.tag)
+            self.openMission(at: index)
         }
     }
 
@@ -1865,16 +1582,9 @@ extension DispatchListViewController : UITableViewDelegate, UITableViewDataSourc
     private func presentDriverChecklist(presented objData: SchedulesModel, raw: SchedulesModel,
                                         serverObservedAt: Date?, boardIndex: Int?) {
         let isDeliveryLeg = objData.is_delivered == false
-        let checklist = isDeliveryLeg ? objData.delivery_checklist : objData.pickup_checklist
-        let ready_to_go_at = checklist?.ready_to_go_at ?? ""
-        let isDriverStarted = hasSavedDriverProgress(objData, leg: isDeliveryLeg ? DriverChecklistLocalState.legDelivery : DriverChecklistLocalState.legPickup)
-        let notStarted: UIColor = isDeliveryLeg ? hexStringToUIColor(hex: "4DA3FF") : .secondaryText
-        let buttonColour = ready_to_go_at != "" ? hexStringToUIColor(hex: "128A4C") : (isDriverStarted ? hexStringToUIColor(hex: "3DDC6E") : notStarted)
-
         let storyBoard: UIStoryboard = UIStoryboard(name: GlobalMainConstants.SCHEDULE_MODEL, bundle: nil)
         if let newViewController = storyBoard.instantiateViewController(withIdentifier: "DriverChecklistViewController") as? DriverChecklistViewController{
             newViewController.delegate_Data = boardIndex == nil ? nil : self
-            newViewController.buttonColour = buttonColour
             newViewController.objDispatch = raw
             newViewController.serverObservedAt = serverObservedAt
             newViewController.selectIndex = boardIndex ?? 0
@@ -1985,84 +1695,24 @@ extension DispatchListViewController : UITableViewDelegate, UITableViewDataSourc
     
     
     
-    @objc func btnCallClicked(_ sender : UIButton) {
-        // A card's tag indexes the list it was built from; a feed answer can replace that list
+    /// The customer's number: Call / Send Message.
+    func callCustomer(at index: Int) {
+        // A card keeps the index it was built with; a feed answer can replace that list
         // before the table reloads (release review 2026-09-30).
-        guard sender.tag >= 0, sender.tag < self.arrDispatchList.count else { return }
-        let objData = self.arrDispatchList[sender.tag]
+        guard index >= 0, index < self.arrDispatchList.count else { return }
+        CustomerPhoneAction.present(phone: self.arrDispatchList[index].order?.customer_phone, from: self)
+    }
 
-    
-        var getNumber = objData.order?.customer_phone ?? ""
-        getNumber = getNumber.replacingOccurrences(of: "+1", with: "")
-        
-        let pickerAlert = UIAlertController.init(title: nil, message: nil, preferredStyle: .actionSheet)
-        
-      
-        let cancel = UIAlertAction.init(title: "Cancel", style: UIAlertAction.Style.cancel, handler: { (action) in
-            
-            pickerAlert.dismiss(animated: true, completion: nil)
-        })
-        
-        let call = UIAlertAction.init(title: "Call \(getNumber)", style: UIAlertAction.Style.default, handler: { (action) in
-            
-               guard let number = URL(string: "tel://+1\(getNumber)") else { return }
-               UIApplication.shared.open(number)
-
-        })
-        
-        let sendMessage = UIAlertAction.init(title: "Send Message", style: UIAlertAction.Style.default, handler: { (action) in
-          
-            if (MFMessageComposeViewController.canSendText()) {
-                let controller = MFMessageComposeViewController()
-                controller.body = ""
-                controller.recipients = ["+1\(getNumber)"]
-                controller.messageComposeDelegate = self
-                self.present(controller, animated: true, completion: nil)
-            }
-        })
-        
-        
-        
-        pickerAlert.addAction(call)
-        pickerAlert.addAction(sendMessage)
-        pickerAlert.addAction(cancel)
-        
-        if UIDevice.current.userInterfaceIdiom == .pad {
-            if let presenter = pickerAlert.popoverPresentationController {
-                presenter.sourceView = self.view
-                presenter.sourceRect = CGRect(x: self.view.bounds.midX, y: self.view.bounds.midY, width: 1, height: 1)
-                presenter.permittedArrowDirections = []
-
-            }
+    /// Directions: the customer's address in Maps, to look at the way. Nothing is recorded —
+    /// not a start, not a departure.
+    func showDirections(at index: Int) {
+        guard index >= 0, index < self.arrDispatchList.count else { return }
+        self.openMaps(self.arrDispatchList[index].order?.objDeliveryAddress?.full_address ?? "") { [weak self] opened in
+            guard !opened, let self, self.presentedViewController == nil else { return }
+            self.present(DirectionsNotice.alert(), animated: true)
         }
-
-        self.present(pickerAlert, animated: true, completion: nil)
-        
-
-        
-    }
-    
-    func messageComposeViewController(_ controller: MFMessageComposeViewController, didFinishWith result: MessageComposeResult) {
-        //... handle sms screen actions
-        self.dismiss(animated: true, completion: nil)
     }
 
-    
-    
-    @objc func btnMapClicked(_ sender : UIButton) {
-        guard sender.tag >= 0, sender.tag < self.arrDispatchList.count else { return }
-
-        let objData = self.arrDispatchList[sender.tag]
-        
-        let strAddress : String = objData.order?.objDeliveryAddress?.full_address ?? ""
-        openAddressInMap(address: strAddress)
-    }
-    
-    
-    @objc func btnAssingDriverClicked(_ sender : UIButton) {
-        self.strAssignDriver(index: sender.tag)
-    }
-    
     func strAssignDriver(index : Int){
         guard index >= 0, index < self.arrDispatchList.count else { return }
 

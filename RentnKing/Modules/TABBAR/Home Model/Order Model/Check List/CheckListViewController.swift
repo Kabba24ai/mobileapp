@@ -516,11 +516,11 @@ class CheckListViewController: UIViewController, UIGestureRecognizerDelegate{
         //SET SUBMIT
         self.viewSubmit.isHidden = false
         self.con_Submit.constant = manageWidth(size: 45.0)
-        self.viewSubmit.backgroundColor = .secondaryTextView
+        self.viewSubmit.backgroundColor = LightTheme.teal
         self.lblSubmit.configureLable(textColor: .backgroundView, fontName: GlobalMainConstants.APP_FONT_Roboto_Bold, fontSize: 16.0, text: str.strNext)
         
         self.viewSave.isHidden = false //!isQueueLine
-        self.viewSave.backgroundColor = .secondatyBtn
+        self.viewSave.backgroundColor = LightTheme.attention
         self.lblSave.configureLable(textColor: .backgroundView, fontName: GlobalMainConstants.APP_FONT_Roboto_Bold, fontSize: 16.0, text: "Save")
 
         self.lblTotalChargeTitle.configureLable(textColor: .primary, fontName: GlobalMainConstants.APP_FONT_Roboto_Regular, fontSize: 18.0, text: str.strTotalCheckList)
@@ -1283,10 +1283,10 @@ extension CheckListViewController{
                 cell.viewDeliveredMain.backgroundColor = .clear
                 cell.viewReturnedMain.backgroundColor = .clear
                 if self.isDeliveryType{
-                    cell.viewDeliveredMain.viewBorderCorneRadius(borderColour: isError ? .red : .clear)
+                    cell.viewDeliveredMain.viewBorderCorneRadius(borderColour: isError ? LightTheme.danger : .clear)
                 }
                 else{
-                    cell.viewReturnedMain.viewBorderCorneRadius(borderColour: isError ? .red : .clear)
+                    cell.viewReturnedMain.viewBorderCorneRadius(borderColour: isError ? LightTheme.danger : .clear)
                 }
             }
         }
@@ -2392,8 +2392,8 @@ extension CheckListViewController : UITableViewDelegate, UITableViewDataSource{
             cell.viewReturnedMain.viewBorderCorneRadius(borderColour: .clear)
             cell.viewPrepaid.isHidden = true
             cell.viewPrepaidReturn.isHidden = true
-            cell.lblPrepaid.configureLable(textAlignment: .right, textColor: .green, fontName: GlobalMainConstants.APP_FONT_Roboto_Medium, fontSize: 14.0, text: "Prepaid")
-            cell.lblPrepaid.configureLable(textAlignment: .right, textColor: .green, fontName: GlobalMainConstants.APP_FONT_Roboto_Medium, fontSize: 14.0, text: "Prepaid")
+            cell.lblPrepaid.configureLable(textAlignment: .right, textColor: LightTheme.confirm, fontName: GlobalMainConstants.APP_FONT_Roboto_Medium, fontSize: 14.0, text: "Prepaid")
+            cell.lblPrepaid.configureLable(textAlignment: .right, textColor: LightTheme.confirm, fontName: GlobalMainConstants.APP_FONT_Roboto_Medium, fontSize: 14.0, text: "Prepaid")
             
             if isLoading {
                 cell.viewLine.isHidden = true
@@ -3250,8 +3250,8 @@ extension CheckListViewController {
             button.translatesAutoresizingMaskIntoConstraints = false
             button.setTitle("Delete Checklist / Start Over", for: .normal)
             button.titleLabel?.font = UIFont(name: GlobalMainConstants.APP_FONT_Roboto_Bold, size: 14) ?? .boldSystemFont(ofSize: 14)
-            button.setTitleColor(.systemRed, for: .normal)
-            button.layer.borderColor = UIColor.systemRed.cgColor
+            button.setTitleColor(LightTheme.danger, for: .normal)
+            button.layer.borderColor = LightTheme.danger.cgColor
             button.layer.borderWidth = 1
             button.layer.cornerRadius = 8
             button.contentEdgeInsets = UIEdgeInsets(top: 8, left: 14, bottom: 8, right: 14)

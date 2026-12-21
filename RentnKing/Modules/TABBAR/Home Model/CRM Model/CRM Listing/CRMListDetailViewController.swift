@@ -272,7 +272,7 @@ class CRMListDetailViewController: UIViewController, UIGestureRecognizerDelegate
         // ── Notes list ──
         if notes.isEmpty {
             let emptyLabel = UILabel(frame: CGRect(x: leftMargin, y: insertY, width: contentWidth, height: 20))
-            emptyLabel.configureLable(textColor: .lightGray, fontName: GlobalMainConstants.APP_FONT_Roboto_Regular, fontSize: 14, text: str.strNoNoteAvailable)
+            emptyLabel.configureLable(textColor: LightTheme.secondaryText, fontName: GlobalMainConstants.APP_FONT_Roboto_Regular, fontSize: 14, text: str.strNoNoteAvailable)
             footerView.addSubview(emptyLabel)
             insertY += 20
         } else {
@@ -297,7 +297,7 @@ class CRMListDetailViewController: UIViewController, UIGestureRecognizerDelegate
 
                 // Meta (created by / date)
                 let metaLabel = UILabel()
-                metaLabel.configureLable(textColor: .lightGray, fontName: GlobalMainConstants.APP_FONT_Roboto_Light, fontSize: 12, text: noteMeta)
+                metaLabel.configureLable(textColor: LightTheme.secondaryText, fontName: GlobalMainConstants.APP_FONT_Roboto_Light, fontSize: 12, text: noteMeta)
                 metaLabel.numberOfLines = 2
                 let metaSize = metaLabel.sizeThatFits(CGSize(width: descWidth, height: .greatestFiniteMagnitude))
                 metaLabel.frame = CGRect(x: leftMargin + 15, y: insertY + descSize.height + 4, width: descWidth, height: metaSize.height)
@@ -373,7 +373,7 @@ class CRMListDetailViewController: UIViewController, UIGestureRecognizerDelegate
 
         // ── Empty state (no API data yet) ──
         let emptyLabel = UILabel(frame: CGRect(x: leftMargin, y: insertY, width: contentWidth, height: 20))
-        emptyLabel.configureLable(textColor: .lightGray, fontName: GlobalMainConstants.APP_FONT_Roboto_Regular, fontSize: 14, text: "No Orders Found")
+        emptyLabel.configureLable(textColor: LightTheme.secondaryText, fontName: GlobalMainConstants.APP_FONT_Roboto_Regular, fontSize: 14, text: "No Orders Found")
         footerView.addSubview(emptyLabel)
         insertY += 20 + 16
 

@@ -56,7 +56,7 @@ final class SupplierAddViewController: UIViewController, UITextFieldDelegate, UI
         super.viewDidLoad()
         view.backgroundColor = Palette.page
         view.accessibilityIdentifier = "suppliers.add.form"
-        overrideUserInterfaceStyle = .dark
+        overrideUserInterfaceStyle = .light
         buildForm()
         loadOptions()
     }
@@ -100,9 +100,9 @@ final class SupplierAddViewController: UIViewController, UITextFieldDelegate, UI
         field.autocapitalizationType = capitalization
         field.autocorrectionType = .no
         field.borderStyle = .roundedRect
-        field.backgroundColor = UIColor(red: 0x14 / 255.0, green: 0x1C / 255.0, blue: 0x26 / 255.0, alpha: 1)
+        field.backgroundColor = LightTheme.card
         field.textColor = Palette.ink
-        field.keyboardAppearance = .dark
+        field.keyboardAppearance = .light
         field.returnKeyType = .next
         field.delegate = self
         field.accessibilityIdentifier = "suppliers.add.\(key)"
@@ -119,7 +119,7 @@ final class SupplierAddViewController: UIViewController, UITextFieldDelegate, UI
         button.titleLabel?.font = .systemFont(ofSize: 15, weight: .medium)
         button.setTitleColor(Palette.ink, for: .normal)
         button.setTitleColor(Palette.subtle, for: .disabled)
-        button.backgroundColor = UIColor(red: 0x14 / 255.0, green: 0x1C / 255.0, blue: 0x26 / 255.0, alpha: 1)
+        button.backgroundColor = LightTheme.card
         button.layer.cornerRadius = 6
         button.layer.borderWidth = 1
         button.layer.borderColor = Palette.border.cgColor
@@ -227,13 +227,13 @@ final class SupplierAddViewController: UIViewController, UITextFieldDelegate, UI
 
         saveButton.setTitle("Add Supplier", for: .normal)
         saveButton.titleLabel?.font = .systemFont(ofSize: 17, weight: .bold)
-        saveButton.setTitleColor(.black, for: .normal)
+        saveButton.setTitleColor(.white, for: .normal)
         saveButton.backgroundColor = Palette.cyan
         saveButton.layer.cornerRadius = 12
         saveButton.heightAnchor.constraint(equalToConstant: 50).isActive = true
         saveButton.accessibilityIdentifier = "suppliers.add.save"
         saveButton.addTarget(self, action: #selector(save), for: .touchUpInside)
-        spinner.color = .black
+        spinner.color = .white
         spinner.translatesAutoresizingMaskIntoConstraints = false
         saveButton.addSubview(spinner)
         spinner.centerYAnchor.constraint(equalTo: saveButton.centerYAnchor).isActive = true
@@ -304,7 +304,7 @@ final class SupplierAddViewController: UIViewController, UITextFieldDelegate, UI
             self?.refreshPickers()
         }
         let nav = UINavigationController(rootViewController: picker)
-        nav.overrideUserInterfaceStyle = .dark
+        nav.overrideUserInterfaceStyle = .light
         presentSheet(nav)
     }
 

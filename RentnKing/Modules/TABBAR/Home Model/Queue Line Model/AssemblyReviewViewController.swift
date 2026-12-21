@@ -57,18 +57,18 @@ final class AssemblyReviewViewController: UIViewController, UIGestureRecognizerD
     /// A confirmation: (title, message, proceed).
     var confirmOverride: ((String, String, @escaping () -> Void) -> Void)?
 
-    // MARK: - Palette (app dark theme, same values as the board)
+    // MARK: - Palette (the app's light look, same values as the board)
     private enum Palette {
-        static let page   = UIColor.background
-        static let card   = UIColor(hex: 0x141C26)
-        static let border = UIColor(hex: 0x2A3542)
-        static let ink    = UIColor.primary
-        static let subtle = UIColor(hex: 0x9AA4B2)
-        static let cyan   = UIColor.secondary
-        static let amber  = UIColor.secondaryText
-        static let green  = UIColor(hex: 0x1FA155)
-        static let red    = UIColor.redText
-        static let unconfirmed = UIColor(hex: 0x6B7A8C)
+        static let page   = LightTheme.page
+        static let card   = LightTheme.card
+        static let border = LightTheme.divider
+        static let ink    = LightTheme.text
+        static let subtle = LightTheme.secondaryText
+        static let cyan   = LightTheme.teal
+        static let amber  = LightTone.amber.foreground
+        static let green  = LightTheme.confirm
+        static let red    = LightTheme.danger
+        static let unconfirmed = LightTheme.disabledText
     }
 
     // MARK: - State
@@ -405,9 +405,9 @@ final class AssemblyReviewViewController: UIViewController, UIGestureRecognizerD
         name.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
         var titleViews: [UIView] = [name, UIView()]
         if assemblyOverlay.isPendingSync(product) {
-            titleViews.append(makeBadge("Pending Sync", bg: .clear, text: Palette.amber, bordered: true))
+            titleViews.append(makeBadge("Pending Sync", .amber))
         } else if assemblyOverlay.attentionReason(product) != nil {
-            titleViews.append(makeBadge("Sync Issue", bg: .clear, text: Palette.red, bordered: true))
+            titleViews.append(makeBadge("Sync Issue", .red))
         }
         let stageBadge = stageChip(stage)
         stageBadge.accessibilityIdentifier = "assembly.\(product).stage"
@@ -427,7 +427,7 @@ final class AssemblyReviewViewController: UIViewController, UIGestureRecognizerD
 
         // 2) Exceptional warnings only (the unit itself is the first availability row)
         let chips: [UIView] = member.warnings.filter { $0.code != "needs_equipment" }
-            .map { makeBadge($0.label, bg: .clear, text: Palette.red, bordered: true) }
+            .map { makeBadge($0.label, Self.warningTone($0)) }
         if !chips.isEmpty { stack.addArrangedSubview(wrapChips(chips)) }
 
         if let reason = assemblyOverlay.attentionReason(product) ?? queueOverlay.attentionReason(product) {
@@ -490,7 +490,7 @@ final class AssemblyReviewViewController: UIViewController, UIGestureRecognizerD
                 let enabled = mission.isRevisit || gate.ready
                 let cont = makeButton(mission.isRevisit ? "Back to Driver Checklist" : "Continue to Driver Checklist",
                                       fill: enabled ? Palette.cyan : .clear,
-                                      ink: enabled ? Palette.page : Palette.unconfirmed, bordered: !enabled)
+                                      ink: enabled ? .white : Palette.unconfirmed, bordered: !enabled)
                 cont.accessibilityIdentifier = "assembly.\(product).continue"
                 cont.accessibilityValue = enabled ? "enabled" : "blocked"
                 cont.isEnabled = enabled
@@ -504,7 +504,7 @@ final class AssemblyReviewViewController: UIViewController, UIGestureRecognizerD
             // checklist → signature. Only delivered equipment has nothing left to continue to.
             stack.addArrangedSubview(makeDivider())
             let cont = makeButton("Continue to Checklist", fill: gate.ready ? Palette.cyan : .clear,
-                                  ink: gate.ready ? Palette.page : Palette.unconfirmed, bordered: !gate.ready)
+                                  ink: gate.ready ? .white : Palette.unconfirmed, bordered: !gate.ready)
             cont.accessibilityIdentifier = "assembly.\(product).continue"
             cont.accessibilityValue = gate.ready ? "enabled" : "blocked"
             cont.isEnabled = gate.ready
@@ -650,8 +650,8 @@ final class AssemblyReviewViewController: UIViewController, UIGestureRecognizerD
         ])
         assign.layer.cornerRadius = 8
         assign.backgroundColor = Palette.cyan
-        assign.setTitleColor(Palette.page, for: .normal)
-        assign.setTitleColor(Palette.page.withAlphaComponent(0.7), for: .highlighted)
+        assign.setTitleColor(.white, for: .normal)
+        assign.setTitleColor(UIColor.white.withAlphaComponent(0.7), for: .highlighted)
         assign.isEnabled = enabled
         assign.alpha = enabled ? 1 : 0.45
         assign.accessibilityIdentifier = "\(idPrefix).assign"
@@ -699,12 +699,26 @@ final class AssemblyReviewViewController: UIViewController, UIGestureRecognizerD
         return b
     }
 
+    /// A maintenance hold is amber here as everywhere else; damage and the rest are red.
+    static func warningTone(_ warning: AssemblyWarning) -> LightTone {
+        switch warning.code {
+        case "maintenance_hold": return .amber
+        case "rented": return .blue
+        default: return .red
+        }
+    }
+
+    /// What the pending stage is called on this screen.
+    static let pendingStageTitle = "Awaiting Staging"
+
     private func stageChip(_ stage: AssemblyStage) -> UIView {
         switch stage {
-        case .pending: return makeBadge("Pending", bg: .clear, text: Palette.amber, bordered: true)
-        case .staged: return makeBadge("Staged", bg: Palette.green, text: .white, bordered: false)
-        case .inTransit: return backShortcut(makeBadge("In Transit", bg: Palette.cyan, text: .black, bordered: false))
-        case .equipmentDelivered: return backShortcut(makeBadge("Equipment Delivered", bg: Palette.subtle, text: .white, bordered: false))
+        // Words only: the stage itself is still "pending" everywhere. "Pending" on this screen
+        // read like an unpaid order.
+        case .pending: return makeBadge(Self.pendingStageTitle, .amber)
+        case .staged: return makeBadge("Staged", .green)
+        case .inTransit: return backShortcut(makeBadge("In Transit", .teal))
+        case .equipmentDelivered: return backShortcut(makeBadge("Equipment Delivered", .grey))
         }
     }
 
@@ -1186,20 +1200,16 @@ final class AssemblyReviewViewController: UIViewController, UIGestureRecognizerD
         return row
     }
 
-    private func makeBadge(_ text: String, bg: UIColor, text textColor: UIColor, bordered: Bool) -> UIView {
+    private func makeBadge(_ text: String, _ tone: LightTone) -> UIView {
         let label = AssemblyPaddedLabel()
         label.text = text
-        label.font = .systemFont(ofSize: 12, weight: .semibold)
-        label.textColor = textColor
-        label.backgroundColor = bg
-        label.insets = UIEdgeInsets(top: 5, left: 10, bottom: 5, right: 10)
-        label.layer.cornerRadius = 6
+        label.font = LightFont.font(12, .bold, maximum: 18)
+        label.textColor = tone.foreground
+        label.backgroundColor = tone.background
+        label.insets = UIEdgeInsets(top: 5, left: 8, bottom: 5, right: 8)
+        label.layer.cornerRadius = 4
         label.clipsToBounds = true
         label.numberOfLines = 1
-        if bordered {
-            label.layer.borderWidth = 1
-            label.layer.borderColor = textColor.withAlphaComponent(0.6).cgColor
-        }
         label.setContentHuggingPriority(.required, for: .horizontal)
         return label
     }
@@ -1254,11 +1264,11 @@ final class AssemblyHitPaddedButton: UIButton {
 enum DeliveryInstructionsCard {
 
     private enum Palette {
-        static let card   = UIColor(hex: 0x141C26)
-        static let border = UIColor(hex: 0x2A3542)
-        static let ink    = UIColor.primary
-        static let subtle = UIColor(hex: 0x9AA4B2)
-        static let amber  = UIColor.secondaryText
+        static let card   = LightTheme.billing
+        static let border = LightTheme.billingBorder
+        static let ink    = LightTheme.text
+        static let subtle = LightTheme.secondaryText
+        static let amber  = LightTheme.billingText
     }
 
     static func make(_ display: AssemblyPolicy.DeliveryInstructionsDisplay, idPrefix: String,
@@ -1274,7 +1284,7 @@ enum DeliveryInstructionsCard {
             card.backgroundColor = Palette.card
             card.layer.cornerRadius = 12
             card.layer.borderWidth = 1.5
-            card.layer.borderColor = Palette.amber.cgColor
+            card.layer.borderColor = Palette.border.cgColor
             card.accessibilityIdentifier = idPrefix
 
             let stack = UIStackView()
@@ -1340,14 +1350,5 @@ enum DeliveryInstructionsCard {
         v.backgroundColor = Palette.border
         v.heightAnchor.constraint(equalToConstant: 1).isActive = true
         return v
-    }
-}
-
-private extension UIColor {
-    convenience init(hex: UInt32) {
-        self.init(red: CGFloat((hex >> 16) & 0xFF) / 255.0,
-                  green: CGFloat((hex >> 8) & 0xFF) / 255.0,
-                  blue: CGFloat(hex & 0xFF) / 255.0,
-                  alpha: 1)
     }
 }

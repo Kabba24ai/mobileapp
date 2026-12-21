@@ -486,7 +486,7 @@ class CheckListUpdateViewController: UIViewController, UIGestureRecognizerDelega
         // Total Charge panel.
         let accent: UIColor
         switch state.chargeAccent {
-        case .green:   accent = hexStringToUIColor(hex: "3DDC6E")
+        case .green:   accent = LightTheme.confirm
         case .red:     accent = .redText
         case .neutral: accent = .primary.withAlphaComponent(0.4)
         }
@@ -501,10 +501,10 @@ class CheckListUpdateViewController: UIViewController, UIGestureRecognizerDelega
         let bg: UIColor
         let fg: UIColor
         switch tone {
-        case .activeYellow:   bg = .secondaryTextView ?? .systemYellow; fg = .backgroundView ?? .black
-        case .completedGray:  bg = .darkGray; fg = .primary
-        case .disabledGray:   bg = .darkGray; fg = .primary.withAlphaComponent(0.7)
-        case .destructiveRed: bg = .redText; fg = .primary
+        case .activeYellow:   bg = LightTheme.teal; fg = .white
+        case .completedGray:  bg = LightTheme.pillTrack; fg = LightTheme.secondaryText
+        case .disabledGray:   bg = LightTheme.disabledBackground; fg = LightTheme.disabledText
+        case .destructiveRed: bg = .redText; fg = .white
         }
         background.backgroundColor = bg
         if let button = title as? UIButton {
@@ -1255,8 +1255,8 @@ extension CheckListUpdateViewController : UITableViewDelegate, UITableViewDataSo
             cell.viewReturnedMain.isHidden = self.isDeliveryType
             cell.viewPrepaid.isHidden = true
             cell.viewPrepaidReturn.isHidden = true
-            cell.lblPrepaid.configureLable(textAlignment: .right, textColor: .green, fontName: GlobalMainConstants.APP_FONT_Roboto_Medium, fontSize: 14.0, text: "Prepaid")
-            cell.lblPrepaid.configureLable(textAlignment: .right, textColor: .green, fontName: GlobalMainConstants.APP_FONT_Roboto_Medium, fontSize: 14.0, text: "Prepaid")
+            cell.lblPrepaid.configureLable(textAlignment: .right, textColor: LightTheme.confirm, fontName: GlobalMainConstants.APP_FONT_Roboto_Medium, fontSize: 14.0, text: "Prepaid")
+            cell.lblPrepaid.configureLable(textAlignment: .right, textColor: LightTheme.confirm, fontName: GlobalMainConstants.APP_FONT_Roboto_Medium, fontSize: 14.0, text: "Prepaid")
 
             
             if isLoading {

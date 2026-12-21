@@ -1,24 +1,19 @@
 //
 //  EquipmentLightChrome.swift
-//  RentnKing — Equipment, light look (2026-12-18)
+//  RentnKing — the header of the app's light screens
 //
-//  The header of a light Equipment screen inside the app's dark navigation.
-//
-//  Two things would otherwise leak into other screens:
-//
-//    • The navigation bar is shared. Its light look is set on this screen's own
-//      navigationItem, so it goes away with the screen, also when a person swipes
-//      back or changes their mind halfway.
+//    • The navigation bar is shared. `barAppearance()` is its one look: the older screens
+//      put it on the bar (setNavigation), the Equipment screens on their navigationItem.
 //    • The status bar is app-wide here (UIViewControllerBasedStatusBarAppearance is
-//      NO) and its text is white. While a light screen is in front it is dark; the
-//      last light screen to leave puts the white text back.
+//      NO). Its text is dark, like the app. A camera or a full-screen player is black:
+//      it asks for white text while it is in front (`enterDark` / `leaveDark`).
 //
 
 import UIKit
 
 enum LightChrome {
 
-    /// Who asked for dark status bar text. Weak: a screen that is gone cannot hold it.
+    /// Who asked for its own status bar text last. Weak: a screen that is gone cannot hold it.
     private(set) weak static var owner: UIViewController?
 
     /// Replaced in tests.
@@ -34,8 +29,17 @@ enum LightChrome {
     static func leave(_ controller: UIViewController) {
         guard owner === controller || owner == nil else { return }
         owner = nil
+        setStatusBar(.darkContent)
+    }
+
+    /// A black screen (camera, player) comes to the front.
+    static func enterDark(_ controller: UIViewController) {
+        owner = controller
         setStatusBar(.lightContent)
     }
+
+    /// It leaves: the app is light again.
+    static func leaveDark(_ controller: UIViewController) { leave(controller) }
 
     static func barAppearance() -> UINavigationBarAppearance {
         let appearance = UINavigationBarAppearance()
@@ -56,6 +60,25 @@ enum LightChrome {
         item.compactAppearance = appearance
         item.compactScrollEdgeAppearance = appearance
         item.largeTitleDisplayMode = .never
+    }
+
+    /// The round look of the light header for the older screens' own header buttons.
+    static func round(_ button: UIButton) {
+        let side = LightTheme.touch
+        button.frame = CGRect(x: 0, y: 0, width: side, height: side)
+        button.contentEdgeInsets = UIEdgeInsets(top: 12, left: 12, bottom: 12, right: 12)
+        button.imageView?.contentMode = .scaleAspectFit
+        button.backgroundColor = LightTheme.roundButton
+        button.layer.cornerRadius = side / 2
+        button.layer.borderWidth = 1
+        button.layer.borderColor = LightTheme.roundButtonBorder.cgColor
+        button.translatesAutoresizingMaskIntoConstraints = false
+        NSLayoutConstraint.activate([button.widthAnchor.constraint(equalToConstant: side), button.heightAnchor.constraint(equalToConstant: side)])
+    }
+
+    /// iOS 26 puts its own glass behind bar buttons; the round ones bring their own shape.
+    static func plain(_ item: UIBarButtonItem) {
+        if #available(iOS 26.0, *) { item.hidesSharedBackground = true }
     }
 
     static func barButton(_ button: UIView) -> UIBarButtonItem {

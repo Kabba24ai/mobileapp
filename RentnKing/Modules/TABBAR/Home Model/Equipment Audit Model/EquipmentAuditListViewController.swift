@@ -171,7 +171,7 @@ final class EquipmentAuditListViewController: UIViewController, UITableViewDataS
         cell.contentView.subviews.forEach { $0.removeFromSuperview() }
         cell.accessibilityIdentifier = "equipmentAudit.myInvestigation.\(i.reference)"
         let card = UIView()
-        card.backgroundColor = UIColor(red: 0x14 / 255.0, green: 0x1C / 255.0, blue: 0x26 / 255.0, alpha: 1)
+        card.backgroundColor = LightTheme.card
         card.layer.cornerRadius = 12
         card.layer.borderWidth = 1
         card.layer.borderColor = (i.overdue ? Palette.red : Palette.amber).cgColor
@@ -216,7 +216,7 @@ final class EquipmentAuditListViewController: UIViewController, UITableViewDataS
         cell.accessibilityIdentifier = "equipmentAudit.audit.\(audit.reference)"
 
         let card = UIView()
-        card.backgroundColor = UIColor(red: 0x14 / 255.0, green: 0x1C / 255.0, blue: 0x26 / 255.0, alpha: 1)
+        card.backgroundColor = LightTheme.card
         card.layer.cornerRadius = 12
         card.layer.borderWidth = 1
         card.layer.borderColor = (audit.mySections.isEmpty ? Palette.border : Palette.green).cgColor

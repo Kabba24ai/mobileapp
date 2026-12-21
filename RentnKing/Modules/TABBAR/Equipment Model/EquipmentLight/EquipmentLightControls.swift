@@ -21,8 +21,14 @@ final class LightBadge: UIView {
         setContentHuggingPriority(.required, for: .horizontal)
         label.text = text
         label.textColor = tone.foreground
+        // Grows with the text size up to 16 pt, then stays whole: a status is never cut off.
+        label.font = LightFont.font(11, .bold, maximum: LightBadge.largest)
+        label.setContentCompressionResistancePriority(.required, for: .horizontal)
+        setContentCompressionResistancePriority(.required, for: .horizontal)
         backgroundColor = tone.background
     }
+
+    static let largest: CGFloat = 16
 
     required init?(coder: NSCoder) { fatalError("init(coder:) is not used") }
 
@@ -142,6 +148,10 @@ final class LightButton: UIButton {
 
     enum Style {
         case primary, secondary, billing, danger, quiet
+        /// White with teal words: beside a filled button (Directions, Review Assembly).
+        case outline
+        /// Filled in a color with white words (Start Return, Arrived).
+        case filled(UIColor)
         /// Filled in the color of a machine's status.
         case status(LightTone)
     }
@@ -184,6 +194,19 @@ final class LightButton: UIButton {
         invalidateIntrinsicContentSize()
     }
 
+    func set(style: Style) {
+        self.style = style
+        setNeedsUpdateConfiguration()
+    }
+
+    /// A small picture before the words.
+    func set(icon: UIImage?) {
+        configuration?.image = icon?.withRenderingMode(.alwaysTemplate)
+        configuration?.imagePadding = 6
+        configuration?.preferredSymbolConfigurationForImage = UIImage.SymbolConfiguration(pointSize: textSize - 1, weight: .bold)
+        invalidateIntrinsicContentSize()
+    }
+
     @objc private func pressed() { action?() }
 
     private func paint() {
@@ -202,6 +225,10 @@ final class LightButton: UIButton {
             (background, border, ink) = (LightTheme.color(0xFCEBEA), LightTheme.color(0xEFC7C5), LightTheme.color(0x8A3735))
         case .quiet:
             (background, border, ink) = (.clear, .clear, LightTheme.teal)
+        case .outline:
+            (background, border, ink) = (isHighlighted ? LightTheme.activeBackground : LightTheme.card, LightTheme.outlineBorder, LightTheme.teal)
+        case .filled(let color):
+            (background, border, ink) = (color.withAlphaComponent(isHighlighted ? 0.8 : 1), .clear, .white)
         case .status(let tone):
             (background, border, ink) = (tone.foreground.withAlphaComponent(isHighlighted ? 0.8 : 1), .clear, .white)
         }
@@ -315,6 +342,29 @@ final class LightSplitLine: UIStackView {
 }
 
 // MARK: - Notes and cards
+
+/// Words in a tinted box: a label, so a screen can show, hide and reword it as one.
+final class LightNoteLabel: UILabel {
+
+    private let insets = UIEdgeInsets(top: 10, left: 12, bottom: 10, right: 12)
+
+    func dress(_ tone: LightTone, size: CGFloat = 14) {
+        font = LightFont.font(size)
+        adjustsFontForContentSizeCategory = true
+        textColor = tone.foreground
+        backgroundColor = tone.background
+        numberOfLines = 0
+        layer.cornerRadius = LightTheme.cornerRadius
+        clipsToBounds = true
+    }
+
+    override func textRect(forBounds bounds: CGRect, limitedToNumberOfLines lines: Int) -> CGRect {
+        let text = super.textRect(forBounds: bounds.inset(by: insets), limitedToNumberOfLines: lines)
+        return text.inset(by: UIEdgeInsets(top: -insets.top, left: -insets.left, bottom: -insets.bottom, right: -insets.right))
+    }
+
+    override func drawText(in rect: CGRect) { super.drawText(in: rect.inset(by: insets)) }
+}
 
 final class LightNote: UIView {
 
@@ -597,3 +647,52 @@ final class LightTextView: UITextView, UITextViewDelegate {
 
     var value: String { text.trimmingCharacters(in: .whitespacesAndNewlines) }
 }
+
+extension UITableViewCell {
+
+    /// A white card behind the content of an older list's row, instead of a line under it.
+    func lightCard(insets: UIEdgeInsets = UIEdgeInsets(top: 5, left: 8, bottom: 5, right: 8)) {
+        backgroundColor = .clear
+        contentView.backgroundColor = .clear
+        guard !contentView.subviews.contains(where: { $0 is LightCardBackground }) else { return }
+        let card = LightCardBackground()
+        card.backgroundColor = LightTheme.card
+        card.layer.cornerRadius = 12
+        card.layer.borderWidth = 1
+        card.layer.borderColor = LightTheme.divider.cgColor
+        card.isUserInteractionEnabled = false
+        contentView.insertSubview(card, at: 0)
+        card.pin(to: contentView, insets: insets)
+    }
+}
+
+extension UIView {
+
+    /// The box around a search field of the older screens.
+    func lightSearchField() {
+        backgroundColor = LightTheme.card
+        layer.cornerRadius = 10
+        layer.borderWidth = 1
+        layer.borderColor = LightTheme.inputBorder.cgColor
+    }
+
+    /// A white card behind part of an older screen's layout: from the top of one view to the bottom of another.
+    func lightCard(from first: UIView, to last: UIView, above: CGFloat, below: CGFloat) {
+        let card = LightCardBackground()
+        card.backgroundColor = LightTheme.card
+        card.layer.cornerRadius = 12
+        card.layer.borderWidth = 1
+        card.layer.borderColor = LightTheme.divider.cgColor
+        card.isUserInteractionEnabled = false
+        card.translatesAutoresizingMaskIntoConstraints = false
+        insertSubview(card, at: 0)
+        NSLayoutConstraint.activate([
+            card.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 12),
+            card.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -12),
+            card.topAnchor.constraint(equalTo: first.topAnchor, constant: -above),
+            card.bottomAnchor.constraint(equalTo: last.bottomAnchor, constant: below),
+        ])
+    }
+}
+
+private final class LightCardBackground: UIView {}

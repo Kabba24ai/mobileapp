@@ -317,7 +317,7 @@ final class CustomerSiteVideoSyncUITests: XCTestCase {
         for _ in 0..<10 where !(card.exists && card.isHittable) { app.swipeUp(); usleep(600_000) }
         if !card.exists { dump(app, "no-dispatch-card-\(order)") }
         XCTAssertTrue(card.exists, "no Dispatch card for \(order)")
-        let start = card.staticTexts["Start Delivery"].firstMatch
+        let start = card.buttons["dispatch.job.start"].firstMatch   // Start or Resume
         (start.exists ? start : card).tap()
         if !element(app, "orderDetails.checklist.delivery").waitForExistence(timeout: 20) { dump(app, "start-delivery-\(order)") }
         XCTAssertTrue(element(app, "orderDetails.checklist.delivery").exists, "Start Delivery for \(order) did not open Main Order")

@@ -83,19 +83,6 @@ extension DispatchListViewController.DispatchParameater {
 // MARK: - API Calls (extension on DispatchListViewController)
 extension DispatchListViewController :WebServiceHelperDelegate{
     
-    //LOADER
-    func getAnimableSubviews() -> [UIView] {
-        return [UIView](getAllSubviews())
-    }
-    
-    private func getAllSubviews() -> [UIView] {
-        return [
-            lblDelivery,
-            lblPickup
-        ]
-    }
-    
-    
     struct DispatchParameater: Codable {
         var page : String
         var per_page : String = "\(Application.PageLimit)"

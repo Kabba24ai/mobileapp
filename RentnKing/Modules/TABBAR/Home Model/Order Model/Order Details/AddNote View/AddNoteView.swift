@@ -122,7 +122,7 @@ class AddNoteView: UIView, UITextFieldDelegate {
         self.txtUSer.delegate = self
 
         
-        self.txtNotePlaceholder.configureText(bgColour: .clear, textColor: .lightGray , fontName: GlobalMainConstants.APP_FONT_Roboto_Regular, fontSize: 14.0, text: str.strAddNote)
+        self.txtNotePlaceholder.configureText(bgColour: .clear, textColor: LightTheme.secondaryText , fontName: GlobalMainConstants.APP_FONT_Roboto_Regular, fontSize: 14.0, text: str.strAddNote)
         // The placeholder is a decorative overlay only — taps/typing must go to txtNote, so it
         // isn't editable/selectable. (Previously typing landed here → "Add Note" + your text.)
         self.txtNotePlaceholder.isEditable = false
@@ -143,7 +143,7 @@ class AddNoteView: UIView, UITextFieldDelegate {
         }
         
         
-        self.viewPay.backgroundColor = .secondaryTextView
+        self.viewPay.backgroundColor = LightTheme.teal
         self.viewClose.backgroundColor = .background
         self.viewClose.viewCorneRadius(radius: 0, isRound: true)
         self.viewClose.viewBorderCorneRadius(borderColour: .secondary)

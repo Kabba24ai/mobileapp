@@ -36,7 +36,7 @@ class UploadView: UIView {
 
         self.viewUploadBG.viewCorneRadius(radius: 10, isRound: false)
         self.viewUploadBG.backgroundColor = .greenText
-        self.lblUpload.configureLable(textAlignment: .center, textColor: .primary, fontName: GlobalMainConstants.APP_FONT_Roboto_Medium, fontSize: 14.0, text: "Uploading.. ", numberOfLines: 0)
+        self.lblUpload.configureLable(textAlignment: .center, textColor: .white, fontName: GlobalMainConstants.APP_FONT_Roboto_Medium, fontSize: 14.0, text: "Uploading.. ", numberOfLines: 0)
 
     }
 }

@@ -142,20 +142,20 @@ extension UITextField{
         self.backgroundColor = bgColour
         self.textAlignment = textAlignment
         self.keyboardType = keyboardTye
-        self.keyboardAppearance = .dark // or .light
+        self.keyboardAppearance = .light
 
         self.textColor = textColor
         self.font = SetTheFont(fontName: fontName, size: fontSize)
         self.text = text
         
         self.attributedPlaceholder = NSAttributedString(string: placeholder,
-                                                        attributes: [NSAttributedString.Key.foregroundColor:  UIColor.lightGray.withAlphaComponent(1.0) ,NSAttributedString.Key.font:  SetTheFont(fontName: fontName, size: fontSize)])
+                                                        attributes: [NSAttributedString.Key.foregroundColor:  LightTheme.secondaryText ,NSAttributedString.Key.font:  SetTheFont(fontName: fontName, size: fontSize)])
     }
     
     func configureTextWhite(bgColour : UIColor, textColor:UIColor?, fontName:String, fontSize : Double, text:String, placeholder : String) {
         self.backgroundColor = bgColour
         self.textAlignment = UserDefaults.standard.language == "ar" ? .right : .left
-        self.keyboardAppearance = .dark // or .light
+        self.keyboardAppearance = .light
 
         self.textColor = UIColor.primary
         self.font = SetTheFont(fontName: fontName, size: fontSize)

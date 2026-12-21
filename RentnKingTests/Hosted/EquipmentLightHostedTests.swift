@@ -172,9 +172,9 @@ final class EquipmentLightHostedTests: XCTestCase {
         }
     }
 
-    // MARK: The app around them stays dark
+    // MARK: The app around them
 
-    func testTheStatusBarGoesBackWhenTheLastLightScreenLeaves() {
+    func testTheStatusBarKeepsDarkTextWhenTheLastLightScreenLeaves() {
         let before = LightChrome.setStatusBar
         defer { LightChrome.setStatusBar = before }
         var styles: [UIStatusBarStyle] = []
@@ -186,7 +186,7 @@ final class EquipmentLightHostedTests: XCTestCase {
         LightChrome.leave(list)
         XCTAssertEqual(styles.last, .darkContent, "still a light screen")
         LightChrome.leave(machine)
-        XCTAssertEqual(styles.last, .lightContent, "white text again for the rest of the app")
+        XCTAssertEqual(styles.last, .darkContent, "the rest of the app is light too (1.0.34)")
     }
 
     func testALightScreenDressesOnlyItself() {

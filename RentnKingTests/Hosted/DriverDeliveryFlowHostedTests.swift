@@ -162,9 +162,7 @@ final class DriverDeliveryFlowHostedTests: XCTestCase {
     }
 
     private func start(_ list: DispatchListViewController) {
-        let button = UIButton()
-        button.tag = 0
-        list.btnStatusCallClicked(button)
+        list.startOrResume(at: 0)
     }
 
     /// This phone's durable Available acknowledgement for a unit on the mission line.
@@ -891,7 +889,7 @@ final class DriverDeliveryFlowHostedTests: XCTestCase {
         XCTAssertTrue(vc.viewArrivedMain.isHidden)
         XCTAssertEqual(vc.fuelSegment.selectedSegmentIndex, 1, "with everything that was answered")
         XCTAssertTrue(vc.btnReadytoGo.isEnabled, "and it can be pressed again once the machine is cleared")
-        XCTAssertTrue(vc.lblProductName.attributedText?.string.contains("This machine is on hold for damage") ?? false)
+        XCTAssertTrue(vc.job.productLabel.attributedText?.string.contains("This machine is on hold for damage") ?? false)
         settleHeader(vc)
         snapshotHeader(vc, "driver-checklist-refused-for-damage-390pt")
 
@@ -1479,7 +1477,7 @@ final class DriverDeliveryFlowHostedTests: XCTestCase {
         CustomerPhoneAction.presentOverride = { controller, _ in if let sheet = controller as? UIAlertController { sheets.append(sheet) } }
         defer { CustomerPhoneAction.presentOverride = nil }
 
-        vc.btnCallClicked(UIButton())                          // the Driver Checklist's number
+        vc.job.phoneButton.sendActions(for: .touchUpInside)     // the Driver Checklist's number
         vc.callCustomerCheckboxButtons[0].sendActions(for: .touchUpInside)
         let wizard = try wizard(nav)
         XCTAssertEqual(wizard.phoneLabel.text, "(865) 555-0142")
@@ -1705,33 +1703,30 @@ final class DriverDeliveryFlowHostedTests: XCTestCase {
         XCTAssertEqual(review.origin.kind, .orderDetails)
     }
 
-    func testMainOrderShowsTheMissionAndOffersReviewAssemblyReadOnly() throws {
+    /// 1.0.34 (owner's design review): the order after Arrived has no "Delivery Arrived" banner, no
+    /// Review Assembly and no "+View Billing" — everything else of it stays. Review Assembly is on
+    /// the Driver Checklist and On My Way (tested above).
+    func testMainOrderHasNoArrivedBannerAndNoBillingButton() throws {
         let vc = try orderDetails(ops: arrivedOps, review: try review(go: true))
         let nav = UINavigationController(rootViewController: DispatchListViewController())
         nav.pushViewController(vc, animated: false)
         vc.loadViewIfNeeded()
         vc.view.frame = CGRect(x: 0, y: 0, width: 390, height: 844)
+        vc.updateNavigationbar()
         vc.setTheView()
         vc.view.layoutIfNeeded()
 
-        XCTAssertFalse(vc.missionBar.isHidden)
-        let text = vc.missionStatusLabel.text ?? ""
-        XCTAssertTrue(text.contains("Arrived"), text)
-        XCTAssertTrue(text.contains("\(unitAName) · #\(unitATag)"), text)
+        XCTAssertNil(find(vc.view, "orderDetails.mission"))
+        XCTAssertNil(find(vc.view, "orderDetails.mission.reviewAssembly"))
+        XCTAssertNil(vc.navigationItem.rightBarButtonItem, "no +View Billing")
+        XCTAssertNotNil(vc.navigationItem.leftBarButtonItem, "Back stays")
+        XCTAssertTrue(vc.viewBilling.isHidden)
+        XCTAssertEqual(vc.tblView.contentInset.top, 0)
 
-        vc.reviewAssemblyButton.sendActions(for: .touchUpInside)
-        let origin = try XCTUnwrap(driverOrigin(nav.topViewController))
-        XCTAssertEqual(origin.product, productId)
-        XCTAssertEqual(origin.enteredFrom, .arrived, "read-only: the review learns the stage")
-        XCTAssertTrue(origin.isRevisit)
-
-        // A yard entry shows no mission bar.
-        let yard = try orderDetails(ops: [])
-        yard.fromCheckListScreen = false
-        yard.completionLeg = nil
-        yard.loadViewIfNeeded()
-        yard.setTheView()
-        XCTAssertTrue(yard.missionBar.isHidden)
+        XCTAssertEqual(vc.missionStage, .arrived, "the workflow still knows where the driver is")
+        XCTAssertEqual(vc.lblTotlaPrice.text, vc.objOrderData.amount ?? "", "the amounts stay")
+        XCTAssertEqual(vc.lblPaymentType.text, vc.objOrderData.payment_status ?? "", "and the payment status")
+        XCTAssertFalse(vc.viewCheckListDeliv.isHidden)
     }
 
     func testMainOrderMediaCarriesTheActiveCycleAndTheTilesUseTheVideoPolicy() throws {

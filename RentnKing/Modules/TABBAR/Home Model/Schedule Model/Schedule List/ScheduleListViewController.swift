@@ -25,29 +25,21 @@ class ScheduleListViewController: UIViewController, UIGestureRecognizerDelegate 
     
     @IBOutlet weak var viewDelivery: UIView!
     @IBOutlet weak var lblDelivery: UILabel!
-    @IBOutlet weak var imgDelivery: UIImageView!
-    @IBOutlet weak var imgSelectDelivery: UIImageView!
 
     @IBOutlet weak var viewPickup: UIView!
     @IBOutlet weak var lblPickup: UILabel!
-    @IBOutlet weak var imgPickup: UIImageView!
-    @IBOutlet weak var imgSelectPickup: UIImageView!
-    @IBOutlet weak var objSelectDeliverPrick: UIStackView!
 
-    @IBOutlet weak var viewTodayOnly: UIView!
-//    @IBOutlet weak var lblTodayOnly: UILabel!
-//    var isTodayOnly : Bool = true
-//    private let customTodayOnlySwitch: CustomSwitch = {
-//        let sw = CustomSwitch()
-//        sw.translatesAutoresizingMaskIntoConstraints = false
-//        sw.onTintColor = .systemGreen
-//        sw.offTintColor = .darkGray
-//        sw.thumbTintColor = .white
-//        sw.isOn = true
-//        return sw
-//    }()
+    /// Truck | Store | All and Today | Tomorrow | All.
+    @IBOutlet weak var viewFilters: UIView!
     var strSelectDay = "Today"
-    private let segmentedControl = CustomSegmentedControl()
+    /// How the machine travels — what isSelectDelivery (truck) / isSelectPickup (store) say; both = All.
+    let transportPill = LightPill([.init(title: "Truck", identifier: "schedule.transport.truck"),
+                                   .init(title: "Store", identifier: "schedule.transport.store"),
+                                   .init(title: "All", spoken: "Truck and store", identifier: "schedule.transport.all")], size: .compact, identifier: "schedule.transport")
+    let dayPill = LightPill([.init(title: "Today", identifier: "schedule.day.today"),
+                             .init(title: "Tomorrow", identifier: "schedule.day.tomorrow"),
+                             .init(title: "All", spoken: "All days", identifier: "schedule.day.all")], size: .compact, identifier: "schedule.day")
+    private static let days = ["Today", "Tomorrow", "All"]
 
 
     
@@ -153,7 +145,7 @@ class ScheduleListViewController: UIViewController, UIGestureRecognizerDelegate 
         
         self.setNavigation()
        
-        self.objSelectDeliverPrick.isHidden = self.inStoreDelviery
+        self.transportPill.isHidden = self.inStoreDelviery
     }
     
   
@@ -251,52 +243,12 @@ class ScheduleListViewController: UIViewController, UIGestureRecognizerDelegate 
         self.objSearchIndicator.isHidden = true
         self.objSearchIndicator.stopAnimating()
 
-        self.viewTodayOnly.backgroundColor = .clear
-        segmentedControl.translatesAutoresizingMaskIntoConstraints = false
-        self.viewTodayOnly.addSubview(segmentedControl)
-        
-        NSLayoutConstraint.activate([
-            segmentedControl.centerXAnchor.constraint(equalTo: self.viewTodayOnly.centerXAnchor),
-            segmentedControl.centerYAnchor.constraint(equalTo: self.viewTodayOnly.centerYAnchor),
-            segmentedControl.widthAnchor.constraint(equalToConstant: 250)
-        ])
-        
-        segmentedControl.valueChanged = { segment in
-            switch segment {
-            case .today:
-                if self.strSelectDay != "Today"{
-                    self.strSelectDay = "Today"
-                    self.refreshList()
-                }
-                
-                
-            case .tomorrow:
-                if self.strSelectDay != "Tomorrow"{
-                    self.strSelectDay = "Tomorrow"
-                    self.refreshList()
-                }
-                
-            case .all:
-                if self.strSelectDay != "All"{
-                    self.strSelectDay = "All"
-                    self.refreshList()
-                }
-            }
-        }
-        
-//        self.viewTodayOnly.addSubview(self.customTodayOnlySwitch)
-//        self.customTodayOnlySwitch.addTarget(self,action: #selector(switchChanged(_:)),for: .valueChanged)
-//        self.lblTodayOnly.configureLable(textColor: .primary, fontName: GlobalMainConstants.APP_FONT_Roboto_Bold, fontSize: 12, text: "Today Only")
-
-        
-        //SET IMAGE
-        imgColor(imgColor: self.imgDelivery, colorHex: .secondary)
-        imgColor(imgColor: self.imgPickup, colorHex: .secondary)
+        self.installPills()
         self.setDeliveryType()
         
         //SET FONT
-        self.lblDelivery.configureLable(textColor: .primary, fontName: GlobalMainConstants.APP_FONT_Roboto_Bold, fontSize: 18, text: str.strDelivery)
-        self.lblPickup.configureLable(textColor: .primary, fontName: GlobalMainConstants.APP_FONT_Roboto_Bold, fontSize: 18, text: str.strPickup)
+        self.lblDelivery.configureLable(textColor: .primary, fontName: GlobalMainConstants.APP_FONT_Roboto_Bold, fontSize: 16, text: str.strDelivery)
+        self.lblPickup.configureLable(textColor: .primary, fontName: GlobalMainConstants.APP_FONT_Roboto_Bold, fontSize: 16, text: str.strPickup)
         
         self.setTheType(isDelivery: self.isDeliveryType)
         
@@ -322,43 +274,55 @@ class ScheduleListViewController: UIViewController, UIGestureRecognizerDelegate 
 //        self.isTodayOnly = sender.isOn
 //        self.refreshList()
 //    }
+    /// The two pills side by side, once.
+    private func installPills() {
+        guard transportPill.superview == nil, let host = self.viewFilters else { return }
+        host.backgroundColor = .clear
+        let row = UIStackView.light([transportPill, dayPill], axis: .horizontal, spacing: 8, alignment: .center, distribution: .fillProportionally)
+        row.translatesAutoresizingMaskIntoConstraints = false
+        host.addSubview(row)
+        NSLayoutConstraint.activate([
+            row.leadingAnchor.constraint(equalTo: host.leadingAnchor, constant: 16),
+            row.trailingAnchor.constraint(equalTo: host.trailingAnchor, constant: -16),
+            row.centerYAnchor.constraint(equalTo: host.centerYAnchor),
+        ])
+        transportPill.onSelect = { [weak self] index in self?.transportChanged(index) }
+        dayPill.onSelect = { [weak self] index in self?.dayChanged(index) }
+        dayPill.select(Self.days.firstIndex(of: self.strSelectDay))
+    }
+
     func setTheType(isDelivery : Bool){
         self.selectType = isDelivery == true ? "Delivery" : "Return"
        
         
-        self.lblDelivery.textColor = isDelivery == true ? .background : .primary
-        self.lblPickup.textColor = isDelivery == false ? .background : .primary
+        self.lblDelivery.textColor = isDelivery == true ? .white : .secondary
+        self.lblPickup.textColor = isDelivery == false ? .white : .secondary
 
         //SET VIEW
-        self.viewDelivery.viewCorneRadius(radius: 10.0, isRound: false)
-        self.viewPickup.viewCorneRadius(radius: 10.0, isRound: false)
+        self.viewDelivery.viewCorneRadius(radius: LightTheme.cornerRadius, isRound: false)
+        self.viewPickup.viewCorneRadius(radius: LightTheme.cornerRadius, isRound: false)
         self.viewDelivery.viewBorderCorneRadius(borderColour: .secondary)
         self.viewPickup.viewBorderCorneRadius(borderColour: .secondary)
         
-        self.viewDelivery.backgroundColor = isDelivery == true ? .secondary : .clear
-        self.viewPickup.backgroundColor = isDelivery == false ? .secondary : .clear
+        self.viewDelivery.backgroundColor = isDelivery == true ? .secondary : LightTheme.card
+        self.viewPickup.backgroundColor = isDelivery == false ? .secondary : LightTheme.card
         
     }
     
     func setDeliveryType(){
         if inStoreDelviery { return}
         
-        self.imgSelectDelivery.image = UIImage(named: "icon_unCheck")
-        self.imgSelectPickup.image = UIImage(named: "icon_unCheck")
         if self.isSelectDelivery && self.isSelectPickup{
             self.selectDeliveryType = "All"
-            
-            self.imgSelectDelivery.image = UIImage(named: "icon_Check")
-            self.imgSelectPickup.image = UIImage(named: "icon_Check")
+            self.transportPill.select(2)
         }
-        else if self.isSelectDelivery && !self.isSelectPickup{
+        else if self.isSelectDelivery{
             self.selectDeliveryType = "Truck"
-            self.imgSelectDelivery.image = UIImage(named: "icon_Check")
-
+            self.transportPill.select(0)
         }
-        else if self.isSelectPickup && !self.isSelectDelivery{
+        else if self.isSelectPickup{
             self.selectDeliveryType = "Store"
-            self.imgSelectPickup.image = UIImage(named: "icon_Check")
+            self.transportPill.select(1)
         }
     }
  
@@ -374,9 +338,7 @@ class ScheduleListViewController: UIViewController, UIGestureRecognizerDelegate 
     
     func setSearchBar(isHide : Bool){
         //SET VIEW
-        self.viewSearchMain.backgroundColor = .background
-        self.viewSearchMain.viewCorneRadius(radius: 0.0, isRound: true)
-        self.viewSearchMain.viewBorderCorneRadius(borderColour: .secondary)
+        self.viewSearchMain.lightSearchField()
 
         self.btnCancelSearch.configureLable(bgColour: .clear, textColor: .secondary, fontName: GlobalMainConstants.APP_FONT_Roboto_Bold, fontSize: 16.0, text: "Cancel")
         self.txtSearch.configureText(bgColour: UIColor.clear, textColor: .primary, fontName: GlobalMainConstants.APP_FONT_Roboto_Regular, fontSize: 14.0, text: "", placeholder: str.strSearch)
@@ -484,23 +446,10 @@ extension ScheduleListViewController {
         }
     }
     
-    @IBAction func btnSelectTypeClicked(_ sender: UIButton) {
-        if sender.tag == 100{
-            if self.isSelectDelivery{
-                self.isSelectDelivery = false
-            }
-            else{
-                self.isSelectDelivery = true
-            }
-        }
-        else if sender.tag == 101{
-            if self.isSelectPickup{
-                self.isSelectPickup = false
-            }
-            else{
-                self.isSelectPickup = true
-            }
-        }
+    /// 0 Truck, 1 Store, 2 All — All is both of the old check marks.
+    func transportChanged(_ index: Int) {
+        self.isSelectDelivery = index != 1
+        self.isSelectPickup = index != 0
         
         //SET DATA
         self.setDeliveryType()
@@ -510,6 +459,11 @@ extension ScheduleListViewController {
 
     }
 
+    func dayChanged(_ index: Int) {
+        guard Self.days.indices.contains(index), self.strSelectDay != Self.days[index] else { return }
+        self.strSelectDay = Self.days[index]
+        self.refreshList()
+    }
 }
 
 extension ScheduleListViewController : FilterProtocol{
@@ -733,8 +687,8 @@ extension ScheduleListViewController : UITableViewDelegate, UITableViewDataSourc
     
     func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
         if let cell = tableView.dequeueReusableCell(withIdentifier: "ScheduleListCell") as? ScheduleListCell{
-            cell.backgroundColor = UIColor.clear
-            cell.viewLine.isHidden = false
+            cell.lightCard()
+            cell.viewLine.isHidden = true
             cell.viewComplate.viewBorderCorneRadius(borderColour: .clear)
 
             if isLoading {
@@ -818,7 +772,7 @@ extension ScheduleListViewController : UITableViewDelegate, UITableViewDataSourc
                     
                 }
             }
-            cell.lblDateTime.configureLable(textColor: .primary.withAlphaComponent(0.6), fontName: GlobalMainConstants.APP_FONT_Roboto_Bold, fontSize: 16, text: "\(strDate) \(strTime)")
+            cell.lblDateTime.configureLable(textColor: LightTheme.secondaryText, fontName: GlobalMainConstants.APP_FONT_Roboto_Bold, fontSize: 16, text: "\(strDate) \(strTime)")
             imgColor(imgColor: cell.imgOrderType, colorHex: .secondary)
             
           
@@ -854,13 +808,13 @@ extension ScheduleListViewController : UITableViewDelegate, UITableViewDataSourc
                 if objData.pickup_status == "Completed"{
                     cell.viewDelivery.isHidden = true
                     cell.viewComplate.isHidden = false
-                    cell.lblComplate.text = "Pickup completed. See order details."
+                    cell.lblComplate.text = "Return completed. See order details."
                     cell.btnUpdateOrder.isHidden = true
                 }
                 else{
                     cell.viewComplate.backgroundColor = .clear
                     cell.viewComplate.viewBorderCorneRadius(borderColour: .secondary)
-                    cell.lblComplate.text = "Update - Pickup Completed"
+                    cell.lblComplate.text = "Update - Return Completed"
                     cell.lblComplate.textColor = .primary
                 }
             }

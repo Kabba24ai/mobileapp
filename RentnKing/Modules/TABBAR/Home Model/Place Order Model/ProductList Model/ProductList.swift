@@ -160,6 +160,25 @@ struct ProductModel: Mappable{
     internal var delivery_store: StoreOptionsModel?
     internal var pickup_store: StoreOptionsModel?
 
+    /// The line's schedule as it is now. `product_data` is the checkout's copy: the office can
+    /// change a leg afterwards.
+    internal var delivery_transport_mode: String?
+    internal var pickup_transport_mode: String?
+    internal var delivery_date: String?
+    internal var pickup_date: String?
+
+    /// Our truck takes this leg; otherwise the customer comes to the store. Each leg by itself.
+    func legByTruck(isDelivery: Bool) -> Bool {
+        let now = isDelivery ? delivery_transport_mode : pickup_transport_mode
+        let atCheckout = isDelivery ? objProductData?.delivery_transport_mode : objProductData?.pickup_transport_mode
+        return (now.flatMap { $0.isEmpty ? nil : $0 } ?? atCheckout) == "Truck"
+    }
+
+    func legDate(isDelivery: Bool) -> String? {
+        let now = isDelivery ? delivery_date : pickup_date
+        return now.flatMap { $0.isEmpty ? nil : $0 } ?? (isDelivery ? objProductData?.delivery_date : objProductData?.pickup_date)
+    }
+
     init?(map:Map) {
         mapping(map: map)
     }
@@ -254,6 +273,11 @@ struct ProductModel: Mappable{
 
         delivery_store <- map["delivery_store"]
         pickup_store <- map["pickup_store"]
+
+        delivery_transport_mode <- map["delivery_transport_mode"]
+        pickup_transport_mode <- map["pickup_transport_mode"]
+        delivery_date <- map["delivery_date"]
+        pickup_date <- map["pickup_date"]
 
     }
 }

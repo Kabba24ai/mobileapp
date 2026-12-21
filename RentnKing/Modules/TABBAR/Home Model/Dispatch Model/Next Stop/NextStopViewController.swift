@@ -147,7 +147,7 @@ final class NextStopViewController: UIViewController {
     override func viewDidLoad() {
         super.viewDidLoad()
         title = "Next Stop"
-        overrideUserInterfaceStyle = .dark
+        overrideUserInterfaceStyle = .light
         view.backgroundColor = theme.background
         buildLayout()
         refreshFromDurableState()

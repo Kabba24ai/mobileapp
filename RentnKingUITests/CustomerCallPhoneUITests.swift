@@ -184,7 +184,7 @@ final class CustomerCallPhoneUITests: XCTestCase {
         for _ in 0..<10 where !(card.exists && card.isHittable) { app.swipeUp(); usleep(600_000) }
         if !card.exists { dump(app, "no-card-\(customer)") }
         XCTAssertTrue(card.exists, "a Dispatch card for \(customer)")
-        let start = card.staticTexts["Start Delivery"].firstMatch
+        let start = card.buttons["dispatch.job.start"].firstMatch   // Start or Resume
         (start.exists ? start : card).tap()
         sleep(3)
         if element(app, "assemblyReview.order").waitForExistence(timeout: 8) {

@@ -71,3 +71,34 @@ iPhone 17 Pro Max, Wi-Fi, "Kabba TEST" 1.0.34 (1022), test server with the code 
 | 5 | Passed | The order deleted while its video waited: refused, kept on the phone with "This order was deleted"; after the order was restored, Try Again stored the same record once |
 | 6 | Passed in parts | Damage report with one photo and a 12 s video from the camera, received once, the video whole and in the story; module switched off: filming and sending are the same. Offline report, parts and On My Way refusal: simulator |
 | 7 | Simulator only | Passed there |
+
+### Light design on the same iPhone, 2026-12-20 evening
+
+"Kabba TEST" built from mobile PR #19 (commit after bb0ad26), Wi-Fi, the same test server. `LightLook1034UITests` drove the phone.
+
+| Walk | Result | Notes |
+|---|---|---|
+| Delivery (`testA_delivery`) | Passed | Dispatch with All / Deliveries / Returns, driver and Today / All; Directions records nothing; Assembly Review; the three-step call; the Driver Checklist |
+| Departure (`testA2_departure`) | Passed | Job #4: its machine has open test damage (DMG-00009), Load Map & Go is refused with the reason and nothing is recorded. Job #34: On My Way is recorded first (03:26 PM, this phone's time), then Arrived opens the order. The job has no address yet, so the app says Service Offline: this is how the app has always behaved when Maps cannot find the address |
+| Return (`testB2_return`) | Passed | Purple return job and checklist |
+| Boards (`testC_boards`) | Passed | Queue Line Pending / Staged / Completed, Schedule Truck / Store / All and Today / Tomorrow / All, Orders |
+| Everything else (`testD_everythingElse`) | Passed | Customers, suppliers, Rental Ready, Equipment Audit, Settings |
+
+### Mobile data and the photo library, 2026-12-20 evening
+
+Same iPhone and test copy. For mobile data Gary approved a temporary HTTPS address for the test server: a Cloudflare quick tunnel to a small gate on this Mac that let through only Kabba's API and stored files behind a long random secret, never the test proxy's switches. It was closed straight after the tests (the address then answered 530) and nothing from outside reached it. Invented records only.
+
+| Test | Result | Notes |
+|---|---|---|
+| Wi-Fi off in Settings | Passed | The phone itself reported mobile network only (5G) |
+| Videos over mobile data | Passed | 10 s and 30 s filmed and sent; stored whole (300 and 899 pictures, all decoded); both played to the end on the phone over mobile data, and in the app |
+| Photo library | Passed | Three made-up photos (colored quarters, "KABBA TEST PHOTO n OF 3") added with add-only access, found in Apple's picker by their exact time. Two went on an order's delivery media over mobile data, one on a damage report over Wi-Fi. All three checked on the server: they are the test photos. No other picture was chosen or recorded |
+| Wi-Fi on again | Passed | The phone reported Wi-Fi in use again |
+
+Seen through the temporary address only (two of two tries): with a fresh sign-in on mobile data, a machine chosen from the Damages list opened on Rental Ready. Over Wi-Fi with a normal server address it opened on Damages as it should. Damage Management is off on Rent 'n King, so nobody can meet it there; to be looked at before the module is switched on.
+
+### Dates
+
+Gary saw day-first dates (20/12/2026) in the review pictures. They came from the test servers, not from the app: Dispatch, the Driver Checklist, Schedule and Orders show the date exactly as Kabba sends it, and Kabba formats it with its `DATE_FORMAT` setting, which falls back to day first (`d/m/Y`) when an installation does not set it. The test servers had no setting. With the settings of Kabba's `.env.example` (`DATE_FORMAT=m/d/Y`, `DATE_TIME_FORMAT=m/d/Y - H:i`, America/Chicago) every screen reads 12/20/2026; the review pictures were taken again that way, on the iPhone 17, the iPhone SE and at the largest text size. The dates the app formats itself were already month first (MM/dd/yyyy, "Dec 20, 7:40 AM"). No app change.
+
+The three test photos stay in the phone's photo library (Recents, 4:15 PM on 2026-12-20) for Gary to delete; the test had add-only access and could not delete them.

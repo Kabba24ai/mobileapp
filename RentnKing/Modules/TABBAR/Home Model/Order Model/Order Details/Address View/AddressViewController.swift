@@ -153,7 +153,7 @@ class AddressViewController: UIViewController, UIGestureRecognizerDelegate {
         self.viewAddress.setTheTextView(bgColor: .secondary )
         self.viewZip.setTheTextView(bgColor: .secondary )
 
-        self.viewSubmit.backgroundColor = .secondaryTextView
+        self.viewSubmit.backgroundColor = LightTheme.teal
  
         //SET CONSTANT
         self.con_Btn.constant = manageWidth(size: 45)

@@ -111,7 +111,7 @@ final class UpdateRequiredViewController: UIViewController {
 
     override func viewDidLoad() {
         super.viewDidLoad()
-        view.backgroundColor = .systemBackground
+        view.backgroundColor = LightTheme.page
 
         let title = UILabel()
         title.text = "Update Required"
@@ -147,7 +147,7 @@ final class UpdateRequiredViewController: UIViewController {
 
         var configuration = UIButton.Configuration.filled()
         configuration.title = "Open the App Store"
-        configuration.baseBackgroundColor = .systemBlue
+        configuration.baseBackgroundColor = LightTheme.teal
         configuration.baseForegroundColor = .white
         configuration.cornerStyle = .large
         configuration.contentInsets = NSDirectionalEdgeInsets(top: 14, leading: 24, bottom: 14, trailing: 24)

@@ -182,7 +182,7 @@ class LicenseTypeViewController: UIViewController, UIGestureRecognizerDelegate {
         self.viewMonth.setTheTextView(bgColor: .secondary )
         self.viewYear.setTheTextView(bgColor: .secondary )
 
-        self.viewSubmit.backgroundColor = .secondaryTextView
+        self.viewSubmit.backgroundColor = LightTheme.teal
  
         //SET CONSTANT
         self.con_Btn.constant = manageWidth(size: 45)

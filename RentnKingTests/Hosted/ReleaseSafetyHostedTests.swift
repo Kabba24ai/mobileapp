@@ -102,12 +102,13 @@ final class ReleaseSafetyHostedTests: XCTestCase {
     func testACardTagThatOutlivedItsListNeverIndexesPastIt() throws {
         let vc = DispatchListViewController()
         vc.arrDispatchList = [try fixtureRow()]
-        let stale = UIButton()
-        stale.tag = 3                                             // built from a longer (company-wide) list
+        let stale = 3                                             // built from a longer (company-wide) list
+        vc.openMaps = { _, _ in XCTFail("no job at that place: no map") }
 
-        vc.btnCallClicked(stale)
-        vc.btnMapClicked(stale)
-        vc.btnAssingDriverClicked(stale)
+        vc.callCustomer(at: stale)
+        vc.showDirections(at: stale)
+        vc.startOrResume(at: stale)
+        vc.strAssignDriver(index: stale)
         vc.strAssignDriver(index: -1)
 
         // The driver update checks the index, then writes one main-queue hop later: a feed answer

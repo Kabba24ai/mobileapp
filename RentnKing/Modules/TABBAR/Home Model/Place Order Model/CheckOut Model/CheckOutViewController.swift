@@ -211,7 +211,7 @@ class CheckOutViewController: UIViewController, UIGestureRecognizerDelegate, Men
         
         //CHECKOUT VIEW
         self.con_Checkout.constant = manageWidth(size: 45.0)
-        self.viewCheckout.backgroundColor = .secondaryTextView
+        self.viewCheckout.backgroundColor = LightTheme.teal
         self.lblCheckout.configureLable(textColor: .backgroundView, fontName: GlobalMainConstants.APP_FONT_Roboto_Bold, fontSize: 16.0, text: str.strCheckOut)
 
         
@@ -317,6 +317,32 @@ class CartListCell : UITableViewCell{
 //            lblStoreAddress
         ]
     }
+
+    // Order Details
+    @IBOutlet weak var lblDeliveryDate: UILabel?
+    @IBOutlet weak var lblPickupDate: UILabel?
+
+    /// "Delivery From: Bon Aqua      12/20/2026" — the truck when we take it, the store when
+    /// the customer comes for it.
+    func showLeg(isDelivery: Bool, byTruck: Bool, store: String?, date: String?) {
+        let color = isDelivery ? LightTheme.teal : LightTheme.returnPurple
+        let image: UIImageView = isDelivery ? imgDelivery : imgPickup
+        image.image = UIImage(named: byTruck ? "icon_delivery_pending" : "icon_store")
+        imgColor(imgColor: image, colorHex: color)
+        image.isAccessibilityElement = true
+        image.accessibilityLabel = byTruck ? "Our truck" : "Customer at the store"
+
+        let text = NSMutableAttributedString(string: isDelivery ? "Delivery From: " : "Return To: ",
+                                             attributes: [.foregroundColor: color, .font: LightFont.font(15, .medium)])
+        text.append(NSAttributedString(string: store ?? "Pending", attributes: [.foregroundColor: LightTheme.text, .font: LightFont.font(15, .bold)]))
+        let label: UILabel = isDelivery ? lblDelivery : lblPickup
+        label.attributedText = text
+
+        guard let dateLabel = isDelivery ? lblDeliveryDate : lblPickupDate else { return }
+        dateLabel.font = LightFont.font(14)
+        dateLabel.textColor = LightTheme.secondaryText
+        dateLabel.text = date ?? ""
+    }
 }
 
 //MARK: -- UITABEL DELEGATE --
@@ -361,7 +387,7 @@ extension CheckOutViewController : UITableViewDelegate, UITableViewDataSource{
             
 
             //SET IMAG
-            cell.viewLine.backgroundColor = .lightGray
+            cell.viewLine.backgroundColor = LightTheme.divider
             cell.con_imgHeight.constant = manageWidth(size: 70)
             cell.imgProduct.viewCorneRadius(radius: 5, isRound: false)
             cell.imgProduct.setImage(strImg: objDetails.product.image ?? "")

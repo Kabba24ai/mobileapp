@@ -20,15 +20,16 @@ final class ManualDispatchListCell: UITableViewCell {
     static let reuseId = "ManualDispatchListCell"
 
     private enum Palette {
-        static let card   = UIColor(hex: 0x141C26)
-        static let border = UIColor(hex: 0x2A3542)
-        static let ink    = UIColor.primary
-        static let subtle = UIColor(hex: 0x9AA4B2)
-        static let indigo = UIColor(hex: 0x6366F1)
-        static let blue   = UIColor(hex: 0x1B6EC2)
-        static let green  = UIColor(hex: 0x1FA155)
-        static let amber  = UIColor(hex: 0xD97706)
-        static let red    = UIColor(hex: 0xDC2626)
+        static let card   = LightTheme.card
+        static let border = LightTheme.divider
+        static let ink    = LightTheme.text
+        static let subtle = LightTheme.secondaryText
+        /// The mark of a manual task, beside teal deliveries and purple returns.
+        static let manual = LightTone.blue.foreground
+        static let blue   = LightTone.blue.foreground
+        static let green  = LightTheme.confirm
+        static let amber  = LightTone.amber.foreground
+        static let red    = LightTheme.danger
     }
 
     private let card = UIView()
@@ -66,22 +67,22 @@ final class ManualDispatchListCell: UITableViewCell {
         card.translatesAutoresizingMaskIntoConstraints = false
         contentView.addSubview(card)
 
-        accent.backgroundColor = Palette.indigo
+        accent.backgroundColor = Palette.manual
         accent.layer.cornerRadius = 2
         accent.translatesAutoresizingMaskIntoConstraints = false
         card.addSubview(accent)
 
         chipManual.text = "MANUAL"
         chipManual.font = .systemFont(ofSize: 10, weight: .bold)
-        chipManual.textColor = Palette.indigo
-        chipManual.backgroundColor = Palette.indigo.withAlphaComponent(0.18)
+        chipManual.textColor = Palette.manual
+        chipManual.backgroundColor = LightTone.blue.background
         chipManual.layer.cornerRadius = 5
         chipManual.layer.masksToBounds = true
 
         chipTransfer.text = "INVENTORY TRANSFER"
         chipTransfer.font = .systemFont(ofSize: 10, weight: .bold)
         chipTransfer.textColor = Palette.amber
-        chipTransfer.backgroundColor = Palette.amber.withAlphaComponent(0.18)
+        chipTransfer.backgroundColor = LightTone.amber.background
         chipTransfer.layer.cornerRadius = 5
         chipTransfer.layer.masksToBounds = true
         chipTransfer.isHidden = true
@@ -89,7 +90,7 @@ final class ManualDispatchListCell: UITableViewCell {
         // Combined dispatch (2026-11): several tasks travelling as ONE assignment.
         chipCombined.font = .systemFont(ofSize: 10, weight: .bold)
         chipCombined.textColor = Palette.green
-        chipCombined.backgroundColor = Palette.green.withAlphaComponent(0.18)
+        chipCombined.backgroundColor = LightTone.green.background
         chipCombined.layer.cornerRadius = 5
         chipCombined.layer.masksToBounds = true
         chipCombined.isHidden = true
@@ -121,7 +122,7 @@ final class ManualDispatchListCell: UITableViewCell {
         lblLocation.numberOfLines = 1
 
         lblDateTime.font = .systemFont(ofSize: 13, weight: .semibold)
-        lblDateTime.textColor = Palette.indigo
+        lblDateTime.textColor = Palette.manual
         lblDateTime.numberOfLines = 1
 
         let chipRow = UIStackView(arrangedSubviews: [chipManual, chipTransfer, chipCombined, UIView(), pillStatus])

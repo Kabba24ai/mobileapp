@@ -212,7 +212,7 @@ class PaymentViewController: UIViewController, UIGestureRecognizerDelegate {
 
         self.lblCODMessage.configureLable(textColor: .redText, fontName: GlobalMainConstants.APP_FONT_Roboto_Bold, fontSize: 12.0, text: str.codMessage, numberOfLines: 0)
 
-        self.viewTotalPayment.backgroundColor = .secondaryTextView
+        self.viewTotalPayment.backgroundColor = LightTheme.teal
         self.lblTotalPayment.configureLable(textColor: .backgroundView, fontName: GlobalMainConstants.APP_FONT_Roboto_Bold, fontSize: 16.0, text: str.strCheckOut)
 
         
@@ -245,7 +245,7 @@ class PaymentViewController: UIViewController, UIGestureRecognizerDelegate {
         self.txtAddress.configureText(bgColour: .clear, textColor: .primary , fontName: GlobalMainConstants.APP_FONT_Roboto_Regular, fontSize: 14.0, text: "")
         self.txtAddress.delegate = self
 
-        self.txtAddressPlaceholder.configureText(bgColour: .clear, textColor: .lightGray , fontName: GlobalMainConstants.APP_FONT_Roboto_Regular, fontSize: 14.0, text: str.enterAddress)
+        self.txtAddressPlaceholder.configureText(bgColour: .clear, textColor: LightTheme.secondaryText , fontName: GlobalMainConstants.APP_FONT_Roboto_Regular, fontSize: 14.0, text: str.enterAddress)
         self.txtAddressPlaceholder.delegate = self
 
         self.txtState.configureText(bgColour: .clear, textColor: .primary, fontName: GlobalMainConstants.APP_FONT_Roboto_Regular, fontSize: 14.0, text: "", placeholder: str.selectState)
@@ -261,7 +261,7 @@ class PaymentViewController: UIViewController, UIGestureRecognizerDelegate {
         self.txtOrderNote.configureText(bgColour: .clear, textColor: .primary , fontName: GlobalMainConstants.APP_FONT_Roboto_Regular, fontSize: 14.0, text: "")
         self.txtOrderNote.delegate = self
 
-        self.txtOrderNotePlaceholder.configureText(bgColour: .clear, textColor: .lightGray , fontName: GlobalMainConstants.APP_FONT_Roboto_Regular, fontSize: 14.0, text: str.enterOrderNote)
+        self.txtOrderNotePlaceholder.configureText(bgColour: .clear, textColor: LightTheme.secondaryText , fontName: GlobalMainConstants.APP_FONT_Roboto_Regular, fontSize: 14.0, text: str.enterOrderNote)
         self.txtOrderNotePlaceholder.delegate = self
 
         self.txtPaymentFirstName.configureText(bgColour: .clear, textColor: .primary, fontName: GlobalMainConstants.APP_FONT_Roboto_Regular, fontSize: 14.0, text: "", placeholder: str.enterFirstName)
@@ -404,7 +404,7 @@ class PaymentViewController: UIViewController, UIGestureRecognizerDelegate {
         self.txtDeliveyAddress.configureText(bgColour: .clear, textColor: .primary , fontName: GlobalMainConstants.APP_FONT_Roboto_Regular, fontSize: 14.0, text: "")
         self.txtAddress.delegate = self
 
-        self.txtDeliveyAddressPlaceholder.configureText(bgColour: .clear, textColor: .lightGray , fontName: GlobalMainConstants.APP_FONT_Roboto_Regular, fontSize: 14.0, text: str.enterAddress)
+        self.txtDeliveyAddressPlaceholder.configureText(bgColour: .clear, textColor: LightTheme.secondaryText , fontName: GlobalMainConstants.APP_FONT_Roboto_Regular, fontSize: 14.0, text: str.enterAddress)
         self.txtAddressPlaceholder.delegate = self
 
         self.txtDeliveyState.configureText(bgColour: .clear, textColor: .primary, fontName: GlobalMainConstants.APP_FONT_Roboto_Regular, fontSize: 14.0, text: "", placeholder: str.selectState)

@@ -1563,36 +1563,35 @@ extension NextStopWorkflowHostedTests {
         XCTAssertEqual(p.saved, trip)
     }
 
-    func testNextStopAndThePickerKeepTheKabbaThemeInLightAndDarkMode() throws {
-        let navy = UIColor.background
-        let cyan = UIColor.secondary
+    func testNextStopAndThePickerWearTheLightLookOnLightAndDarkPhones() throws {
+        let (page, teal, text) = (LightTheme.page, LightTheme.teal, LightTheme.text)
         for style in [UIUserInterfaceStyle.light, .dark] {
             let traits = UITraitCollection(userInterfaceStyle: style)
             let p = nextStop(state: .shopSelected(shop: bonAquaShop, selectedAt: tapped))
             p.vc.refreshFromDurableState()
 
-            XCTAssertEqual(p.vc.overrideUserInterfaceStyle, .dark)
-            assertSameColor(p.vc.view.backgroundColor, navy, traits, "navy page (\(style))")
+            XCTAssertEqual(p.vc.overrideUserInterfaceStyle, .light)
+            assertSameColor(p.vc.view.backgroundColor, page, traits, "page (\(style))")
             let headline = try XCTUnwrap(allLabels(in: p.vc.view).first { $0.text == "What are you doing next?" })
-            assertSameColor(headline.textColor, .white, traits, "white headline (\(style))")
+            assertSameColor(headline.textColor, text, traits, "headline (\(style))")
             let arrived = try XCTUnwrap(findButton("nextStop.arrived", in: p.vc.view))
-            assertSameColor(arrived.backgroundColor, cyan, traits, "cyan main action (\(style))")
-            assertSameColor(arrived.titleColor(for: .normal), navy, traits, "navy text on cyan (\(style))")
+            assertSameColor(arrived.backgroundColor, teal, traits, "teal main action (\(style))")
+            assertSameColor(arrived.titleColor(for: .normal), page, traits, "light text on teal (\(style))")
             for id in ["nextStop.nextMission", "nextStop.returnToShop", "nextStop.mainMenu"] {
                 let b = try XCTUnwrap(findButton(id, in: p.vc.view), id)
-                assertSameColor(b.titleColor(for: .normal), cyan, traits, "\(id) cyan (\(style))")
-                assertSameColor(b.layer.borderColor.map { UIColor(cgColor: $0) }, cyan, traits, "\(id) outline (\(style))")
+                assertSameColor(b.titleColor(for: .normal), teal, traits, "\(id) teal (\(style))")
+                assertSameColor(b.layer.borderColor.map { UIColor(cgColor: $0) }, teal, traits, "\(id) outline (\(style))")
             }
 
             let picker = NextMissionPickerViewController()
             picker.missions = { [NextStopMission(identity: .orderProduct("OP-B"), kindLabel: "Delivery", primaryText: "Cody Cash",
                                                  secondaryText: "Skid Steer", sortKey: "2026-10-18|00002")] }
             picker.loadViewIfNeeded()
-            XCTAssertEqual(picker.overrideUserInterfaceStyle, .dark)
-            assertSameColor(picker.view.backgroundColor, navy, traits, "picker navy (\(style))")
+            XCTAssertEqual(picker.overrideUserInterfaceStyle, .light)
+            assertSameColor(picker.view.backgroundColor, page, traits, "picker page (\(style))")
             let cell = picker.tableView(UITableView(), cellForRowAt: IndexPath(row: 0, section: 0))
-            assertSameColor(cell.textLabel?.textColor, .white, traits, "picker row text (\(style))")
-            assertSameColor(cell.backgroundColor, .clear, traits, "picker row on the navy page (\(style))")
+            assertSameColor(cell.textLabel?.textColor, text, traits, "picker row text (\(style))")
+            assertSameColor(cell.backgroundColor, .clear, traits, "picker row on the page (\(style))")
         }
     }
 }

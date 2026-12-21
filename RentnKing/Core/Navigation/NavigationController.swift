@@ -23,27 +23,14 @@ func setNavigation(controller: UIViewController, isTransperent:Bool = false){
 //        navigationController.additionalSafeAreaInsets.top = 30
 //    }
     
-    if #available(iOS 15, *) {
-        let appearance = UINavigationBarAppearance()
-        appearance.configureWithOpaqueBackground()
-        appearance.backgroundColor = UIColor.clear
-        appearance.shadowColor = .clear
-        
-        // Title font color
-        appearance.titleTextAttributes =
-        [NSAttributedString.Key.foregroundColor: UIColor.secondaryView!,
-         NSAttributedString.Key.font: SetTheFont(fontName: GlobalMainConstants.APP_FONT_Roboto_Bold, size: 20.0)]
-        
-        navigationController.navigationBar.standardAppearance = appearance
-        navigationController.navigationBar.scrollEdgeAppearance = appearance
-    }
-    else{
-        navigationController.navigationBar.titleTextAttributes =
-        [NSAttributedString.Key.foregroundColor: UIColor.secondaryView!,
-         NSAttributedString.Key.font: SetTheFont(fontName: GlobalMainConstants.APP_FONT_Roboto_Bold, size: 20.0)]
-    }
-    
-    navigationController.navigationBar.barTintColor = UIColor.primary
+    let appearance = LightChrome.barAppearance()
+    appearance.titleTextAttributes = [.foregroundColor: LightTheme.text,
+                                      .font: SetTheFont(fontName: GlobalMainConstants.APP_FONT_Roboto_Bold, size: 20.0)]
+    navigationController.navigationBar.standardAppearance = appearance
+    navigationController.navigationBar.scrollEdgeAppearance = appearance
+    navigationController.navigationBar.compactAppearance = appearance
+
+    navigationController.navigationBar.barTintColor = LightTheme.card
     navigationController.navigationBar.isTranslucent = isTransperent
     navigationController.navigationBar.shadowImage = UIImage() //(hideShadowImage) ? UIImage() : nil
     navigationController.navigationBar.setBackgroundImage(UIImage(), for: .default)
@@ -91,59 +78,39 @@ func setNavigationBarFor(controller: UIViewController,
         button.backgroundColor = UIColor.clear
         button.setImage(UIImage(named: leftIcon), for: .normal)
         buttonImageColor(btnImage: button, imageName: leftIcon, colorHex: .secondary)
-        button.contentEdgeInsets = UIEdgeInsets(top: 10, left: 10, bottom: 10, right: 10)
-        button.frame = CGRect(x: 0, y: 0, width: 24, height: 24)
+        LightChrome.round(button)
 
         if UserDefaults.standard.language == "ar" {
             button.transform = CGAffineTransform(rotationAngle: CGFloat.pi)
         }
         let btnAction = UIBarButtonItemWithClouser(button: button, actionHandler: actionLeft)
+        LightChrome.plain(btnAction)
         controller.navigationItem.leftBarButtonItem = btnAction
     }
     
     
-    if rightIcon == "+View Billing"{
-        if let actionRight = rightActionHandler {
-            navigationController.navigationItem.setHidesBackButton(true, animated: false)
-            let button: UIButton = UIButton(type:.custom)
-            button.backgroundColor = UIColor.clear
-            button.configureLable(bgColour: .clear, textColor: .secondary, fontName: GlobalMainConstants.APP_FONT_Roboto_Medium, fontSize: 14, text: rightIcon)
+    if let actionRight = rightActionHandler {
+        navigationController.navigationItem.setHidesBackButton(true, animated: false)
+        let button: UIButton = UIButton(type:.custom)
+        button.backgroundColor = UIColor.clear
+        button.setImage(UIImage(named: rightIcon), for: .normal)
+        buttonImageColor(btnImage: button, imageName: rightIcon, colorHex: .secondary)
+        LightChrome.round(button)
 
-            let btnAction = UIBarButtonItemWithClouser(button: button, actionHandler: actionRight)
-            if rightIcon == "icon_cart_shopping"{
-                btnAction.setBadge(with: Checkout.shared.cart.count)
-            }
-            
-            if rightIcon != ""{
-                controller.navigationItem.rightBarButtonItem = btnAction
-            }
+        if UserDefaults.standard.language == "ar" {
+            button.transform = CGAffineTransform(rotationAngle: CGFloat.pi)
         }
 
-    }
-    else{
-        if let actionRight = rightActionHandler {
-            navigationController.navigationItem.setHidesBackButton(true, animated: false)
-            let button: UIButton = UIButton(type:.custom)
-            button.backgroundColor = UIColor.clear
-            button.setImage(UIImage(named: rightIcon), for: .normal)
-            buttonImageColor(btnImage: button, imageName: rightIcon, colorHex: .secondary)
-            button.contentEdgeInsets = UIEdgeInsets(top: 10, left: 10, bottom: 10, right: 10)
-            button.frame = CGRect(x: 0, y: 0, width: 24, height: 24)
+        let btnAction = UIBarButtonItemWithClouser(button: button, actionHandler: actionRight)
 
-            if UserDefaults.standard.language == "ar" {
-                button.transform = CGAffineTransform(rotationAngle: CGFloat.pi)
-            }
-
-            let btnAction = UIBarButtonItemWithClouser(button: button, actionHandler: actionRight)
-            if rightIcon == "icon_cart_shopping"{
-                btnAction.setBadge(with: Checkout.shared.cart.count)
-            }
-            
-            if rightIcon != ""{
-                controller.navigationItem.rightBarButtonItem = btnAction
-            }
+        LightChrome.plain(btnAction)
+        if rightIcon == "icon_cart_shopping"{
+            btnAction.setBadge(with: Checkout.shared.cart.count)
         }
 
+        if rightIcon != ""{
+            controller.navigationItem.rightBarButtonItem = btnAction
+        }
     }
 }
 
@@ -174,13 +141,13 @@ func setNavigationBarForButtons(controller: UIViewController,
         button.backgroundColor = UIColor.clear
         button.setImage(UIImage(named: leftIcon), for: .normal)
         buttonImageColor(btnImage: button, imageName: leftIcon, colorHex: .secondary)
-        button.contentEdgeInsets = UIEdgeInsets(top: 10, left: 10, bottom: 10, right: 10)
-        button.frame = CGRect(x: 0, y: 0, width: 24, height: 24)
+        LightChrome.round(button)
 
         if UserDefaults.standard.language == "ar" {
             button.transform = CGAffineTransform(rotationAngle: CGFloat.pi)
         }
         let btnAction = UIBarButtonItemWithClouser(button: button, actionHandler: actionLeft)
+        LightChrome.plain(btnAction)
         controller.navigationItem.leftBarButtonItem = btnAction
     }
     
@@ -196,14 +163,15 @@ func setNavigationBarForButtons(controller: UIViewController,
             button.backgroundColor = UIColor.clear
             button.setImage(UIImage(named: iconRight), for: .normal)
             buttonImageColor(btnImage: button, imageName: iconRight, colorHex: .secondary)
-            button.contentEdgeInsets = UIEdgeInsets(top: 10, left: 10, bottom: 10, right: 10)
-            button.frame = CGRect(x: 0, y: 0, width: 24, height: 24)
+            LightChrome.round(button)
 
             if UserDefaults.standard.language == "ar" {
                 button.transform = CGAffineTransform(rotationAngle: CGFloat.pi)
             }
 
             let btnAction = UIBarButtonItemWithClouser(button: button, actionHandler3: actionRight)
+
+            LightChrome.plain(btnAction)
             if iconRight == "icon_Filter"{
                 btnAction.setBadge(with: isFilter ? 1 : 0)
                 btnAction.setFilter(isFilter: isFilter)

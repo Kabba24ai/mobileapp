@@ -62,12 +62,14 @@ final class CameraViewController: UIViewController {
 
     override func viewWillAppear(_ animated: Bool) {
         super.viewWillAppear(animated)
+        LightChrome.enterDark(self)
         checkCameraPermission()
     }
     
 
     override func viewWillDisappear(_ animated: Bool) {
         super.viewWillDisappear(animated)
+        LightChrome.leaveDark(self)
         session.stopRunning()
     }
     
@@ -205,7 +207,7 @@ private extension CameraViewController {
         closeButton.frame = CGRect(x: 22, y: (GlobalMainConstants.appDelegate?.window?.safeAreaInsets.top ?? 0) + 22, width: 44, height: 44)
         view.addSubview(closeButton)
         
-        lblTitle.configureLable(textAlignment: .center, textColor: .secondary, fontName: GlobalMainConstants.APP_FONT_Roboto_Bold, fontSize: 22, text: self.strTitle)
+        lblTitle.configureLable(textAlignment: .center, textColor: .white, fontName: GlobalMainConstants.APP_FONT_Roboto_Bold, fontSize: 22, text: self.strTitle)
         lblTitle.frame = CGRect(x: 60, y: (GlobalMainConstants.appDelegate?.window?.safeAreaInsets.top ?? 0) + 30, width: (UIScreen.main.bounds.width - 120), height: 25)
         view.addSubview(lblTitle)
 

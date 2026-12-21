@@ -73,7 +73,7 @@ final class NextMissionPickerViewController: UIViewController, UITableViewDataSo
     override func viewDidLoad() {
         super.viewDidLoad()
         title = "Next Customer / Mission"
-        overrideUserInterfaceStyle = .dark
+        overrideUserInterfaceStyle = .light
         view.backgroundColor = theme.background
         buildLayout()
         reload()

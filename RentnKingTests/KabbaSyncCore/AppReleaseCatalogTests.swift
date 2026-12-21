@@ -238,13 +238,14 @@ final class AppReleaseCatalogTests: XCTestCase {
         XCTAssertLessThanOrEqual(text.count, AppReleaseCatalog.appStoreWhatsNewLimit)
     }
 
-    // 7g. 1.0.34 (1022): the four changes of the combined release, newest first. 1.0.33 shipped
+    // 7g. 1.0.34 (1022): the changes of the combined release and the light design, newest first. 1.0.33 shipped
     //     (App Store, 2026-12-08) without them.
-    func testThe1034NotesComeFirstAndCoverTheFourChanges() throws {
+    func testThe1034NotesComeFirstAndCoverEveryChange() throws {
         XCTAssertEqual(AppReleaseCatalog.history.first?.version, "1.0.34", "Newest first, for presentation.")
         let notes = AppReleaseCatalog.notes(for: "1.0.34")
         for scope in ["New Equipment Damage Management", "Document equipment damage with photos and videos",
-                      "Rental Ready has a new light design", "Machine hours you enter on Rental Ready are now saved",
+                      "A new light design throughout the app", "Dispatch: a separate Directions button", "Schedule, Dispatch and Queue Line have compact filters",
+                      "Orders show for delivery and return separately", "Rental Ready: search by Equipment ID", "Machine hours you enter on Rental Ready are now saved",
                       "When the machine changes after you recorded the delivery video", "One record that cannot be sent no longer holds back"] {
             XCTAssertTrue(notes.contains { $0.hasPrefix(scope) }, "missing: \(scope)")
         }

@@ -59,12 +59,12 @@ open class EPSignatureViewController: UIViewController {
 
         //SET VIEW
         self.con_Submit.constant = manageWidth(size: 45.0)
-        self.viewSubmit.backgroundColor = .background
-        self.lblSubmit.configureLable(textColor: .primary, fontName: GlobalMainConstants.APP_FONT_Roboto_Bold, fontSize: 16.0, text: str.strSubmit)
+        self.viewSubmit.backgroundColor = LightTheme.teal
+        self.lblSubmit.configureLable(textColor: .white, fontName: GlobalMainConstants.APP_FONT_Roboto_Bold, fontSize: 16.0, text: str.strSubmit)
         
         
         self.lblTitle.configureLable(textColor: .black, fontName: GlobalMainConstants.APP_FONT_Roboto_Bold, fontSize: 16.0, text: self.titleText)
-        self.lblDetails.configureLable(textColor: .lightGray, fontName: GlobalMainConstants.APP_FONT_Roboto_Regular, fontSize: 14.0, text: self.subtitleText)
+        self.lblDetails.configureLable(textColor: LightTheme.secondaryText, fontName: GlobalMainConstants.APP_FONT_Roboto_Regular, fontSize: 14.0, text: self.subtitleText)
 
 
         self.btnCancel.configureLable(bgColour: .clear, textColor: .black, fontName: GlobalMainConstants.APP_FONT_Roboto_Bold, fontSize: 16.0, text: "Cancel")

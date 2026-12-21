@@ -53,7 +53,7 @@ final class SupplierListViewController: UIViewController, UITableViewDataSource,
         super.viewDidLoad()
         view.backgroundColor = Palette.page
         view.accessibilityIdentifier = "suppliers.list"
-        overrideUserInterfaceStyle = .dark
+        overrideUserInterfaceStyle = .light
 
         searchBar.placeholder = "Company, contact, phone or email"
         searchBar.searchBarStyle = .minimal
@@ -62,7 +62,7 @@ final class SupplierListViewController: UIViewController, UITableViewDataSource,
         searchBar.delegate = self
         searchBar.autocapitalizationType = .none
         searchBar.autocorrectionType = .no
-        searchBar.keyboardAppearance = .dark
+        searchBar.keyboardAppearance = .light
         searchBar.searchTextField.textColor = Palette.ink
         searchBar.searchTextField.accessibilityIdentifier = "suppliers.search"
         searchBar.sizeToFit()
@@ -90,7 +90,7 @@ final class SupplierListViewController: UIViewController, UITableViewDataSource,
 
         addButton.setTitle("＋  Add Supplier", for: .normal)
         addButton.titleLabel?.font = .systemFont(ofSize: 17, weight: .bold)
-        addButton.setTitleColor(.black, for: .normal)
+        addButton.setTitleColor(.white, for: .normal)
         addButton.backgroundColor = Palette.cyan
         addButton.layer.cornerRadius = 12
         addButton.accessibilityIdentifier = "suppliers.add"
@@ -301,7 +301,7 @@ final class SupplierListViewController: UIViewController, UITableViewDataSource,
         cell.accessibilityIdentifier = "suppliers.row.\(supplier.uniqueId)"
 
         let card = UIView()
-        card.backgroundColor = UIColor(red: 0x14 / 255.0, green: 0x1C / 255.0, blue: 0x26 / 255.0, alpha: 1)
+        card.backgroundColor = LightTheme.card
         card.layer.cornerRadius = 12
         card.layer.borderWidth = 1
         card.layer.borderColor = Palette.border.cgColor

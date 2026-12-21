@@ -3,7 +3,7 @@
 //  RentnKing
 //
 //  Queue Line — yard staging board (DESIGN ONLY).
-//  Uses the app's dark theme + standard navigation header (like the Schedule screen).
+//  The app's light look + standard navigation header (like the Schedule screen).
 //  No data / networking / logic wired yet — static sample UI only.
 //
 
@@ -11,21 +11,16 @@ import UIKit
 
 final class QueueLineViewController: UIViewController, UIGestureRecognizerDelegate {
 
-    // MARK: - Palette (app dark theme)
+    // MARK: - Palette (the app's light look)
     private enum Palette {
-        static let page     = UIColor.background
-        static let laneBG   = UIColor(hex: 0x0E141C)
-        static let card     = UIColor(hex: 0x141C26)
-        static let border   = UIColor(hex: 0x2A3542)
-        static let ink      = UIColor.primary
-        static let subtle   = UIColor(hex: 0x9AA4B2)
-        static let cyan     = UIColor.secondary
-        static let amber    = UIColor.secondaryText
-        static let blue     = UIColor(hex: 0x1B6EC2)
-        static let green    = UIColor(hex: 0x1FA155)
-        static let red      = UIColor(hex: 0xC0392B)
-        static let grayHead = UIColor(hex: 0x334155)
-        static let navyBar  = UIColor(hex: 0x22303F)
+        static let page     = LightTheme.page
+        static let card     = LightTheme.card
+        static let border   = LightTheme.divider
+        static let ink      = LightTheme.text
+        static let subtle   = LightTheme.secondaryText
+        static let cyan     = LightTheme.teal
+        static let amber    = LightTone.amber.foreground
+        static let green    = LightTheme.confirm
     }
 
     private let headerStack = UIStackView()   // fixed header (tabs + day filter) — does NOT scroll
@@ -34,7 +29,7 @@ final class QueueLineViewController: UIViewController, UIGestureRecognizerDelega
 
     // Segmented tabs (Pending / Staged / Completed)
     private let tabTitles = ["Pending", "Staged", "Completed"]
-    private var tabButtons: [UIButton] = []
+    private lazy var stagePill = LightPill(tabTitles.map { LightPill.Option(title: $0, identifier: "queueLine.stage.\($0)") }, identifier: "queueLine.stage")
     private var laneContents: [UIView] = []
     private var selectedTab = 0
 
@@ -53,10 +48,6 @@ final class QueueLineViewController: UIViewController, UIGestureRecognizerDelega
     // Shimmer skeleton shown while the first load is in progress (same Placeholder lib as Dispatch).
     private let queuePlaceholder = Placeholder()
     private var isShowingSkeleton = false
-
-    // Day filter (single-select)
-    private let dayTitles = ["Today", "Tomorrow", "All"]
-    private var dayChips: [UIButton] = []
 
     // Update button (2026-09-13): a tap is acknowledged on the button itself BEFORE the
     // checklist push starts, and only ONE navigation can be in flight — rapid taps during
@@ -86,7 +77,7 @@ final class QueueLineViewController: UIViewController, UIGestureRecognizerDelega
     /// Shown only when this Kabba served its original list for All or Today Only.
     private let showNoticeLabel = UILabel()
     /// Only the newest load renders (Show switches start a new one).
-    private var loadSerial = 0
+    private(set) var loadSerial = 0
     /// The board's server read for a Show window (hosted tests inject; production calls the API).
     var queueLineRequest: ((QueueLineShowFilter, @escaping (Bool) -> Void) -> Void)?
 
@@ -594,7 +585,7 @@ final class QueueLineViewController: UIViewController, UIGestureRecognizerDelega
         view.addSubview(scrollView)
 
         contentStack.axis = .vertical
-        contentStack.spacing = 14
+        contentStack.spacing = 10
         contentStack.translatesAutoresizingMaskIntoConstraints = false
         scrollView.addSubview(contentStack)
 
@@ -615,223 +606,22 @@ final class QueueLineViewController: UIViewController, UIGestureRecognizerDelega
         ])
     }
 
-    // MARK: - Banner
-    private func makeBanner(_ text: String) -> UIView {
-        let container = UIView()
-        container.backgroundColor = Palette.green.withAlphaComponent(0.14)
-        container.layer.cornerRadius = 10
-        container.layer.borderWidth = 1
-        container.layer.borderColor = Palette.green.withAlphaComponent(0.55).cgColor
-
-        let label = UILabel()
-        label.text = text
-        label.font = .systemFont(ofSize: 13, weight: .medium)
-        label.textColor = UIColor(hex: 0x59D08A)
-        label.numberOfLines = 0
-        label.translatesAutoresizingMaskIntoConstraints = false
-        container.addSubview(label)
-        NSLayoutConstraint.activate([
-            label.topAnchor.constraint(equalTo: container.topAnchor, constant: 12),
-            label.bottomAnchor.constraint(equalTo: container.bottomAnchor, constant: -12),
-            label.leadingAnchor.constraint(equalTo: container.leadingAnchor, constant: 14),
-            label.trailingAnchor.constraint(equalTo: container.trailingAnchor, constant: -14),
-        ])
-        return container
-    }
-
-    // MARK: - Filter bar (horizontally scrollable, cyan chips)
-    private func makeFilterBar() -> UIView {
-        let scroll = UIScrollView()
-        scroll.showsHorizontalScrollIndicator = false
-        scroll.translatesAutoresizingMaskIntoConstraints = false
-
-        let row = UIStackView()
-        row.axis = .horizontal
-        row.spacing = 8
-        row.alignment = .center
-        row.translatesAutoresizingMaskIntoConstraints = false
-
-        row.addArrangedSubview(makeSegment(["All", "Today Only"], selected: 0))
-        row.addArrangedSubview(makeDropdown("All Stores"))
-        row.addArrangedSubview(makeSegment(["All", "Truck", "In-Store"], selected: 0))
-        row.addArrangedSubview(makeSegment(["All", "Paid", "Pending"], selected: 0))
-        row.addArrangedSubview(makeDropdown("All Categories"))
-        row.addArrangedSubview(makeDropdown("All Products"))
-        row.addArrangedSubview(makeTextChip("Wall Board View"))
-
-        scroll.addSubview(row)
-        NSLayoutConstraint.activate([
-            row.topAnchor.constraint(equalTo: scroll.topAnchor),
-            row.bottomAnchor.constraint(equalTo: scroll.bottomAnchor),
-            row.leadingAnchor.constraint(equalTo: scroll.leadingAnchor),
-            row.trailingAnchor.constraint(equalTo: scroll.trailingAnchor),
-            row.heightAnchor.constraint(equalTo: scroll.heightAnchor),
-            scroll.heightAnchor.constraint(equalToConstant: 34),
-        ])
-        return scroll
-    }
-
-    /// Segmented pill group — selected = cyan fill (black text), others = cyan outline.
-    private func makeSegment(_ options: [String], selected: Int) -> UIView {
-        let container = UIStackView()
-        container.axis = .horizontal
-        container.spacing = 0
-        container.layer.cornerRadius = 8
-        container.layer.borderWidth = 1
-        container.layer.borderColor = Palette.cyan.cgColor
-        container.clipsToBounds = true
-
-        for (i, opt) in options.enumerated() {
-            let label = PaddedLabel()
-            label.text = opt
-            label.font = .systemFont(ofSize: 13, weight: .semibold)
-            label.insets = UIEdgeInsets(top: 6, left: 12, bottom: 6, right: 12)
-            if i == selected {
-                label.backgroundColor = Palette.cyan
-                label.textColor = Palette.page
-            } else {
-                label.backgroundColor = .clear
-                label.textColor = Palette.cyan
-            }
-            container.addArrangedSubview(label)
-        }
-        return container
-    }
-
-    /// Dropdown-style chip (cyan outline + chevron).
-    private func makeDropdown(_ title: String) -> UIView {
-        let stack = UIStackView()
-        stack.axis = .horizontal
-        stack.spacing = 6
-        stack.alignment = .center
-        stack.isLayoutMarginsRelativeArrangement = true
-        stack.layoutMargins = UIEdgeInsets(top: 6, left: 12, bottom: 6, right: 10)
-        stack.layer.cornerRadius = 8
-        stack.layer.borderWidth = 1
-        stack.layer.borderColor = Palette.cyan.cgColor
-
-        let label = UILabel()
-        label.text = title
-        label.font = .systemFont(ofSize: 13, weight: .medium)
-        label.textColor = Palette.ink
-
-        let chevron = UIImageView(image: UIImage(systemName: "chevron.down"))
-        chevron.tintColor = Palette.cyan
-        chevron.contentMode = .scaleAspectFit
-        chevron.setContentHuggingPriority(.required, for: .horizontal)
-        chevron.widthAnchor.constraint(equalToConstant: 10).isActive = true
-
-        stack.addArrangedSubview(label)
-        stack.addArrangedSubview(chevron)
-        return stack
-    }
-
-    private func makeTextChip(_ title: String) -> UIView {
-        let label = PaddedLabel()
-        label.text = title
-        label.font = .systemFont(ofSize: 13, weight: .semibold)
-        label.textColor = Palette.cyan
-        label.insets = UIEdgeInsets(top: 6, left: 6, bottom: 6, right: 6)
-        return label
-    }
-
     // MARK: - Tabs (Pending / Staged / Completed)
     private func buildTabs() -> UIView {
-        let stack = UIStackView()
-        stack.axis = .horizontal
-        stack.spacing = 10
-        stack.distribution = .fillEqually
-
-        for (i, title) in tabTitles.enumerated() {
-            let button = UIButton(type: .system)
-            button.setTitle(title, for: .normal)
-            button.titleLabel?.font = .systemFont(ofSize: 15, weight: .bold)
-            button.layer.cornerRadius = 10
-            button.layer.borderWidth = 1.5
-            button.layer.borderColor = Palette.cyan.cgColor
-            button.tag = i
-            button.heightAnchor.constraint(equalToConstant: 40).isActive = true
-            button.addTarget(self, action: #selector(tabTapped(_:)), for: .touchUpInside)
-            tabButtons.append(button)
-            stack.addArrangedSubview(button)
+        stagePill.onSelect = { [weak self] index in
+            self?.selectTab(index)
+            self?.loadQueueLine()   // refresh the list from the API on each tab tap
         }
-        return stack
-    }
-
-    @objc private func tabTapped(_ sender: UIButton) {
-        selectTab(sender.tag)
-        loadQueueLine()   // refresh the list from the API on each tab tap
+        // The tab already shown, tapped again: refresh too (the old tabs did; the board has no pull-to-refresh).
+        stagePill.onReselect = { [weak self] _ in self?.loadQueueLine() }
+        return stagePill
     }
 
     private func selectTab(_ index: Int) {
         selectedTab = index
-        for (i, button) in tabButtons.enumerated() {
-            let on = (i == index)
-            button.backgroundColor = on ? Palette.cyan : .clear
-            button.setTitleColor(on ? Palette.page : Palette.cyan, for: .normal)
-        }
+        stagePill.select(index)
         for (i, content) in laneContents.enumerated() {
             content.isHidden = (i != index)
-        }
-    }
-
-    // MARK: - Day filter row (truck/store checkboxes + Today / Tomorrow / All)
-    private func makeDayFilterRow() -> UIView {
-        let row = UIStackView()
-        row.axis = .horizontal
-        row.spacing = 10
-        row.alignment = .center
-        row.translatesAutoresizingMaskIntoConstraints = false
-
-        row.addArrangedSubview(CheckToggleView(iconName: "icon_delivery_pending", tint: Palette.cyan)) // check + truck
-        row.addArrangedSubview(CheckToggleView(iconName: "icon_store", tint: Palette.cyan))            // check + store
-
-        for (i, title) in dayTitles.enumerated() {
-            let chip = makeDayChip(title, selected: i == 0)
-            chip.tag = i
-            chip.addTarget(self, action: #selector(dayTapped(_:)), for: .touchUpInside)
-            dayChips.append(chip)
-            row.addArrangedSubview(chip)
-        }
-
-        // Horizontal scroll so it never clips on narrow screens.
-        let scroll = UIScrollView()
-        scroll.showsHorizontalScrollIndicator = false
-        scroll.translatesAutoresizingMaskIntoConstraints = false
-        scroll.addSubview(row)
-        NSLayoutConstraint.activate([
-            row.topAnchor.constraint(equalTo: scroll.topAnchor),
-            row.bottomAnchor.constraint(equalTo: scroll.bottomAnchor),
-            row.leadingAnchor.constraint(equalTo: scroll.leadingAnchor),
-            row.trailingAnchor.constraint(equalTo: scroll.trailingAnchor),
-            row.heightAnchor.constraint(equalTo: scroll.heightAnchor),
-            scroll.heightAnchor.constraint(equalToConstant: 40),
-        ])
-        return scroll
-    }
-
-    /// Pill chip for the day filter — Today selected (cyan fill), others cyan outline.
-    private func makeDayChip(_ title: String, selected: Bool) -> UIButton {
-        let button = UIButton(type: .system)
-        button.setTitle(title, for: .normal)
-        button.titleLabel?.font = .systemFont(ofSize: 14, weight: .bold)
-        button.contentEdgeInsets = UIEdgeInsets(top: 7, left: 16, bottom: 7, right: 16)
-        button.layer.cornerRadius = 16
-        button.clipsToBounds = true
-        button.layer.borderWidth = 1.5
-        button.layer.borderColor = Palette.cyan.cgColor
-        applyDayStyle(button, selected: selected)
-        return button
-    }
-
-    private func applyDayStyle(_ button: UIButton, selected: Bool) {
-        button.backgroundColor = selected ? Palette.cyan : .clear
-        button.setTitleColor(selected ? Palette.page : Palette.cyan, for: .normal)
-    }
-
-    @objc private func dayTapped(_ sender: UIButton) {
-        for (i, chip) in dayChips.enumerated() {
-            applyDayStyle(chip, selected: i == sender.tag)
         }
     }
 
@@ -843,7 +633,7 @@ final class QueueLineViewController: UIViewController, UIGestureRecognizerDelega
 
         let bodyStack = UIStackView(arrangedSubviews: body)
         bodyStack.axis = .vertical
-        bodyStack.spacing = 12
+        bodyStack.spacing = 10
         bodyStack.isLayoutMarginsRelativeArrangement = true
         bodyStack.layoutMargins = UIEdgeInsets(top: 2, left: 0, bottom: 0, right: 0)
         bodyStack.translatesAutoresizingMaskIntoConstraints = false
@@ -857,22 +647,6 @@ final class QueueLineViewController: UIViewController, UIGestureRecognizerDelega
         return card
     }
 
-    private func pillCount(_ text: String, color: UIColor) -> UIView {
-        let label = UILabel()
-        label.text = text
-        label.font = .systemFont(ofSize: 12, weight: .bold)
-        label.textColor = .white
-        label.textAlignment = .center
-        label.backgroundColor = color
-        label.layer.cornerRadius = 11
-        label.clipsToBounds = true
-        label.translatesAutoresizingMaskIntoConstraints = false
-        label.widthAnchor.constraint(equalToConstant: 24).isActive = true
-        label.heightAnchor.constraint(equalToConstant: 22).isActive = true
-        label.setContentHuggingPriority(.required, for: .horizontal)
-        return label
-    }
-
     // MARK: - Card (data-driven) — one card per assembly; the primary member carries the imagery
     private func makeCard(for group: QueueLineBoardGroup) -> UIView {
         let item = group.primary
@@ -880,31 +654,16 @@ final class QueueLineViewController: UIViewController, UIGestureRecognizerDelega
         let medium = GlobalMainConstants.APP_FONT_Roboto_Medium
         let regular = GlobalMainConstants.APP_FONT_Roboto_Regular
 
-        // No border/box — flat like the Order List cell, with a single separator line at the end.
         let card = UIView()
-        card.backgroundColor = .clear
+        card.backgroundColor = Palette.card
+        card.layer.cornerRadius = 12
+        card.layer.borderWidth = 1
+        card.layer.borderColor = Palette.border.cgColor
 
         let stack = UIStackView()   // padded content
         stack.axis = .vertical
-        stack.spacing = 12
-        stack.isLayoutMarginsRelativeArrangement = true
-        stack.layoutMargins = UIEdgeInsets(top: 4, left: 0, bottom: 14, right: 0)
-
-        let bottomLine = UIView()
-        bottomLine.backgroundColor = Palette.border
-        bottomLine.heightAnchor.constraint(equalToConstant: 1).isActive = true
-
-        let outer = UIStackView(arrangedSubviews: [stack, bottomLine])
-        outer.axis = .vertical
-        outer.spacing = 0
-        outer.translatesAutoresizingMaskIntoConstraints = false
-        card.addSubview(outer)
-        NSLayoutConstraint.activate([
-            outer.topAnchor.constraint(equalTo: card.topAnchor),
-            outer.bottomAnchor.constraint(equalTo: card.bottomAnchor),
-            outer.leadingAnchor.constraint(equalTo: card.leadingAnchor),
-            outer.trailingAnchor.constraint(equalTo: card.trailingAnchor),
-        ])
+        stack.spacing = 10
+        stack.pin(to: card, insets: UIEdgeInsets(top: 10, left: 12, bottom: 12, right: 12))
 
         // 1) Header: order#  customer .......... 👍 count  (styled like the Order List page)
         // The order number opens that order's Order Details (MOBILE-QUALITY-01, item 07) —
@@ -921,14 +680,14 @@ final class QueueLineViewController: UIViewController, UIGestureRecognizerDelega
 
         var headerViews: [UIView] = [idLabel, customer, UIView()]
         if (item.urgency ?? "").lowercased() == "rush" {
-            headerViews.append(makeBadge("RUSH", bg: .redText, text: .white, bordered: false))
+            headerViews.append(LightBadge("RUSH", tone: .red))
         }
         // Local sync state (never implies the server confirmed anything).
         let productKey = item.itemOrderProductUniqueId
         if syncOverlay.isPendingStage(productKey) {
-            headerViews.append(makeBadge("Pending Sync", bg: .clear, text: Palette.amber, bordered: true))
+            headerViews.append(LightBadge("Pending Sync", tone: .amber))
         } else if syncOverlay.attentionReason(productKey) != nil {
-            headerViews.append(makeBadge("Sync Issue", bg: .clear, text: .redText, bordered: true))
+            headerViews.append(LightBadge("Sync Issue", tone: .red))
         }
 
         // In Transit (2026-09): derived from the canonical dispatch On My Way
@@ -936,19 +695,19 @@ final class QueueLineViewController: UIViewController, UIGestureRecognizerDelega
         // equipment currently traveling — disappears on trip reset/delivery.
         let isCompletedForBadges = (item.status ?? "") == "completed" || item.completed == true
         if !isCompletedForBadges, item.in_transit == true || syncOverlay.isInTransitLocally(productKey) {
-            headerViews.append(makeBadge("In Transit", bg: Palette.cyan, text: .white, bordered: false))
+            headerViews.append(LightBadge("In Transit", tone: .teal))
         }
 
         // Completed cards: no action. Show a FAST TRACK tag when flagged.
         let isCompleted = (item.status ?? "") == "completed" || item.completed == true
         if isCompleted {
             if item.is_fast_track == true {
-                headerViews.append(makeBadge("FAST TRACK", bg: Palette.amber, text: Palette.page, bordered: false))
+                headerViews.append(LightBadge("FAST TRACK", tone: .amber))
             }
         } else {
             // The ONE way to update / confirm this item from the board (Pending AND Staged):
             // Update → the main Delivery Checklist.
-            let update = QueueLineUpdateButton(fill: Palette.cyan, ink: Palette.page)
+            let update = QueueLineUpdateButton(fill: Palette.cyan, ink: .white)
             update.item = item
             update.addTarget(self, action: #selector(updateTapped(_:)), for: .touchUpInside)
             headerViews.append(update)
@@ -1008,7 +767,7 @@ final class QueueLineViewController: UIViewController, UIGestureRecognizerDelega
         let codeText = [eqName, eqId].filter { !$0.isEmpty }.joined(separator: "   ·   ")
         let code = UILabel()
         code.numberOfLines = 0
-        code.attributedText = attr(codeText, UIColor(hex: 0xC7CED8), rFont(medium, 13))
+        code.attributedText = attr(codeText, Palette.subtle, rFont(medium, 13))
 
         var machineViews: [UIView] = [name, code]
         // The machine's status and Paid / Pending side by side (MOBILE-QUALITY-01, item 08): every
@@ -1062,15 +821,12 @@ final class QueueLineViewController: UIViewController, UIGestureRecognizerDelega
         let label = status.label(unit)
         let badge: UIView
         switch status {
-        case .available:
-            badge = makeBadge(label, bg: Palette.green, text: .white, bordered: false)
-        case .rented:
-            badge = makeBadge(label, bg: Palette.blue, text: .white, bordered: false)
-        case .damaged:
-            badge = makeBadge(label, bg: Palette.red, text: .white, bordered: false)
+        case .available: badge = LightBadge(label, tone: .green)
+        case .rented: badge = LightBadge(label, tone: .blue)
+        case .damaged: badge = LightBadge(label, tone: .red)
         case .maintenance:
             let isCompleted = (item.status ?? "") == "completed" || item.completed == true
-            badge = isCompleted ? makeBadge(label, bg: .clear, text: Palette.amber, bordered: true) : maintHoldBadge(text: label, item: item)
+            badge = isCompleted ? LightBadge(label, tone: .amber) : maintHoldBadge(text: label, item: item)
         }
         badge.accessibilityIdentifier = "queueLine.status.\(item.itemOrderProductUniqueId)"
         return badge
@@ -1081,15 +837,14 @@ final class QueueLineViewController: UIViewController, UIGestureRecognizerDelega
         guard let eq = item.equipment, eq.wrong_location == true else { return nil }
         let loc = eq.location ?? ""
         let text = loc.isEmpty ? "Wrong Location" : "Wrong Location — at \(loc)"
-        return makeBadge(text, bg: .clear, text: .redText, bordered: true)
+        return LightBadge(text, tone: .red)
     }
 
     /// Paid (green outline) or Pending (amber outline) — always exactly one. A payment Kabba
     /// flagged for review reads "Pending ⚠︎" and says why to VoiceOver. Display only.
     private func paymentBadge(for item: QueueLineModel) -> UIView {
         let payment = item.paymentBadge
-        let badge = makeBadge(payment.needsReview ? "Pending ⚠︎" : payment.text, bg: .clear,
-                              text: payment.isPaid ? Palette.green : Palette.amber, bordered: true)
+        let badge = LightBadge(payment.needsReview ? "Pending ⚠︎" : payment.text, tone: payment.isPaid ? .green : .amber)
         badge.isAccessibilityElement = true
         badge.accessibilityLabel = payment.accessibilityLabel
         badge.accessibilityIdentifier = "queueLine.payment.\(item.itemOrderProductUniqueId)"
@@ -1146,11 +901,12 @@ final class QueueLineViewController: UIViewController, UIGestureRecognizerDelega
         button.item = item
         button.setTitle(text, for: .normal)
         button.setTitleColor(Palette.amber, for: .normal)
-        button.titleLabel?.font = .systemFont(ofSize: 12, weight: .semibold)
-        button.contentEdgeInsets = UIEdgeInsets(top: 5, left: 10, bottom: 5, right: 10)
-        button.layer.cornerRadius = 6
-        button.layer.borderWidth = 1
-        button.layer.borderColor = Palette.amber.withAlphaComponent(0.6).cgColor
+        button.titleLabel?.font = LightFont.font(11, .bold, maximum: LightBadge.largest)
+        button.titleLabel?.adjustsFontForContentSizeCategory = true
+        button.setContentCompressionResistancePriority(.required, for: .horizontal)
+        button.contentEdgeInsets = UIEdgeInsets(top: 4, left: 7, bottom: 4, right: 7)
+        button.layer.cornerRadius = 4
+        button.backgroundColor = LightTone.amber.background
         button.setContentHuggingPriority(.required, for: .horizontal)
         button.addTarget(self, action: #selector(maintHoldTapped(_:)), for: .touchUpInside)
         return button
@@ -1227,13 +983,6 @@ final class QueueLineViewController: UIViewController, UIGestureRecognizerDelega
         return s
     }
 
-    private func makeDivider() -> UIView {
-        let v = UIView()
-        v.backgroundColor = Palette.border
-        v.heightAnchor.constraint(equalToConstant: 1).isActive = true
-        return v
-    }
-
     private func iconRow(_ symbol: String, _ tint: UIColor, _ text: NSAttributedString) -> UIView {
         let iv = UIImageView(image: UIImage(systemName: symbol))
         iv.tintColor = tint
@@ -1275,52 +1024,6 @@ final class QueueLineViewController: UIViewController, UIGestureRecognizerDelega
     }
 
     // MARK: - Small builders
-    private func makeBadge(_ text: String, bg: UIColor, text textColor: UIColor, bordered: Bool) -> UIView {
-        let label = PaddedLabel()
-        label.text = text
-        label.font = .systemFont(ofSize: 12, weight: .semibold)
-        label.textColor = textColor
-        label.backgroundColor = bg
-        label.insets = UIEdgeInsets(top: 5, left: 10, bottom: 5, right: 10)
-        label.layer.cornerRadius = 6
-        label.clipsToBounds = true
-        if bordered {
-            label.layer.borderWidth = 1
-            label.layer.borderColor = textColor.withAlphaComponent(0.6).cgColor
-        }
-        return label
-    }
-
-    private func makeSquareBadge(_ text: String) -> UIView {
-        let label = UILabel()
-        label.text = text
-        label.font = .systemFont(ofSize: 13, weight: .bold)
-        label.textColor = .white
-        label.textAlignment = .center
-        label.backgroundColor = UIColor.white.withAlphaComponent(0.22)
-        label.layer.cornerRadius = 4
-        label.clipsToBounds = true
-        label.translatesAutoresizingMaskIntoConstraints = false
-        label.widthAnchor.constraint(equalToConstant: 22).isActive = true
-        label.heightAnchor.constraint(equalToConstant: 22).isActive = true
-        return label
-    }
-
-    private func makeCountBadge(_ text: String) -> UIView {
-        let label = UILabel()
-        label.text = text
-        label.font = .systemFont(ofSize: 12, weight: .bold)
-        label.textColor = .white
-        label.textAlignment = .center
-        label.backgroundColor = UIColor.white.withAlphaComponent(0.22)
-        label.layer.cornerRadius = 11
-        label.clipsToBounds = true
-        label.translatesAutoresizingMaskIntoConstraints = false
-        label.widthAnchor.constraint(equalToConstant: 22).isActive = true
-        label.heightAnchor.constraint(equalToConstant: 22).isActive = true
-        label.setContentHuggingPriority(.required, for: .horizontal)
-        return label
-    }
 
     private func leftAlign(_ view: UIView) -> UIView {
         let row = UIStackView(arrangedSubviews: [view, UIView()])
@@ -1329,14 +1032,6 @@ final class QueueLineViewController: UIViewController, UIGestureRecognizerDelega
         return row
     }
 
-    private func attributed(_ a: String, _ ac: UIColor, _ aw: UIFont.Weight,
-                            _ b: String, _ bc: UIColor, _ bw: UIFont.Weight, size: CGFloat) -> NSAttributedString {
-        let s = NSMutableAttributedString(string: a, attributes: [
-            .foregroundColor: ac, .font: UIFont.systemFont(ofSize: size, weight: aw)])
-        s.append(NSAttributedString(string: b, attributes: [
-            .foregroundColor: bc, .font: UIFont.systemFont(ofSize: size, weight: bw)]))
-        return s
-    }
 }
 
 // MARK: - Board assemblies (dependent-assembly model, 2026-09-14)
@@ -1417,74 +1112,4 @@ enum QueueLineBoardAssembly {
 /// Card control that remembers which item it belongs to (the tappable Maint. Hold badge).
 private final class QueueMenuButton: UIButton {
     var item: QueueLineModel?
-}
-
-/// A tappable checkbox (icon_Check / icon_unCheck) next to a truck/store icon.
-private final class CheckToggleView: UIView {
-    private let checkView = UIImageView()
-    private let tint: UIColor
-    var isChecked = true { didSet { refresh() } }
-
-    init(iconName: String, tint: UIColor) {
-        self.tint = tint
-        super.init(frame: .zero)
-
-        checkView.contentMode = .scaleAspectFit
-        checkView.translatesAutoresizingMaskIntoConstraints = false
-        checkView.widthAnchor.constraint(equalToConstant: 22).isActive = true
-        checkView.heightAnchor.constraint(equalToConstant: 22).isActive = true
-
-        let icon = UIImageView(image: UIImage(named: iconName)?.withRenderingMode(.alwaysTemplate))
-        icon.tintColor = tint
-        icon.contentMode = .scaleAspectFit
-        icon.translatesAutoresizingMaskIntoConstraints = false
-        icon.widthAnchor.constraint(equalToConstant: 28).isActive = true
-        icon.heightAnchor.constraint(equalToConstant: 24).isActive = true
-
-        let stack = UIStackView(arrangedSubviews: [checkView, icon])
-        stack.axis = .horizontal
-        stack.spacing = 4
-        stack.alignment = .center
-        stack.isUserInteractionEnabled = false
-        stack.translatesAutoresizingMaskIntoConstraints = false
-        addSubview(stack)
-        NSLayoutConstraint.activate([
-            stack.topAnchor.constraint(equalTo: topAnchor),
-            stack.bottomAnchor.constraint(equalTo: bottomAnchor),
-            stack.leadingAnchor.constraint(equalTo: leadingAnchor),
-            stack.trailingAnchor.constraint(equalTo: trailingAnchor),
-        ])
-
-        addGestureRecognizer(UITapGestureRecognizer(target: self, action: #selector(toggle)))
-        refresh()
-    }
-    required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
-
-    @objc private func toggle() { isChecked.toggle() }
-
-    private func refresh() {
-        checkView.image = UIImage(named: isChecked ? "icon_Check" : "icon_unCheck")?
-            .withRenderingMode(.alwaysTemplate)
-        checkView.tintColor = tint
-    }
-}
-
-/// Label with configurable content insets (used for chips / bars / badges).
-private final class PaddedLabel: UILabel {
-    var insets = UIEdgeInsets.zero
-    override func drawText(in rect: CGRect) { super.drawText(in: rect.inset(by: insets)) }
-    override var intrinsicContentSize: CGSize {
-        let s = super.intrinsicContentSize
-        return CGSize(width: s.width + insets.left + insets.right,
-                      height: s.height + insets.top + insets.bottom)
-    }
-}
-
-private extension UIColor {
-    convenience init(hex: UInt32) {
-        self.init(red: CGFloat((hex >> 16) & 0xFF) / 255.0,
-                  green: CGFloat((hex >> 8) & 0xFF) / 255.0,
-                  blue: CGFloat(hex & 0xFF) / 255.0,
-                  alpha: 1.0)
-    }
 }

@@ -124,7 +124,7 @@ final class EquipmentAuditInvestigationViewController: UIViewController, UIGestu
 
     private func card(_ title: String?, _ views: [UIView], border: UIColor = EquipmentAuditRowCell.Palette.border, id: String? = nil) -> UIView {
         let card = UIView()
-        card.backgroundColor = UIColor(red: 0x14 / 255.0, green: 0x1C / 255.0, blue: 0x26 / 255.0, alpha: 1)
+        card.backgroundColor = LightTheme.card
         card.layer.cornerRadius = 12
         card.layer.borderWidth = 1
         card.layer.borderColor = border.cgColor
@@ -261,7 +261,7 @@ final class EquipmentAuditInvestigationViewController: UIViewController, UIGestu
                 })
             }
             if i.can.reassign {
-                stack.addArrangedSubview(button("Reassign", color: UIColor(red: 0x4B / 255.0, green: 0x55 / 255.0, blue: 0x63 / 255.0, alpha: 1),
+                stack.addArrangedSubview(button("Reassign", color: LightTheme.secondaryText,
                                                 id: "equipmentAudit.investigation.reassign") { [weak self] in
                     self?.open { audit, inv in EquipmentAuditFormViewController.reassign(audit: audit, investigation: inv, api: self?.api ?? .shared) }
                 })

@@ -75,7 +75,7 @@ class SettingViewController: UIViewController, UIGestureRecognizerDelegate, Navi
         //SET FONT
         if let objUser = UserDefaults.standard.user{
             self.lblName.configureLable(textColor: .secondary, fontName: GlobalMainConstants.APP_FONT_Roboto_Bold, fontSize: 22.0, text: objUser.full_name ?? "")
-            self.lblEmail.configureLable(textColor: .gray.withAlphaComponent(0.8), fontName: GlobalMainConstants.APP_FONT_Roboto_Regular, fontSize: 14.0, text: objUser.email ?? "")
+            self.lblEmail.configureLable(textColor: LightTheme.secondaryText, fontName: GlobalMainConstants.APP_FONT_Roboto_Regular, fontSize: 14.0, text: objUser.email ?? "")
         }
         
 //        self.txtEmail.configureText(bgColour: .clear, textColor: .primary, fontName: GlobalMainConstants.APP_FONT_Roboto_Regular, fontSize: 14.0, text: "", placeholder: "Enter email")
@@ -104,7 +104,7 @@ class SettingViewController: UIViewController, UIGestureRecognizerDelegate, Navi
         let bold = GlobalMainConstants.APP_FONT_Roboto_Bold
         let regular = GlobalMainConstants.APP_FONT_Roboto_Regular
         let cyan = UIColor.secondary
-        let grayValue = UIColor.gray.withAlphaComponent(0.9)
+        let grayValue = LightTheme.secondaryText
 
         // "Label:  value" — cyan label + gray value.
         func keyValue(_ label: String, _ value: String) -> UILabel {
@@ -304,7 +304,7 @@ final class ReleaseArchiveViewController: UIViewController {
         view.backgroundColor = UIColor.black.withAlphaComponent(0.6)
 
         let cyan = UIColor.secondary
-        let grayValue = UIColor.gray.withAlphaComponent(0.9)
+        let grayValue = LightTheme.secondaryText
 
         // Card
         let card = UIView()

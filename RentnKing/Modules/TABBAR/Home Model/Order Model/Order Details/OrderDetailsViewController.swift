@@ -137,7 +137,6 @@ class OrderDetailsViewController: UIViewController, UIGestureRecognizerDelegate 
     var objOrderData : OrdersListModel!
     var strProductID : String = ""
     var deliveryType : String = "Delivery"
-    var isBillingView : Bool = false
     var strComplateDelivery : String = ""
     /// The leg the Dispatch row is completing (set by DriverChecklistViewController).
     /// nil → derived from the feed, for screens that never carry a dispatch row.
@@ -161,13 +160,6 @@ class OrderDetailsViewController: UIViewController, UIGestureRecognizerDelegate 
     /// Next Stop test seam: the post-completion success animation.
     /// nil (production) runs the real full-screen overlay.
     var presentSuccessOverlay: ((@escaping () -> Void) -> Void)?
-
-    /// The mission bar (spec §10 / §11): the trip status, the locked unit and Review
-    /// Assembly — shown only when this screen is the customer-site hub of a Delivery mission.
-    let missionBar = UIStackView()
-    let missionStatusLabel = UILabel()
-    let reviewAssemblyButton = UIButton(type: .system)
-    private var missionBarInstalled = false
 
     override func viewDidLoad() {
         super.viewDidLoad()
@@ -244,7 +236,7 @@ class OrderDetailsViewController: UIViewController, UIGestureRecognizerDelegate 
     
     func updateNavigationbar(){
         //SET NAVIGATION BAR
-        setNavigationBarFor(controller: self, title: "\(strOrderID)", isTransperent: true, hideShadowImage: true, leftIcon: "icon_back", rightIcon: "+View Billing", isDetailsScree: true) {
+        setNavigationBarFor(controller: self, title: "\(strOrderID)", isTransperent: true, hideShadowImage: true, leftIcon: "icon_back", rightIcon: "", isDetailsScree: true, leftActionHandler: {
             
             // The Orders list hears about the order in didMove(toParent:), whichever way this
             // screen leaves (Back here, a swipe, or a flow popping past it).
@@ -270,18 +262,7 @@ class OrderDetailsViewController: UIViewController, UIGestureRecognizerDelegate 
                 }
             }
             
-        } rightActionHandler: {
-            guard self.objOrderData != nil else { return } // nothing loaded yet (Dispatch offline Phase 4)
-            if self.isBillingView{
-                self.isBillingView = false
-            }
-            else{
-                self.isBillingView = true
-            }
-            
-            self.updateBillingView()
-           
-        }
+        })
     }
     
     @objc func startUploadData(){
@@ -293,21 +274,14 @@ class OrderDetailsViewController: UIViewController, UIGestureRecognizerDelegate 
         self.con_Upload.constant = 0
     }
     
-    func updateBillingView(){
-        self.viewBilling.isHidden = !self.isBillingView
-        self.lblDeliveryEmail.isHidden = !self.isBillingView
-        
+    /// The head is as high as its content. The billing address stays out of sight: its button
+    /// is gone from this screen (1.0.34), the office has it on the order.
+    func refreshHeader(){
+        self.viewBilling.isHidden = true
+        self.lblDeliveryEmail.isHidden = true
         self.lblDeliveryEmail.text = ""
-        if self.isBillingView{
-            if self.objOrderData.objDeliveryAddress != nil{
-                if let objAddress = self.objOrderData.objDeliveryAddress{
-                    self.lblDeliveryEmail.configureLable(textColor: .primary, fontName: GlobalMainConstants.APP_FONT_Roboto_Regular, fontSize: 14, text: "\(objAddress.email ?? "")")
-                    self.lblDeliveryEmail.alpha = 0.7
-                }
-            }
-        }
-        
-        
+        self.dressCards()
+
         //SET HEADER
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
             //SET TABLE HEADER
@@ -339,7 +313,6 @@ class OrderDetailsViewController: UIViewController, UIGestureRecognizerDelegate 
         self.acknowledgeNotifications()
         self.setFooter()
         self.updateNavigationbar()
-        self.setupMissionBar()
         
         //SET DETAILS
         if self.objOrderData != nil{
@@ -435,8 +408,19 @@ class OrderDetailsViewController: UIViewController, UIGestureRecognizerDelegate 
         }
 
         //SET HEADER
-        self.updateBillingView()
+        self.refreshHeader()
 
+    }
+
+    /// Delivery information, instructions and amounts each on a card of their own.
+    private var isDressed = false
+    private func dressCards() {
+        guard !isDressed, let head = self.tblView.tableHeaderView, let foot = self.tblView.tableFooterView,
+              let amounts = self.lblSubAmount.superview?.superview, let payment = self.lblPayment.superview else { return }
+        isDressed = true
+        head.lightCard(from: self.viewDelivery, to: self.viewDelivery, above: 6, below: 12)
+        head.lightCard(from: self.viewAddNoteBtn, to: self.objNoteView, above: 6, below: 8)
+        foot.lightCard(from: amounts, to: payment, above: 12, below: 10)
     }
     
     
@@ -548,18 +532,11 @@ class OrderDetailsViewController: UIViewController, UIGestureRecognizerDelegate 
             self.lblTotlaPrice.textAlignment = .right
             
             self.lblPayment.configureLable(textColor: .primary, fontName: GlobalMainConstants.APP_FONT_Roboto_Regular, fontSize: 16.0, text: str.paymentStatus)
-            self.lblPaymentType.configureLable(textColor: .background, fontName: GlobalMainConstants.APP_FONT_Roboto_Bold, fontSize: 16.0, text: self.objOrderData.payment_status ?? "")
-            
-            //SET PAYMENT TYPE
-            self.viewPaymentType.backgroundColor = .secondary
+            let payment = LightTone.payment(self.objOrderData.payment_status ?? "")
+            self.lblPaymentType.configureLable(textColor: payment.foreground, fontName: GlobalMainConstants.APP_FONT_Roboto_Bold, fontSize: 14.0, text: self.objOrderData.payment_status ?? "")
+            self.viewPaymentType.backgroundColor = payment.background
+            self.viewPaymentType.isHidden = (self.objOrderData.payment_status ?? "").isEmpty
             self.viewPaymentType.viewCorneRadius(radius: 5.0, isRound: false)
-            if self.objOrderData.payment_status?.lowercased() == "pending"{
-                self.viewPaymentType.backgroundColor = .secondaryText
-            }
-            else if self.objOrderData.payment_status?.lowercased() == "failed"{
-                self.lblPaymentType.textColor = .primary
-                self.viewPaymentType.backgroundColor = .redText
-            }
             
             //SET OTHER BUTTONS
             self.lblLicense.configureLable(textColor: .secondary, fontName: GlobalMainConstants.APP_FONT_Roboto_Bold, fontSize: 16, text: str.strLinces)
@@ -573,10 +550,10 @@ class OrderDetailsViewController: UIViewController, UIGestureRecognizerDelegate 
 
             self.lblPhotVideoDeli.configureLable(textColor: .secondary, fontName: GlobalMainConstants.APP_FONT_Roboto_Bold, fontSize: 16, text: str.strPhotoAndVideoDeli)
             self.lblPhotVideoRet.configureLable(textColor: .secondary, fontName: GlobalMainConstants.APP_FONT_Roboto_Bold, fontSize: 16, text: str.strPhotoAndVideoRec)
-            self.lblComplateDeliver.configureLable(textColor: .primary, fontName: GlobalMainConstants.APP_FONT_Roboto_Bold, fontSize: 16, text: self.strComplateDelivery)
+            self.lblComplateDeliver.configureLable(textColor: .white, fontName: GlobalMainConstants.APP_FONT_Roboto_Bold, fontSize: 16, text: self.strComplateDelivery)
 
             //CHECK AND SET VIEW
-            self.viewLicense.backgroundColor = .clear
+            self.viewLicense.backgroundColor = LightTheme.card
             self.viewLicense.viewBorderCorneRadius(radius: 10, borderColour: .secondary)
             imgColor(imgColor: self.imgLicense, colorHex: .secondary)
             
@@ -593,13 +570,13 @@ class OrderDetailsViewController: UIViewController, UIGestureRecognizerDelegate 
             
             
             //T&C
-            self.viewTermsAndCondition.backgroundColor = .clear
+            self.viewTermsAndCondition.backgroundColor = LightTheme.card
             self.viewTermsAndCondition.viewBorderCorneRadius(radius: 10, borderColour: .secondary)
             self.lblTermsAndCondition.textColor = .secondary
             if self.objOrderData.terms_status == "Exempt"{
-                self.viewTermsAndCondition.backgroundColor = .clear
-                self.viewTermsAndCondition.viewBorderCorneRadius(radius: 10, borderColour: .lightGray)
-                self.lblTermsAndCondition.textColor =  .lightGray
+                self.viewTermsAndCondition.backgroundColor = LightTheme.disabledBackground
+                self.viewTermsAndCondition.viewBorderCorneRadius(radius: 10, borderColour: LightTheme.disabledBorder)
+                self.lblTermsAndCondition.textColor =  LightTheme.disabledText
             }
             else if deliveryDecision.status(.termsAndConditions)?.isSatisfied == true {
                 self.lblTermsAndCondition.textColor = .background
@@ -608,7 +585,7 @@ class OrderDetailsViewController: UIViewController, UIGestureRecognizerDelegate 
             
             
             //PHOT/VIDEO DELIVERY
-            self.viewPhotVideoDeli.backgroundColor = .clear
+            self.viewPhotVideoDeli.backgroundColor = LightTheme.card
             self.viewPhotVideoDeli.viewBorderCorneRadius(radius: 10, borderColour: .secondary)
             imgColor(imgColor: self.imgPhotVideoDeli, colorHex: .secondary)
             
@@ -619,7 +596,7 @@ class OrderDetailsViewController: UIViewController, UIGestureRecognizerDelegate 
             }
                       
             //PHOT/VIDEO RETURN
-            self.viewPhotVideoRet.backgroundColor = .clear
+            self.viewPhotVideoRet.backgroundColor = LightTheme.card
             self.viewPhotVideoRet.viewBorderCorneRadius(radius: 10, borderColour: .secondary)
             imgColor(imgColor: self.imgPhotVideoRet, colorHex: .secondary)
 
@@ -630,11 +607,11 @@ class OrderDetailsViewController: UIViewController, UIGestureRecognizerDelegate 
             }
             
             //CHECKLIST
-            self.viewCheckListDeliv.backgroundColor = .clear
+            self.viewCheckListDeliv.backgroundColor = LightTheme.card
             self.viewCheckListDeliv.viewBorderCorneRadius(radius: 10, borderColour: .secondary)
             self.viewCheckListDeliv.viewBorderCorneRadius(borderColour: .secondary , size: 1)
 
-            self.viewCheckListRet.backgroundColor = .clear
+            self.viewCheckListRet.backgroundColor = LightTheme.card
             self.viewCheckListRet.viewBorderCorneRadius(radius: 10, borderColour: .secondary)
             self.viewCheckListRet.viewBorderCorneRadius(borderColour: .secondary, size: 1)
 
@@ -669,17 +646,15 @@ class OrderDetailsViewController: UIViewController, UIGestureRecognizerDelegate 
       
             
             if deliveryDecision.status(.deliveryChecklist)?.isSatisfied != true {
-                self.lblCheckListRet.textColor = .lightGray
-                imgColor(imgColor: self.imgCheckListRet, colorHex: .lightGray)
-                self.viewCheckListRet.backgroundColor = .clear
-                self.viewCheckListRet.viewBorderCorneRadius(borderColour: .lightGray, size: 1)
+                self.lblCheckListRet.textColor = LightTheme.disabledText
+                imgColor(imgColor: self.imgCheckListRet, colorHex: LightTheme.disabledText)
+                self.viewCheckListRet.backgroundColor = LightTheme.disabledBackground
+                self.viewCheckListRet.viewBorderCorneRadius(borderColour: LightTheme.disabledBorder, size: 1)
             }
             
             
-            //CHECKLIST — delivery → green, return → amber (same as dispatch buttons)
-            let isReturn = self.objOrderData?.arrProduct.contains(where: { $0.is_delivered ?? false }) ?? false
-//            self.viewComplateDeliver.backgroundColor = isReturn ? .secondaryText : UIColor(red: 0.404, green: 0.792, blue: 0.404, alpha: 1.0)
-            self.viewComplateDeliver.backgroundColor = hexStringToUIColor(hex: "128A4C")
+            // Finishing the job is green, on both legs.
+            self.viewComplateDeliver.backgroundColor = LightTheme.confirm
             self.viewComplateDeliver.viewCorneRadius(radius: 10, isRound: false)
         
             //SET HEADER
@@ -881,108 +856,9 @@ extension OrderDetailsViewController {
         return ids
     }
 
-    /// The mission bar under the navigation bar: "Delivery Arrived · Skid Steer 7 · #TAG" and
-    /// Review Assembly (read-only after departure, §11). Built once; shown for a Delivery
-    /// mission only.
-    private func setupMissionBar() {
-        if !missionBarInstalled {
-            missionBarInstalled = true
-            missionBar.axis = .horizontal
-            missionBar.alignment = .center
-            missionBar.spacing = 12
-            missionBar.isLayoutMarginsRelativeArrangement = true
-            missionBar.layoutMargins = UIEdgeInsets(top: 8, left: 16, bottom: 8, right: 16)
-            missionBar.backgroundColor = .background
-            missionBar.translatesAutoresizingMaskIntoConstraints = false
-            missionBar.accessibilityIdentifier = "orderDetails.mission"
-
-            missionStatusLabel.font = UIFont(name: GlobalMainConstants.APP_FONT_Roboto_Medium, size: 14) ?? .systemFont(ofSize: 14, weight: .medium)
-            missionStatusLabel.textColor = .primary
-            missionStatusLabel.numberOfLines = 2
-            missionStatusLabel.adjustsFontSizeToFitWidth = true
-            missionStatusLabel.minimumScaleFactor = 0.8
-            missionStatusLabel.accessibilityIdentifier = "orderDetails.mission.status"
-            missionBar.addArrangedSubview(missionStatusLabel)
-
-            reviewAssemblyButton.setTitle("Review Assembly", for: .normal)
-            reviewAssemblyButton.titleLabel?.font = UIFont(name: GlobalMainConstants.APP_FONT_Roboto_Medium, size: 13) ?? .systemFont(ofSize: 13, weight: .medium)
-            reviewAssemblyButton.setTitleColor(.secondary, for: .normal)
-            reviewAssemblyButton.layer.borderWidth = 1
-            reviewAssemblyButton.layer.borderColor = UIColor.secondary.cgColor
-            reviewAssemblyButton.layer.cornerRadius = 8
-            reviewAssemblyButton.contentEdgeInsets = UIEdgeInsets(top: 6, left: 12, bottom: 6, right: 12)
-            reviewAssemblyButton.setContentCompressionResistancePriority(.required, for: .horizontal)
-            reviewAssemblyButton.accessibilityIdentifier = "orderDetails.mission.reviewAssembly"
-            reviewAssemblyButton.addTarget(self, action: #selector(reviewAssemblyTapped), for: .touchUpInside)
-            missionBar.addArrangedSubview(reviewAssemblyButton)
-
-            self.view.addSubview(missionBar)
-            NSLayoutConstraint.activate([
-                missionBar.topAnchor.constraint(equalTo: self.view.safeAreaLayoutGuide.topAnchor),
-                missionBar.leadingAnchor.constraint(equalTo: self.view.leadingAnchor),
-                missionBar.trailingAnchor.constraint(equalTo: self.view.trailingAnchor),
-            ])
-        }
-        self.updateMissionBar()
-    }
-
-    func updateMissionBar() {
-        guard let stage = self.missionStage, self.completionLeg?.isDelivery == true else {
-            missionBar.isHidden = true
-            return
-        }
-        missionBar.isHidden = false
-        let status: String
-        switch stage {
-        case .arrived: status = "Delivery Arrived"
-        case .onMyWay: status = "Delivery On My Way"
-        case .delivered: status = "Delivery Complete"
-        case .assemblyReview, .driverChecklist: status = "Delivery"
-        }
-        let unit = self.missionUnitLine()
-        missionStatusLabel.text = unit.isEmpty ? status : "\(status) · \(unit)"
-        reviewAssemblyButton.isHidden = stage == .delivered
-    }
-
-    /// "Name · #TAG" of the mission's effective unit — a switch this phone made first.
-    private func missionUnitLine() -> String {
-        if let pending = QueueLineLocalOverlay.from(self.operationsSnapshot()).pendingEquipment(for: self.strProductID) {
-            return EquipmentIdentity.line(name: pending.name, displayId: pending.displayId)
-        }
-        let machine = self.objOrderData?.arrProduct.first { $0.unique_id == self.strProductID }?.objMachine
-        return EquipmentIdentity.line(name: machine?.equipment_name, displayId: machine?.equipment_id)
-    }
-
-    /// Review Assembly from Main Order (§11): the same review, driver origin, a revisit —
-    /// read-only once the phone is effectively On My Way / Arrived.
-    @objc func reviewAssemblyTapped() {
-        guard let stage = self.missionStage else { return }
-        ChecklistEntry.openAssemblyReview(on: self.navigationController,
-                                          orderUniqueId: self.strOrderUniqueId,
-                                          orderNumber: self.objOrderData?.order_number ?? self.strOrderID,
-                                          focusOrderProductUniqueId: self.strProductID,
-                                          origin: ChecklistEntry.Origin(kind: .driver(orderProductUniqueId: self.strProductID,
-                                                                                      enteredFrom: stage, isRevisit: true),
-                                                                        selectIndex: self.selectIndex,
-                                                                        fromCheckListScreen: self.fromCheckListScreen,
-                                                                        missionServerTrip: self.missionServerTrip,
-                                                                        missionServerObservedAt: self.missionServerObservedAt))
-    }
-
-    override func viewDidLayoutSubviews() {
-        super.viewDidLayoutSubviews()
-        // The mission bar sits over the table's top edge: keep the content beneath it.
-        let inset = missionBar.isHidden || !missionBarInstalled ? 0 : missionBar.frame.height
-        if self.tblView.contentInset.top != inset {
-            self.tblView.contentInset.top = inset
-            self.tblView.verticalScrollIndicatorInsets.top = inset
-        }
-    }
-
     @objc func syncQueueDidChange() {
         guard self.objOrderData != nil, self.isViewLoaded else { return }
         self.setFooter()
-        if missionBarInstalled { self.updateMissionBar() }
     }
 
     /// A driver's license saved on this phone for THIS order just reached Kabba: refresh the
@@ -1324,11 +1200,11 @@ extension OrderDetailsViewController: MFMessageComposeViewControllerDelegate, Pa
             .first(where: { $0.isKeyWindow })
         let hostView: UIView = keyWindow ?? self.view.window ?? self.view
 
-        let accent = UIColor.secondaryView ?? UIColor(red: 0.933, green: 0.541, blue: 0.247, alpha: 1)
+        let accent = LightTheme.confirm
 
         let overlay = UIView(frame: hostView.bounds)
         overlay.autoresizingMask = [.flexibleWidth, .flexibleHeight]
-        overlay.backgroundColor = .black
+        overlay.backgroundColor = LightTheme.page
 
         // Animated checkmark container (drawn with Core Animation – no GIF/asset needed)
         let checkSize: CGFloat = 120
@@ -1365,7 +1241,7 @@ extension OrderDetailsViewController: MFMessageComposeViewControllerDelegate, Pa
         checkPath.addLine(to: CGPoint(x: checkSize * 0.72, y: checkSize * 0.37))
         let checkLayer = CAShapeLayer()
         checkLayer.path = checkPath.cgPath
-        checkLayer.strokeColor = UIColor.white.cgColor
+        checkLayer.strokeColor = accent.cgColor
         checkLayer.fillColor = UIColor.clear.cgColor
         checkLayer.lineWidth = 7
         checkLayer.lineCap = .round
@@ -1385,7 +1261,7 @@ extension OrderDetailsViewController: MFMessageComposeViewControllerDelegate, Pa
 
         let lblMsg = UILabel()
         lblMsg.text = "Your order is 100% completed successfully"
-        lblMsg.textColor = .white
+        lblMsg.textColor = LightTheme.text
         lblMsg.font = SetTheFont(fontName: GlobalMainConstants.APP_FONT_Roboto_Bold, size: 20.0)
         lblMsg.textAlignment = .center
         lblMsg.numberOfLines = 0
@@ -1406,7 +1282,7 @@ extension OrderDetailsViewController: MFMessageComposeViewControllerDelegate, Pa
 
         hostView.addSubview(overlay)
 
-        // Fade the black background in, then run the layered success animation
+        // Fade the background in, then run the layered success animation
         overlay.alpha = 0
         checkContainer.alpha = 0
         checkContainer.transform = CGAffineTransform(scaleX: 0.4, y: 0.4)
@@ -1566,7 +1442,7 @@ extension OrderDetailsViewController: MFMessageComposeViewControllerDelegate, Pa
             // Driver Delivery Process Flow (2026-09-27, §10.2): once the truck has left,
             // CheckList Deliv opens the equipment checklist ITSELF, focused on the
             // mission line with the locked unit — never the Assembly Review (RC6).
-            // The review stays available separately, read-only (the mission bar).
+            // The review stays available on the Driver Checklist, read-only once the truck left.
             let product = self.objOrderData.arrProduct.first { $0.unique_id == self.strProductID }
             CustomerSiteNavigation.goToChecklist(on: self.navigationController) {
                 CustomerSiteNavigation.makeFocusedChecklist(orderUniqueId: self.strOrderUniqueId,
@@ -1654,6 +1530,7 @@ extension OrderDetailsViewController : UITableViewDelegate, UITableViewDataSourc
         if let cell = tableView.dequeueReusableCell(withIdentifier: "CartListCell") as? CartListCell{
             cell.backgroundColor = UIColor.clear
             cell.viewLine.backgroundColor = .clear
+            cell.lightCard(insets: UIEdgeInsets(top: 5, left: 12, bottom: 5, right: 12))
             
             if isLoading {
                 self.orderDetailsPlaceholderMarker.register(cell.getAnimableSubviews())
@@ -1665,7 +1542,6 @@ extension OrderDetailsViewController : UITableViewDelegate, UITableViewDataSourc
             
 
             //SET IMAG
-            cell.viewLine.backgroundColor = .lightGray
             cell.con_imgHeight.constant = manageWidth(size: 70)
             cell.imgProduct.viewCorneRadius(radius: 5, isRound: false)
             cell.imgProduct.backgroundColor = .white
@@ -1706,6 +1582,7 @@ extension OrderDetailsViewController : UITableViewDelegate, UITableViewDataSourc
             //CHECK DISTANCES
             cell.objDistances.isHidden = true
             cell.lblDistancesPrice.text = ""
+            cell.lblDistancesValues.text = ""
             var strDistancesValue : String = ""
             if objDetails.objProductData?.distance_type ?? "" != "" && objDetails.objProductData?.distance_range ?? "" != ""{
                 cell.objDistances.isHidden = false
@@ -1765,69 +1642,15 @@ extension OrderDetailsViewController : UITableViewDelegate, UITableViewDataSourc
             }
 
             cell.lblOptionsValues.configureLable(textColor: .primaryView, fontName: GlobalMainConstants.APP_FONT_Roboto_Medium, fontSize: 14.0, text: strValues)
+            // A line without words takes no room.
+            cell.lblDistancesValues.isHidden = strDistancesValue.isEmpty
+            cell.lblOptionsValues.isHidden = strValues.isEmpty
        
-            //CHECK STORE ADDRESS
-            if objDetails.objProductData?.delivery_transport_mode == "Truck"{
-                cell.imgDelivery.image = UIImage(named: "icon_delivery_pending")
-            }
-            else{
-                cell.imgDelivery.image = UIImage(named: "icon_store")
-            }
-            
-            if objDetails.objProductData?.pickup_transport_mode == "Truck"{
-                cell.imgPickup.image = UIImage(named: "icon_delivery_pending")
-            }
-            else{
-                cell.imgPickup.image = UIImage(named: "icon_store")
-            }
-           
-            imgColor(imgColor: cell.imgDelivery, colorHex: .secondary)
-            imgColor(imgColor: cell.imgPickup, colorHex: .secondary)
-
-            
-            //SET DELIVERY
-            let linkTextDeliveryWithColor : String = "Delivery From :"
-            var locationDelivery : String = "Pending"
-            if let objDelivery = objDetails.delivery_store, let name = objDelivery.name{
-                locationDelivery = name
-            }
-            
-            var deliveryDate : String = ""
-            if let strDeliveryDate = objDetails.objProductData?.delivery_date{
-                deliveryDate = strDeliveryDate
-            }
-            let textDelivery = "\(linkTextDeliveryWithColor) \(locationDelivery)  |  \(deliveryDate)"
-            
-            let rangeDelivery = (textDelivery as NSString).range(of: linkTextDeliveryWithColor)
-            let attributedStringDelivery = NSMutableAttributedString(string:textDelivery)
-            attributedStringDelivery.addAttribute(NSAttributedString.Key.foregroundColor, value: UIColor.secondary , range: rangeDelivery)
-            cell.lblDelivery.configureLable(textColor: .primaryView, fontName: GlobalMainConstants.APP_FONT_Roboto_Medium, fontSize: 16.0, text: "")
-            cell.lblDelivery.attributedText = attributedStringDelivery
-
-            
-            //SET RETURN
-            let linkTextPickupWithColor : String = "Return To :"
-            var locationPickup : String = "Pending"
-            if let objReturn = objDetails.pickup_store, let name = objReturn.name{
-                locationPickup = name
-            }
-            
-            var pickupDate : String = ""
-            if let strPickupDate = objDetails.objProductData?.pickup_date{
-                pickupDate = strPickupDate
-            }
-
-            let textPickup = "\(linkTextPickupWithColor) \(locationPickup)  |  \(pickupDate)"
-
-            let rangeReturn = (textPickup as NSString).range(of: linkTextPickupWithColor)
-            let attributedStringReturn = NSMutableAttributedString(string:textPickup)
-            attributedStringReturn.addAttribute(NSAttributedString.Key.foregroundColor, value: UIColor.secondary , range: rangeReturn)
-            cell.lblPickup.configureLable(textColor: .primaryView, fontName: GlobalMainConstants.APP_FONT_Roboto_Medium, fontSize: 16.0, text: "")
-            cell.lblPickup.attributedText = attributedStringReturn
-
-            
-            
-
+            // Each leg by itself: our truck, or the customer at the store.
+            cell.showLeg(isDelivery: true, byTruck: objDetails.legByTruck(isDelivery: true),
+                         store: objDetails.delivery_store?.name, date: objDetails.legDate(isDelivery: true))
+            cell.showLeg(isDelivery: false, byTruck: objDetails.legByTruck(isDelivery: false),
+                         store: objDetails.pickup_store?.name, date: objDetails.legDate(isDelivery: false))
 
             return cell
         }
