@@ -15,9 +15,9 @@
 - [x] `PHONE_TEST_1.0.34.md` passed on a real iPhone (2026-12-20: Wi-Fi, mobile data, photo library). Part 0 (videos stored whole and played to the end) must pass: no submission while the video defect is open.
 - [x] The Apple account in Xcode works again (Gary signed in on 2026-12-20 evening; the store export is signed "Apple Distribution").
 - [x] #14 to #19 are merged into `release/1.0.34-1022` (#18 and #19 on 2026-12-20; #14 to #17 earlier, their pull requests closed with the merge commits).
-- [ ] The archived commit is tagged `v1.0.34-1022`.
-- [ ] Preflight, core tests and hosted tests pass on that commit; new archive from it.
-- [ ] The exported app has `aps-environment` = production and `get-task-allow` = false, and contains no test sign-in code.
+- [x] The archived commit 0aec218 is tagged `v1.0.34-1022`.
+- [x] Preflight, core tests (980, 0 failures) and hosted tests (452, 0 failures) pass on that commit; new archive from it, stamped 0aec218f724e.
+- [x] The exported app has `aps-environment` = production and `get-task-allow` = false, is signed "Apple Distribution", and contains no test sign-in code. Uploaded 2026-12-20 19:26 CST.
 - [ ] The sign-in Apple's reviewers use still works.
 - [ ] Rent 'n King's Dispatch shows dates month first (12/20/2026). If it shows 20/12/2026, Kabba's `DATE_FORMAT` must be set to `m/d/Y` on that installation (a server setting, with Gary's yes); the app shows the date Kabba sends.
 
