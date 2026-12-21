@@ -18,6 +18,9 @@
 - [x] The archived commit 0aec218 is tagged `v1.0.34-1022`.
 - [x] Preflight, core tests (980, 0 failures) and hosted tests (452, 0 failures) pass on that commit; new archive from it, stamped 0aec218f724e.
 - [x] The exported app has `aps-environment` = production and `get-task-allow` = false, is signed "Apple Distribution", and contains no test sign-in code. Uploaded 2026-12-20 19:26 CST.
+- [x] Build 1023 (privacy file corrected, ad personalization off), commit 9b3197f, tag `v1.0.34-1023`, branch `release/1.0.34-1023`: preflight passed; core tests 980, 0 failures; hosted tests 452, 0 failures (one test skipped at first because the walks had left a signed-in user on that simulator; run again on a signed-out simulator: passed); archive stamped 9b3197fa27e9; signed export "Apple Distribution", `aps-environment` = production, `get-task-allow` = false, no test sign-in code.
+- [x] Works with Rent 'n King's server as it is, without #520 (2026-12-20): the five light-design walks (delivery with the call, departure and arrival, return, Queue Line / Schedule / Orders, customers, suppliers, Rental Ready, audit, settings) passed against a test copy of production's commit 36cbf679e with Damage Management off; the server logged no errors.
+- [ ] Build 1023 uploaded. First try 2026-12-20 20:01 CST: Xcode had no Apple account any more ("Failed to Use Accounts", then "No Accounts"); nothing was sent.
 - [ ] The sign-in Apple's reviewers use still works.
 - [ ] Rent 'n King's Dispatch shows dates month first (12/20/2026). If it shows 20/12/2026, Kabba's `DATE_FORMAT` must be set to `m/d/Y` on that installation (a server setting, with Gary's yes); the app shows the date Kabba sends.
 
