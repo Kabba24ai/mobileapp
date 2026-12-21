@@ -26,6 +26,7 @@
 - [ ] ~~Build 1023 uploaded.~~ Not uploaded, superseded by 1024 (Gary, 2026-12-21). First try 2026-12-20 20:01 CST: Xcode had no Apple account. When Gary signed in again, the watcher started an upload at 01:52 CST on 2026-12-21. It was stopped at Gary's instruction at 01:53, while it waited for App Store Connect's analysis of the package, before the upload itself. If App Store Connect lists a 1023 anyway, leave it unused.
 - [x] The KABBA.AI privacy policy is published at `https://kabba.ai/privacy-policy` ("Last updated: 12/21/2026"); Gary confirmed it on 2026-12-21. It opens in a browser without signing in, and its "KABBA.AI Mobile App" section covers every type in the App Privacy table, Firebase, no advertising or tracking, retention, deletion requests and withdrawing consent (checked against the table below, 2026-12-21).
 - [x] ~~Privacy policy section 11 on rentnking.com.~~ Abandoned (Gary, 2026-12-21): the app's policy is `https://kabba.ai/privacy-policy`. The Rent 'n King policy is unchanged; the gateway proposals `a0a73f5b…` and `05e0fdd8…` were never authorized or run.
+- [x] Kabba #520 live on Rent 'n King (2026-12-21 14:35 UTC, main 045b44a46): released after a normal driver sync that morning; tested first on top of production's code (2,103 server tests, 0 failures); deploy ran no migrations; financial baseline and the four other read-only checks unchanged; Damage Management still off.
 - [ ] Firebase console: Google signals off; no Google Ads, AdMob or other ad network links; every Analytics data-sharing setting off (Gary; the policy's promise that service providers protect the data relies on the last one).
 - [ ] App Privacy entered in App Store Connect as in the table below (Gary).
 - [ ] The sign-in Apple's reviewers use still works.
@@ -91,7 +92,7 @@ The wording prepared for rentnking.com (section 11 in `privacy/add-app-section-t
 
 ## App Store Connect, in order (Gary)
 1. **App Privacy:** enter the table above (every type linked, none used for tracking) and publish it. Set the **Privacy Policy URL** to `https://kabba.ai/privacy-policy` (App Privacy › Privacy Policy, Edit).
-2. **Version 1.0.34 › What's New:** paste the text from `Scripts/whats-new.sh 1.0.34`, without the line about the delivery video ("When the machine changes …"), which only works once Kabba #520 is live.
+2. **Version 1.0.34 › What's New:** paste the text from `Scripts/whats-new.sh 1.0.34`, including the line about the delivery video ("When the machine changes …"): Kabba #520 is live on Rent 'n King since 2026-12-21 14:35 UTC. On a company whose Kabba does not have #520 yet, the app simply asks for a new video, as 1.0.33 did.
 3. **Build:** choose **1024** once App Store Connect shows it as processed. Never 1022 or 1023.
 4. **App Review Information:** check that the sign-in for Apple's reviewers still works.
 5. **App Store Version Release:** "Automatically release this version". Phased release is optional; for a staff app, release to everyone at once.
@@ -101,5 +102,5 @@ The wording prepared for rentnking.com (section 11 in `privacy/add-app-section-t
 - Older Kabba servers do not answer with the size and checksum of a stored video. The app then works as 1.0.33 did: it accepts the server's answer and shows "Synced" instead of "Stored in Kabba, checked".
 - An App Store version cannot be taken back. Stop new installs by removing the app from sale, or ship 1.0.35 with the fix.
 - Equipment Damage Management stays hidden as long as a company has it switched off in Kabba.
-- Without Kabba #520 the app never asks "Use the video you already have?": Kabba does not send `earlier_delivery_videos`, so the delivery video is required as in 1.0.33. The question appears by itself once #520 is live; no app update is needed.
+- Without Kabba #520 the app never asks "Use the video you already have?": Kabba does not send `earlier_delivery_videos`, so the delivery video is required as in 1.0.33. The question appears by itself once #520 is live; no app update is needed. #520 went live on Rent 'n King on 2026-12-21 at 14:35 UTC (Kabba main 045b44a46), after the drivers' phones had synced normally that morning; other companies get it with their next Kabba release.
 - 1.0.33 and 1.0.34 keep waiting records in the same form: 1.0.34 opens what 1.0.33 saved (checked 2026-12-20 with five refused records and their files: unchanged, and not sent again).
