@@ -401,6 +401,18 @@ func openURL(strURL : String){
     UIApplication.shared.open(url, options: [:], completionHandler: nil)
 }
 
+/// The published privacy policy: the page App Store Connect gives as the app's privacy policy,
+/// open to everyone without signing in. Linked from the sign-in screen and Settings
+/// (1.0.34 build 1024; Apple guideline 5.1.1(i) asks for it inside the app).
+enum PrivacyPolicy {
+    static let url = URL(string: "https://kabba.ai/privacy-policy")!
+    static let title = "Privacy Policy"
+
+    /// Opens the page in Safari, as the app opens directions and phone numbers; iOS's own back
+    /// link returns to the app. The page needs no sign-in. Tests replace it.
+    static var open: (URL) -> Void = { UIApplication.shared.open($0) }
+}
+
 //............................... VALIDATION ...............................................//
 
 //MARK: -- Email Validation --

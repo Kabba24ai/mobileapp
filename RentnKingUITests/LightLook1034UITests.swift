@@ -273,6 +273,51 @@ final class LightLook1034UITests: XCTestCase {
         }
     }
 
+    /// Build 1024: Settings and the sign-in screen open the published privacy policy in Safari, where it
+    /// needs no sign-in, and the way back returns to the same screen. Ends signed out.
+    func testE_privacyPolicy() {
+        var app = env["KABBA_APP_ID"].map { XCUIApplication(bundleIdentifier: $0) } ?? XCUIApplication()
+        app.launch()
+        // Signed in already (an earlier run stopped before signing out)? Then start from Settings.
+        if !(app.tabBars.firstMatch.waitForExistence(timeout: 15) && !app.buttons["login.button"].exists) {
+            app = signIn(as: "master@edm.test")
+        }
+        app.tabBars.buttons.element(boundBy: app.tabBars.buttons.count - 1).tap(); sleep(3)
+        shoot("e1-settings")
+        tap(app.buttons["settings.privacyPolicy"])
+        expectThePublishedPolicy(app, shot: "e2-settings-policy")
+        XCTAssertTrue(app.buttons["settings.privacyPolicy"].waitForExistence(timeout: 10), "back on Settings")
+
+        tap(app.buttons["settings.logout"])
+        tap(app.alerts.buttons["Logout"].firstMatch)
+        let link = app.buttons["login.privacyPolicy"]
+        XCTAssertTrue(link.waitForExistence(timeout: 20), "signed out: the sign-in screen with its link")
+        shoot("e3-login")
+        tap(link)
+        expectThePublishedPolicy(app, shot: "e4-login-policy")
+        XCTAssertTrue(app.buttons["login.privacyPolicy"].waitForExistence(timeout: 10), "back on the sign-in screen")
+        shoot("e5-login-again")
+    }
+
+    private func expectThePublishedPolicy(_ app: XCUIApplication, shot: String, file: StaticString = #filePath, line: UInt = #line) {
+        let safari = XCUIApplication(bundleIdentifier: "com.apple.mobilesafari")
+        XCTAssertTrue(safari.wait(for: .runningForeground, timeout: 20), "Safari opened", file: file, line: line)
+        // The page's own words; a sign-in page has none of them.
+        let words = NSPredicate(format: "label CONTAINS[c] 'Information We Collect' OR label CONTAINS[c] 'Last updated' OR label CONTAINS[c] 'Effective Date'")
+        let found = safari.descendants(matching: .any).matching(words).firstMatch.waitForExistence(timeout: 40)
+        sleep(2)
+        shoot(shot)
+        XCTAssertTrue(found, "the privacy policy did not show", file: file, line: line)
+        let address = NSPredicate(format: "value CONTAINS[c] 'kabba.ai' OR label CONTAINS[c] 'kabba.ai'")
+        XCTAssertTrue(safari.descendants(matching: .any).matching(address).firstMatch.exists, "the address is kabba.ai", file: file, line: line)
+        // Back as a person goes back: iOS's "◀ KABBA.AI" link at the top left, else the app switcher.
+        let breadcrumb = safari.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH 'Return to' OR label == 'KABBA.AI' OR label == 'RentnKing'")).firstMatch
+        print("BACK", breadcrumb.exists ? breadcrumb.debugDescription.prefix(160) : "no back link; activating the app")
+        if breadcrumb.exists, breadcrumb.isHittable { breadcrumb.tap() } else { app.activate() }
+        XCTAssertTrue(app.wait(for: .runningForeground, timeout: 15), "back in the app", file: file, line: line)
+        sleep(2)
+    }
+
     // MARK: - Steps
 
     private func openJob(_ app: XCUIApplication, card index: Int) {

@@ -27,12 +27,36 @@ class LoginViewController: UIViewController {
 
     @IBOutlet weak var btnSignup : UIButton!
 
+    /// Small teal text at the bottom of the screen: the published privacy policy, before signing in.
+    let btnPrivacyPolicy = UIButton(type: .system)
+
     override func viewDidLoad() {
         super.viewDidLoad()
         UserDefaults.standard.baseURL = ""
         // Do any additional setup after loading the view.
+        self.addPrivacyPolicyLink()
     }
-    
+
+    func addPrivacyPolicyLink() {
+        btnPrivacyPolicy.setTitle(PrivacyPolicy.title, for: .normal)
+        btnPrivacyPolicy.setTitleColor(.secondary, for: .normal)
+        btnPrivacyPolicy.titleLabel?.font = SetTheFont(fontName: GlobalMainConstants.APP_FONT_Roboto_Regular, size: 14)
+        btnPrivacyPolicy.contentEdgeInsets = UIEdgeInsets(top: 0, left: 12, bottom: 0, right: 12)
+        btnPrivacyPolicy.accessibilityIdentifier = "login.privacyPolicy"
+        btnPrivacyPolicy.addTarget(self, action: #selector(btnPrivacyPolicyClicked), for: .touchUpInside)
+        btnPrivacyPolicy.translatesAutoresizingMaskIntoConstraints = false
+        view.addSubview(btnPrivacyPolicy)
+        NSLayoutConstraint.activate([
+            btnPrivacyPolicy.centerXAnchor.constraint(equalTo: view.centerXAnchor),
+            btnPrivacyPolicy.bottomAnchor.constraint(equalTo: view.safeAreaLayoutGuide.bottomAnchor, constant: -8),
+            btnPrivacyPolicy.heightAnchor.constraint(greaterThanOrEqualToConstant: LightTheme.touch),
+        ])
+    }
+
+    @objc func btnPrivacyPolicyClicked() {
+        PrivacyPolicy.open(PrivacyPolicy.url)
+    }
+
 
     
     override func viewWillAppear(_ animated: Bool) {

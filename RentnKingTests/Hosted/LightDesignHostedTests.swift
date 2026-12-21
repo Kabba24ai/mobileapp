@@ -305,9 +305,66 @@ final class LightDesignHostedTests: XCTestCase {
         LightChrome.leaveDark(camera)
         XCTAssertEqual(styles, [.lightContent, .darkContent])
     }
+
+    // MARK: Privacy Policy (build 1024)
+
+    func testThePrivacyPolicyIsThePublishedPage() {
+        XCTAssertEqual(PrivacyPolicy.url.absoluteString, "https://kabba.ai/privacy-policy", "the page App Store Connect links to")
+    }
+
+    /// Opens the screen on the smallest iPhone, taps its link and returns what was opened.
+    private func tapPrivacyPolicy(of screen: UIViewController, id: String, file: StaticString = #filePath, line: UInt = #line) throws -> (link: UIButton, window: UIWindow, opened: [URL]) {
+        let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 375, height: 667))
+        window.rootViewController = screen
+        window.isHidden = false
+        window.layoutIfNeeded()
+        let link = try XCTUnwrap(screen.view.button(id: id), "no \(id)", file: file, line: line)
+        let original = PrivacyPolicy.open
+        defer { PrivacyPolicy.open = original }
+        var opened: [URL] = []
+        PrivacyPolicy.open = { opened.append($0) }
+        let middle = link.convert(CGPoint(x: link.bounds.midX, y: link.bounds.midY), to: window)
+        XCTAssertTrue(window.hitTest(middle, with: nil) === link, "nothing lies over the link", file: file, line: line)
+        XCTAssertGreaterThanOrEqual(link.bounds.height, LightTheme.touch, "a full finger high", file: file, line: line)
+        link.sendActions(for: .touchUpInside)
+        return (link, window, opened)
+    }
+
+    func testTheSignInScreenLinksThePrivacyPolicy() throws {
+        let savedBaseURL = UserDefaults.standard.baseURL   // the sign-in screen empties it
+        defer { UserDefaults.standard.baseURL = savedBaseURL }
+        let storyboard = UIStoryboard(name: GlobalMainConstants.LOGIN_MODEL, bundle: nil)
+        let login = try XCTUnwrap(storyboard.instantiateViewController(withIdentifier: "LoginViewController") as? LoginViewController)
+        let (link, window, opened) = try tapPrivacyPolicy(of: login, id: "login.privacyPolicy")
+        defer { window.isHidden = true; window.rootViewController = nil }
+        XCTAssertEqual(opened, [PrivacyPolicy.url])
+        XCTAssertEqual(link.currentTitle, "Privacy Policy")
+        let frame = link.convert(link.bounds, to: window)
+        XCTAssertTrue(window.bounds.contains(frame), "on the screen")
+        XCTAssertFalse(frame.intersects(login.viewLogin.convert(login.viewLogin.bounds, to: window)), "apart from Login")
+        XCTAssertGreaterThan(frame.minY, login.viewLogin.convert(login.viewLogin.bounds, to: window).maxY, "below Login")
+    }
+
+    func testSettingsLinksThePrivacyPolicy() throws {
+        let storyboard = UIStoryboard(name: GlobalMainConstants.HOME_MODEL, bundle: nil)
+        let settings = try XCTUnwrap(storyboard.instantiateViewController(withIdentifier: "SettingViewController") as? SettingViewController)
+        let (link, window, opened) = try tapPrivacyPolicy(of: settings, id: "settings.privacyPolicy")
+        defer { window.isHidden = true; window.rootViewController = nil }
+        XCTAssertEqual(opened, [PrivacyPolicy.url])
+        XCTAssertEqual(link.configuration?.title, "Privacy Policy")
+        let about = try XCTUnwrap(settings.view.subviews.first { $0.accessibilityIdentifier == "settings.about" })
+        XCTAssertLessThanOrEqual(link.convert(link.bounds, to: window).maxY, about.convert(about.bounds, to: window).maxY,
+                                 "seen without scrolling on the smallest iPhone")
+    }
 }
 
 private extension UIView {
+    func button(id: String) -> UIButton? {
+        if let button = self as? UIButton, button.accessibilityIdentifier == id { return button }
+        for sub in subviews { if let hit = sub.button(id: id) { return hit } }
+        return nil
+    }
+
     func lightPill(id: String) -> LightPill? {
         if let pill = self as? LightPill, pill.accessibilityIdentifier == id { return pill }
         for sub in subviews { if let hit = sub.lightPill(id: id) { return hit } }

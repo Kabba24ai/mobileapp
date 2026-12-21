@@ -179,6 +179,26 @@ class SettingViewController: UIViewController, UIGestureRecognizerDelegate, Navi
         }
         aboutStack.addArrangedSubview(syncSummary)
 
+        // The published privacy policy (build 1024), a row like Sync: teal title and chevron.
+        // A full finger high; the spacing around it keeps the rows evenly apart.
+        var privacyStyle = UIButton.Configuration.plain()
+        privacyStyle.attributedTitle = AttributedString(PrivacyPolicy.title,
+                attributes: AttributeContainer([.font: SetTheFont(fontName: bold, size: 17)]))
+        privacyStyle.image = UIImage(systemName: "chevron.right")
+        privacyStyle.preferredSymbolConfigurationForImage = UIImage.SymbolConfiguration(pointSize: 17)
+        privacyStyle.imagePlacement = .trailing
+        privacyStyle.imagePadding = 6
+        privacyStyle.baseForegroundColor = cyan
+        privacyStyle.contentInsets = .zero
+        let privacyPolicy = UIButton(configuration: privacyStyle)
+        privacyPolicy.contentHorizontalAlignment = .leading
+        privacyPolicy.accessibilityIdentifier = "settings.privacyPolicy"
+        privacyPolicy.addTarget(self, action: #selector(btnPrivacyPolicyClicked), for: .touchUpInside)
+        privacyPolicy.heightAnchor.constraint(greaterThanOrEqualToConstant: LightTheme.touch).isActive = true
+        aboutStack.addArrangedSubview(privacyPolicy)
+        aboutStack.setCustomSpacing(4, after: syncSummary)
+        aboutStack.setCustomSpacing(4, after: privacyPolicy)
+
         aboutStack.addArrangedSubview(notesHeader)
         aboutStack.addArrangedSubview(notesLabel)
 //        aboutStack.addArrangedSubview(fullArchive)
@@ -196,6 +216,10 @@ class SettingViewController: UIViewController, UIGestureRecognizerDelegate, Navi
             aboutStack.trailingAnchor.constraint(equalTo: aboutScroll.contentLayoutGuide.trailingAnchor),
             aboutStack.widthAnchor.constraint(equalTo: aboutScroll.frameLayoutGuide.widthAnchor),
         ])
+    }
+
+    @objc func btnPrivacyPolicyClicked() {
+        PrivacyPolicy.open(PrivacyPolicy.url)
     }
 
     @objc func toggleBuildDetails() {
