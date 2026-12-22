@@ -190,6 +190,25 @@ final class EquipmentDamageContractTests: XCTestCase {
         XCTAssertEqual(filters.damageStatus?.value, "damaged")
     }
 
+    /// 1.0.35 (package §4B): in Damages the ID / name text is one of the filters: it shows in the summary, lights the
+    /// funnel, combines with the rest in one query, and Reset clears it. Rental Ready keeps its search field on top.
+    func testTheDamagesSearchIsAFilterThatResetClears() {
+        var filters = EquipmentListFilters()
+        XCTAssertFalse(filters.isActive(.damages))
+        filters.search = " TL-00 "
+        filters.damageStatus = .init(value: "damaged", label: "Damaged")
+        XCTAssertTrue(filters.isActive(.damages))
+        XCTAssertEqual(filters.summary(.damages), "“TL-00” · Damaged")
+        XCTAssertNil(filters.summary(.rentalReady), "Rental Ready shows its search in its own field")
+        let query = Dictionary(uniqueKeysWithValues: filters.damageQuery(page: 1, canListAll: true))
+        XCTAssertEqual(query["status"], "damaged")
+        XCTAssertNotNil(query["search"])
+        filters.reset(.damages)
+        XCTAssertEqual(filters.search, "")
+        XCTAssertFalse(filters.isActive(.damages))
+        XCTAssertNil(filters.summary(.damages))
+    }
+
     func testBillingNeededAndPaymentOutstandingAreDifferentQuestions() {
         var filters = EquipmentListFilters()
         filters.toggleBillingNeeded()

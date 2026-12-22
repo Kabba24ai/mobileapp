@@ -1,0 +1,27 @@
+{
+    "success": true,
+    "data": {
+        "equipment": [
+            {
+                "id": 1,
+                "equipment_id": "KUB-SS-4",
+                "name": "Kubota SVL75",
+                "label": "Kubota SVL75 — KUB-SS-4",
+                "category": {
+                    "id": 1,
+                    "name": "Skid Steer Rental"
+                },
+                "status": {
+                    "value": "available",
+                    "label": "Available"
+                },
+                "location": {
+                    "label": "HQ",
+                    "store_id": 1
+                }
+            }
+        ],
+        "limit": 40
+    },
+    "request_id": "617fa548-f27e-4bf9-b055-dc8454c539d3"
+}

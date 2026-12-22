@@ -12,6 +12,7 @@
             <connections>
                 <outlet property="btnSearch" destination="wxx-yA-PqU" id="f2b-m6-VX2"/>
                 <outlet property="contentView" destination="iN0-l3-epB" id="Tjn-Uv-fs2"/>
+                <outlet property="imgLogo" destination="FiB-Ba-z1y" id="kLg-35-Opt"/>
                 <outlet property="imgSearch" destination="EJs-Ba-MrZ" id="bJr-Ri-vGa"/>
             </connections>
         </placeholder>

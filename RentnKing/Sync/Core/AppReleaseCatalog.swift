@@ -44,6 +44,16 @@ enum AppReleaseCatalog {
 
     /// Every release, NEWEST FIRST (presentation order only).
     static let history: [AppRelease] = [
+        // 1.0.35 (1025) — the 1.0.35 implementation package of 2026-12-22: Next Step Needed and Analyze Damage on
+        // the damage page, Dispatch from Damages and + Manual Dispatch on the Dispatch list, over the web's Manual
+        // Dispatch (Laravel PR #536). Not submitted: the owner approves the text and the submission.
+        AppRelease(version: "1.0.35", notes: [
+            "Damages: each machine shows one Next Step Needed, which you can edit and save (where your company has switched on Damage Management)",
+            "Analyze Damage drafts what the stored photos and the damage record show, possible causes, missing information and a suggested plan for you to check and edit. Nothing changes until you save it (where your company has switched it on)",
+            "Dispatch a machine straight from its damage page: the Manual Dispatch form opens filled in for that machine",
+            "+ Manual Dispatch on the Dispatch list: create a manual dispatch or an inventory transfer between your stores from the phone",
+            "Various fixes and refinements",
+        ]),
         // 1.0.34 (1022) — one release of mobile PRs #14 (machine hours), #15 (Equipment Damage
         // Management, light Rental Ready), #16 (sync: one failing record) and #17 (earlier
         // delivery video), complete videos, the Queue Line status and the light design, on top of 1.0.33 (1021) as

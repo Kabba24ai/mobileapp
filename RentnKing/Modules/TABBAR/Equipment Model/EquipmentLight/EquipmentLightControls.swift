@@ -154,6 +154,8 @@ final class LightButton: UIButton {
         case filled(UIColor)
         /// Filled in the color of a machine's status.
         case status(LightTone)
+        /// Light teal with teal words: beside a filled button, a little quieter (Dispatch, Analyze Damage).
+        case tinted
     }
 
     private(set) var style: Style = .secondary
@@ -231,6 +233,8 @@ final class LightButton: UIButton {
             (background, border, ink) = (color.withAlphaComponent(isHighlighted ? 0.8 : 1), .clear, .white)
         case .status(let tone):
             (background, border, ink) = (tone.foreground.withAlphaComponent(isHighlighted ? 0.8 : 1), .clear, .white)
+        case .tinted:
+            (background, border, ink) = (isHighlighted ? LightTheme.color(0xCFE6E7) : LightTheme.activeBackground, .clear, LightTheme.teal)
         }
         if !isEnabled { (background, border, ink) = (LightTheme.pillTrack, LightTheme.divider, LightTheme.secondaryText) }
         look.background.backgroundColor = background

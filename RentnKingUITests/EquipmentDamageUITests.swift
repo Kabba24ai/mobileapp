@@ -579,6 +579,7 @@ final class EquipmentDamageUITests: XCTestCase {
     }
 
     private func search(_ app: XCUIApplication, _ text: String) {
+        if !app.textFields["equipment.search"].exists, app.buttons["equipment.filter"].exists { app.buttons["equipment.filter"].tap(); sleep(1) }  // 1.0.35: Damages search is in Filters
         let field = app.textFields["equipment.search"]
         tap(field)
         if let old = field.value as? String, old != field.placeholderValue { field.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: old.count)) }

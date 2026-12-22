@@ -240,6 +240,7 @@ final class KabbaAPIClient: SyncHTTPClient {
               extraHeaders: [String: String] = [:],
               operationId: String? = nil,
               onlyForTenant tenantKey: String? = nil,
+              timeout: TimeInterval? = nil,
               completion: @escaping (Result<SyncHTTPResponse, APIError>) -> Void) {
         guard let base = configuration.baseURL(), let url = KabbaAPIClient.resolve(path: path, against: base) else {
             completion(.failure(APIError(kind: .http, statusCode: 401, code: "NO_SESSION",
@@ -259,7 +260,8 @@ final class KabbaAPIClient: SyncHTTPClient {
         let requestId = KabbaAPIClient.newRequestId()
         var urlRequest = URLRequest(url: url)
         urlRequest.httpMethod = method.uppercased()
-        urlRequest.timeoutInterval = configuration.timeout
+        // Longer only for a call that is known to take long (Analyze Damage), as uploads do.
+        urlRequest.timeoutInterval = timeout ?? configuration.timeout
 
         var headers = standardHeaders(requestId: requestId, operationId: operationId)
         for (key, value) in extraHeaders { headers[key] = value }

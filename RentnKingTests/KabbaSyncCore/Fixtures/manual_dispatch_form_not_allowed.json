@@ -1,0 +1,10 @@
+{
+    "success": true,
+    "data": {
+        "can": {
+            "create": false,
+            "transfer": false
+        }
+    },
+    "request_id": "77d67954-0526-44ec-824b-b55af92d389a"
+}

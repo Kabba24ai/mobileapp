@@ -134,6 +134,7 @@
                             "kind": "photo",
                             "mime_type": "image/jpeg",
                             "byte_size": 707,
+                            "sha256": "f16d05ec6b29248d2c61adb1e9263f78e4f7bace1b955014a2d17872cfe4064d",
                             "width": 20,
                             "height": 20,
                             "duration_seconds": null,
@@ -222,8 +223,24 @@
                 "report",
                 "add_media",
                 "document_part",
-                "plan"
-            ]
+                "plan",
+                "next_step"
+            ],
+            "next_step": {
+                "suggested": {
+                    "code": "order_parts",
+                    "title": "Arrange to order the parts",
+                    "detail": "1 part is not ordered yet: Hose near the pump. Ask whoever orders parts to order them."
+                },
+                "saved": null,
+                "version": 0,
+                "can_edit": true
+            },
+            "analysis": {
+                "available": false,
+                "notice": null,
+                "latest": null
+            }
         },
         "timeline": {
             "events": [

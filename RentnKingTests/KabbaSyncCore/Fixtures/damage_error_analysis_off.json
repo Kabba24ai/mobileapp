@@ -1,0 +1,11 @@
+{
+    "success": false,
+    "message": "Analyze Damage is not turned on for this company.",
+    "error": {
+        "code": "ANALYSIS_OFF",
+        "message": "Analyze Damage is not turned on for this company.",
+        "retryable": false
+    },
+    "errors": {},
+    "request_id": "e43167b8-1929-4433-85e1-617a95beca97"
+}

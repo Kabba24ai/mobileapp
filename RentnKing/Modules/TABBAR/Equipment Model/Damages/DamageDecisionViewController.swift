@@ -40,11 +40,15 @@ final class DamageDecisionViewController: LightPageViewController {
     /// One id for this decision: pressing Save again after a dropped connection cannot do it twice.
     private var operationId = UUID().uuidString.lowercased()
     private var lastBody: [String: JSONValue] = [:]
+    /// Words the form starts with (1.0.35: an AI plan draft the person chose to accept). Only
+    /// text fields; the person still chooses who, when and the route, and saves it.
+    private let prefill: [String: String]
 
-    init(_ unit: DamageUnit, options: DamageOptions, decision: DamageChoice, onDone: @escaping (String?) -> Void) {
+    init(_ unit: DamageUnit, options: DamageOptions, decision: DamageChoice, prefill: [String: String] = [:], onDone: @escaping (String?) -> Void) {
         self.unit = unit
         self.options = options
         self.decision = decision
+        self.prefill = prefill
         self.onDone = onDone
         super.init(title: Self.title(decision))
     }
@@ -129,14 +133,15 @@ final class DamageDecisionViewController: LightPageViewController {
     private func planForm(_ plan: DamagePlan?, _ findingId: Int?) {
         if let findingId { body["finding_id"] = .number(Double(findingId)) }
         employee("owner_id", "Accountable employee", plan?.ownerId, problem: "Choose who takes care of it.")
-        text("next_action", "Next action", "What happens next?", lines: false, problem: "Say what happens next.", value: plan?.nextAction)
+        text("next_action", "Next action", "What happens next?", lines: false, problem: "Say what happens next.", value: prefill["next_action"] ?? plan?.nextAction)
         date("due_on", "Follow-up due", plan?.dueOn, problem: "Choose when it is due.")
         choice("route", "Route", options.routes, selected: plan?.route.value, problem: "Choose a route.") { [weak self] _ in self?.showRoute() }
         ticketField = pick("service_ticket_id", "Service ticket", plan?.serviceTicket.map { $0.number ?? "Ticket \($0.id)" }, identifier: "damage.plan.ticket") { [weak self] in self?.chooseTicket() }
         if let ticket = plan?.serviceTicket { body["service_ticket_id"] = .number(Double(ticket.id)) }
         supplierField = pick("supplier_unique_id", "Supplier / dealer", plan?.supplier?.name, identifier: "damage.plan.supplier") { [weak self] in self?.chooseSupplier() }
         if let supplier = plan?.supplier { body["supplier_unique_id"] = .string(supplier.uniqueId) }
-        text("note", "Update note / reason", "What changed or why? Saved in History", lines: true, problem: nil)
+        if !prefill.isEmpty { stack.addArrangedSubview(LightNote("Filled in from the AI draft. Check every word, then choose who, when and the route.", tone: .warning)) }
+        text("note", "Update note / reason", "What changed or why? Saved in History", lines: true, problem: nil, value: prefill["note"])
         stack.addArrangedSubview(UILabel.light("Every save adds a dated entry to the equipment history. Routing never moves equipment or changes custody.", size: 12, color: LightTheme.secondaryText))
         submit("Save action plan")
         showRoute()

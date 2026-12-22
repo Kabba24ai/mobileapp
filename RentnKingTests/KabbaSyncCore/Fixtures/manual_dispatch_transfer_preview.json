@@ -1,0 +1,47 @@
+{
+    "success": true,
+    "data": {
+        "unit": {
+            "id": 1,
+            "equipment_id": "KUB-SS-4",
+            "name": "Kubota SVL75",
+            "label": "Kubota SVL75 — KUB-SS-4",
+            "category": {
+                "id": 1,
+                "name": "Skid Steer Rental"
+            },
+            "status": {
+                "value": "available",
+                "label": "Available"
+            },
+            "location": {
+                "label": "HQ",
+                "store_id": 1
+            }
+        },
+        "equipment": {
+            "id": 1,
+            "label": "Kubota SVL75 — KUB-SS-4"
+        },
+        "movable": true,
+        "reason": null,
+        "origin": {
+            "id": 1,
+            "name": "HQ",
+            "address": ""
+        },
+        "destinations": [
+            {
+                "id": 2,
+                "name": "Waverly",
+                "address": "200 Transfer Road, Waverly, 37185"
+            }
+        ],
+        "origin_equipment_ids": [
+            1
+        ],
+        "active_transfer": null,
+        "held_equipment": []
+    },
+    "request_id": "c7a8098e-9c2a-442f-97d5-67f611438f99"
+}

@@ -208,6 +208,7 @@ final class VideoLengthsDeviceUITests: XCTestCase {
         let damages = app.buttons["equipment.mode.damages"]
         XCTAssertTrue(damages.waitForExistence(timeout: 20))
         damages.tap()
+        if !app.textFields["equipment.search"].exists, app.buttons["equipment.filter"].exists { app.buttons["equipment.filter"].tap(); sleep(1) }  // 1.0.35: Damages search is in Filters
         let search = app.textFields["equipment.search"]
         XCTAssertTrue(search.waitForExistence(timeout: 20))
         search.tap(); search.typeText(unit + "\n")
@@ -439,6 +440,7 @@ final class VideoLengthsDeviceUITests: XCTestCase {
         damages.tap()
         sleep(2)
         shoot("j5a-damages-list")
+        if !yard.textFields["equipment.search"].exists, yard.buttons["equipment.filter"].exists { yard.buttons["equipment.filter"].tap(); sleep(1) }  // 1.0.35: Damages search is in Filters
         let search = yard.textFields["equipment.search"]
         XCTAssertTrue(search.waitForExistence(timeout: 20))
         search.tap()

@@ -87,6 +87,25 @@ final class DamageAPI {
         send(path, .object(body), operationId: operationId, retriesLeft: 1, completion)
     }
 
+    // MARK: Next Step Needed and Analyze Damage (1.0.35)
+
+    /// The person's own instructions. `version` is the one the story showed.
+    func saveNextStep(_ unit: String, text: String, version: Int, fromAnalysis: Bool, suggestionCode: String?, operationId: String,
+                      _ completion: @escaping Reply<DamageNextStepSaveResult>) {
+        var body: [String: JSONValue] = ["text": .string(text), "version": .number(Double(version)),
+                                         "source": .string(fromAnalysis ? "analysis_draft" : "person")]
+        if let suggestionCode { body["suggestion_code"] = .string(suggestionCode) }
+        send(DamagePaths.nextStep(unit), .object(body), operationId: operationId, retriesLeft: 1, completion)
+    }
+
+    /// Slow by nature: allowed 90 seconds, and never sent twice on its own. Another tap while it
+    /// runs is refused by Kabba (409 ANALYSIS_RUNNING) and the same record gets the same draft.
+    func analyze(_ unit: String, operationId: String, _ completion: @escaping Reply<DamageAnalysisResult>) {
+        send(DamagePaths.analyze(unit), .object(["confirmed": .bool(true)]), operationId: operationId, retriesLeft: 0, timeout: Self.analysisTimeout, completion)
+    }
+
+    static let analysisTimeout: TimeInterval = 90
+
     // MARK: Plumbing
 
     private func get<T: Decodable>(_ path: String, keepAs name: String? = nil, _ completion: @escaping Reply<T>) {
@@ -104,11 +123,11 @@ final class DamageAPI {
         DamageCache.read(name).flatMap { try? DamageDecoding.decode(T.self, envelope: $0) }
     }
 
-    private func send<T: Decodable>(_ path: String, _ body: JSONValue, operationId: String, retriesLeft: Int, _ completion: @escaping Reply<T>) {
+    private func send<T: Decodable>(_ path: String, _ body: JSONValue, operationId: String, retriesLeft: Int, timeout: TimeInterval? = nil, _ completion: @escaping Reply<T>) {
         guard let client = clientProvider() else { return finish(completion, .failure(Self.noConnection)) }
-        client.send(method: "POST", path: path, jsonBody: body, operationId: operationId) { [weak self] result in
+        client.send(method: "POST", path: path, jsonBody: body, operationId: operationId, timeout: timeout) { [weak self] result in
             if case .failure(let error) = result, retriesLeft > 0, error.isTransportFailure, [.timeout, .connectionLost].contains(error.transport ?? .other) {
-                self?.send(path, body, operationId: operationId, retriesLeft: retriesLeft - 1, completion)
+                self?.send(path, body, operationId: operationId, retriesLeft: retriesLeft - 1, timeout: timeout, completion)
                 return
             }
             self?.finish(completion, Self.decode(result))

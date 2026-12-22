@@ -1,0 +1,114 @@
+{
+    "success": true,
+    "message": "Draft ready. Review it before saving any of it.",
+    "data": {
+        "analysis": {
+            "id": "dc5b6831-d9f1-480f-a7e6-c26fdf8e84a7",
+            "is_stale": false,
+            "simulated": true,
+            "requested_at": "2026-12-22T13:43:01+00:00",
+            "requested_by_name": "Yuri Yard",
+            "draft": {
+                "observed": [
+                    "1 stored picture(s) were reviewed (simulated).",
+                    "The written record describes: - DMG-00003: Hydraulic leak near the lift arm (area: Hydraulics). Reported impact: Stop use / unsafe. Rental eligibility: Not assessed: rental blocked. Observa..."
+                ],
+                "possible_causes": [
+                    "Simulated hypothesis: wear or impact damage. A technician should confirm."
+                ],
+                "missing_information": [
+                    "Simulated: a close-up photo of the damaged area and the hour meter reading."
+                ],
+                "next_step": "Simulated: have a technician inspect the damaged area and confirm the repair needed.",
+                "action_plan": [
+                    "Simulated: inspect the area",
+                    "Simulated: decide repair or replacement",
+                    "Simulated: verify before rental"
+                ],
+                "parts_to_investigate": [
+                    "Simulated: the damaged component and its mounting hardware"
+                ],
+                "insufficient_evidence": false
+            },
+            "coverage": {
+                "text": [
+                    "machine identity and status",
+                    "open damage descriptions and observations"
+                ],
+                "brain_box_items": 0,
+                "photos_sent": 1,
+                "photos_total": 1,
+                "video_frames_sent": 0,
+                "videos_total": 0,
+                "media": [
+                    {
+                        "used": "photo",
+                        "note": null,
+                        "id": "EDM-Z8J3-6AAW-WGPK",
+                        "kind": "photo"
+                    }
+                ],
+                "notes": []
+            },
+            "disclaimer": "AI draft for review. Possible causes are hypotheses. It does not say the machine is safe and does not clear damage; a qualified technician decides."
+        },
+        "unit": {
+            "unique_id": "EQP-TFFF-LI84",
+            "equipment_id": "TL-0001",
+            "name": "Track Loader 75",
+            "brand": "AuditBrand",
+            "model": "TL 75",
+            "status": {
+                "value": "damaged",
+                "label": "Damaged"
+            },
+            "category": {
+                "id": 4,
+                "name": "Skid Steer"
+            },
+            "product": {
+                "id": 4,
+                "name": "Track Loader 75"
+            },
+            "location": {
+                "type": "store",
+                "label": "Main Yard",
+                "store_id": 7
+            },
+            "bucket": {
+                "value": "yard",
+                "label": "On Yard"
+            },
+            "reconcile_reason": null,
+            "also": [],
+            "open_findings": 1,
+            "blocking_findings": 1,
+            "rental_blocked": true,
+            "open_since": "2026-12-22T13:43:01+00:00",
+            "headline": {
+                "finding_id": 3,
+                "reference": "DMG-00003",
+                "summary": "Hydraulic leak near the lift arm",
+                "section": "Hydraulics",
+                "observed_impact": {
+                    "value": "stop_use",
+                    "label": "Stop use / unsafe"
+                }
+            },
+            "plan": null,
+            "dealer_stage": null,
+            "next_booking": null,
+            "attention": [
+                {
+                    "code": "no_plan",
+                    "label": "No owner, next action or date"
+                }
+            ],
+            "billing": {
+                "needed": false,
+                "payment_outstanding": false
+            }
+        }
+    },
+    "request_id": "a199b31b-2394-42f7-af64-240c4b2668ec"
+}

@@ -1,0 +1,25 @@
+{
+    "success": false,
+    "message": "Validation failed.",
+    "error": {
+        "code": "VALIDATION_FAILED",
+        "message": "Validation failed.",
+        "retryable": false
+    },
+    "errors": {
+        "equipment_id": [
+            "The equipment id field is required when task context is equipment."
+        ],
+        "manual_dispatch_type_id": [
+            "The manual dispatch type id field is required when none of custom type title / dispatch subtype are present."
+        ],
+        "custom_type_title": [
+            "The custom type title field is required when none of manual dispatch type id / dispatch subtype are present."
+        ],
+        "dispatch_date": [
+            "The dispatch date field is required."
+        ]
+    },
+    "error_code": "VALIDATION_FAILED",
+    "request_id": "c11a0610-830c-4c36-9317-0df34b34e823"
+}

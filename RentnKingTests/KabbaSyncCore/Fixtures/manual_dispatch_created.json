@@ -1,0 +1,49 @@
+{
+    "success": true,
+    "message": "Manual Dispatch MDT-ZQJL-1VDM created.",
+    "data": {
+        "task": {
+            "unique_id": "MDT-ZQJL-1VDM",
+            "is_manual": true,
+            "type": "Equipment Pickup",
+            "description": null,
+            "status": "Pending",
+            "priority": null,
+            "date": "22/12/2026",
+            "time": null,
+            "location_name": "ABC Equipment Dealership",
+            "address": "123 Main Street, Clarksville, 37040",
+            "city": "Clarksville",
+            "state": null,
+            "zip_code": "37040",
+            "contact_name": null,
+            "phone": null,
+            "instructions": null,
+            "store": "HQ",
+            "task_context": "general",
+            "equipment": null,
+            "location_source": "manual",
+            "supplier_id": null,
+            "supplier_name": null,
+            "schedule_state": "scheduled",
+            "is_return": false,
+            "return_of_unique_id": null,
+            "external_location_id": null,
+            "dispatch_subtype": null,
+            "origin_store": {
+                "id": 3,
+                "name": "HQ"
+            },
+            "destination_store": null,
+            "dispatch_source": "manual",
+            "dispatch_item_id": "manual:MDT-ZQJL-1VDM",
+            "sort_key": "2026-12-22|09999",
+            "driver": null,
+            "pickup_location": "ABC Equipment Dealership, 123 Main Street, Clarksville",
+            "destination_location": "HQ",
+            "items": [],
+            "combined_dispatch": null
+        }
+    },
+    "request_id": "21c5feee-c542-45a5-9544-fefcf2da3231"
+}

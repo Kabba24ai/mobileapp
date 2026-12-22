@@ -1,0 +1,12 @@
+{
+    "success": false,
+    "message": "Kubota SVL75 — KUB-SS-4 is now at HQ, not the store shown when you chose this route. Nothing was saved. Review the updated route and save again.",
+    "error": {
+        "code": "TRANSFER_ROUTE_CHANGED",
+        "message": "Kubota SVL75 — KUB-SS-4 is now at HQ, not the store shown when you chose this route. Nothing was saved. Review the updated route and save again.",
+        "retryable": false
+    },
+    "errors": [],
+    "error_code": "TRANSFER_ROUTE_CHANGED",
+    "request_id": "88189809-436b-4af5-babf-d090fde13b0a"
+}

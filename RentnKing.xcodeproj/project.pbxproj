@@ -9,6 +9,8 @@
 /* Begin PBXBuildFile section */
 		5AEDDE0C16C5DC8DCECC3C33 /* EquipmentLightHostedTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5AEDC5893DEAA994BB931661 /* EquipmentLightHostedTests.swift */; };
 		5AED13E3D2296ECAD2CD077A /* EquipmentDamageContractTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5AEDFECE5954FF2E5D151209 /* EquipmentDamageContractTests.swift */; };
+		5AED8BAC6E9282F339499338 /* DamageNextStepAnalysisTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5AEDA99002B1480726156381 /* DamageNextStepAnalysisTests.swift */; };
+		5AED65E2FB069BD5134ACEA4 /* ManualDispatchCreateTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5AED47D0F14D557B73A561C4 /* ManualDispatchCreateTests.swift */; };
 		5AED857E21A2038B8FD7AE75 /* DispatchDamageNotice.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5AED9C4D5E9B6B60AFBBFF9E /* DispatchDamageNotice.swift */; };
 		5AED3D614C0693E2555BD302 /* DispatchJobHeader.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5AED7EBA8700C6FC0CC1D302 /* DispatchJobHeader.swift */; };
 		5AED4D727BCCB6D837B2C3DB /* DamagePhoneRecords.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5AEDDC316BD138720A28FD71 /* DamagePhoneRecords.swift */; };
@@ -19,10 +21,14 @@
 		5AEDD0A39CCF9FC0AF2118FB /* DamageMediaViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5AEDC0F197D7EF79DC846D7E /* DamageMediaViews.swift */; };
 		5AED04A615CC3E65CA3E656E /* DamageFiles.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5AEDBBCE73B05B4E8A4CFF75 /* DamageFiles.swift */; };
 		5AED957C0ADA228FEAAB5158 /* EquipmentLightPages.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5AED91B894CB9D5462D926EC /* EquipmentLightPages.swift */; };
+		5AED5775C54DAD1B8D98E653 /* LightChoiceControls.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5AEDCC6B416E6A143B7A51E5 /* LightChoiceControls.swift */; };
 		5AED782EFC2B4577E002416F /* EquipmentDamage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5AED9211071AA5B132810EC5 /* EquipmentDamage.swift */; };
+		5AEDEB50CF869056A5C0D314 /* ManualDispatchCreate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5AEDA60482A86C73765CD4BC /* ManualDispatchCreate.swift */; };
 		5AEDB0690A0C0ED39C8BCF75 /* EquipmentDamage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5AED9211071AA5B132810EC5 /* EquipmentDamage.swift */; };
+		5AED97F5590413AF10282964 /* ManualDispatchCreate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5AEDA60482A86C73765CD4BC /* ManualDispatchCreate.swift */; };
 		5AED38F175AE5DF38BC738BD /* DamageStoryViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5AED35EBC4A8375EE9A49606 /* DamageStoryViewController.swift */; };
 		5AEDDDA54B37B4433D536654 /* DamageAPI.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5AED0F69607DDDB889F0986E /* DamageAPI.swift */; };
+		5AED63A2BF5AEC3EA0210DB6 /* DamageNextStepViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5AED5B63691BCBB54123B70F /* DamageNextStepViews.swift */; };
 		5AED7B27A1684F351F6CF805 /* EquipmentListViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5AED6B47FF3527992E3CECA4 /* EquipmentListViews.swift */; };
 		5AED8406318CCD6F5BB487FB /* EquipmentLightSheets.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5AEDA6CD09F508DE287C5EBF /* EquipmentLightSheets.swift */; };
 		5AED3D614C0693E2555B3969 /* EquipmentLightControls.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5AED7EBA8700C6FC0CC13FE6 /* EquipmentLightControls.swift */; };
@@ -31,6 +37,7 @@
 		5AED8071DFEF12F9A1759EA2 /* EquipmentLightTheme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5AED013AC41BA755ED129A7C /* EquipmentLightTheme.swift */; };
 		5AED672F3FE47ED13AE2F345 /* EquipmentDamageUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5AED89279E846E97B0990308 /* EquipmentDamageUITests.swift */; };
 		5AED672F3FE47ED13AE21034 /* ReleaseReview1034UITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5AED89279E846E97B0991034 /* ReleaseReview1034UITests.swift */; };
+		5AED7B98BB47BD51A8A13A00 /* ReleaseReview1035UITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5AED4A42DC4A8EAB3EC00B62 /* ReleaseReview1035UITests.swift */; };
 		5AED3D614C0693E2555BD304 /* LightLook1034UITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5AED7EBA8700C6FC0CC1D304 /* LightLook1034UITests.swift */; };
 		5A8000000000000000000005 /* CustomerSiteCompletionTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A8000000000000000000004 /* CustomerSiteCompletionTests.swift */; };
 		5A8000000000000000000003 /* CapturedMediaNotice.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A8000000000000000000001 /* CapturedMediaNotice.swift */; };
@@ -416,6 +423,8 @@
 		C56F9EBE2CA44594002BF8D9 /* ClockInViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = C56F9EBD2CA44594002BF8D9 /* ClockInViewController.swift */; };
 		C578EEE62EE2E69100B92E3F /* CheckListFile.swift in Sources */ = {isa = PBXBuildFile; fileRef = C578EEE52EE2E68800B92E3F /* CheckListFile.swift */; };
 		C579F29E2FDBB251006C30CF /* DispatchListViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = C579F29B2FDBB251006C30CF /* DispatchListViewController.swift */; };
+		5AEDE7C228C35CBD477F6FE9 /* ManualDispatchFormViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5AED258EC863EC34D4A70C5C /* ManualDispatchFormViewController.swift */; };
+		5AED231AB6B48DA56DE6D2A3 /* ManualDispatchCreateAPI.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5AED6FA3E043187E68403699 /* ManualDispatchCreateAPI.swift */; };
 		C579F29F2FDBB251006C30CF /* DispatchModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = C579F29C2FDBB251006C30CF /* DispatchModel.swift */; };
 		C588F51F2BCE67D100678A13 /* UploadView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C588F51E2BCE67D100678A13 /* UploadView.swift */; };
 		C588F5212BCE67DA00678A13 /* UploadView.xib in Resources */ = {isa = PBXBuildFile; fileRef = C588F5202BCE67DA00678A13 /* UploadView.xib */; };
@@ -692,6 +701,8 @@
 /* Begin PBXFileReference section */
 		5AEDC5893DEAA994BB931661 /* EquipmentLightHostedTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EquipmentLightHostedTests.swift; sourceTree = "<group>"; };
 		5AEDFECE5954FF2E5D151209 /* EquipmentDamageContractTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EquipmentDamageContractTests.swift; sourceTree = "<group>"; };
+		5AEDA99002B1480726156381 /* DamageNextStepAnalysisTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DamageNextStepAnalysisTests.swift; sourceTree = "<group>"; };
+		5AED47D0F14D557B73A561C4 /* ManualDispatchCreateTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ManualDispatchCreateTests.swift; sourceTree = "<group>"; };
 		5AED9C4D5E9B6B60AFBBFF9E /* DispatchDamageNotice.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DispatchDamageNotice.swift; sourceTree = "<group>"; };
 		5AED7EBA8700C6FC0CC1D302 /* DispatchJobHeader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DispatchJobHeader.swift; sourceTree = "<group>"; };
 		5AEDDC316BD138720A28FD71 /* DamagePhoneRecords.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DamagePhoneRecords.swift; sourceTree = "<group>"; };
@@ -702,9 +713,12 @@
 		5AEDC0F197D7EF79DC846D7E /* DamageMediaViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DamageMediaViews.swift; sourceTree = "<group>"; };
 		5AEDBBCE73B05B4E8A4CFF75 /* DamageFiles.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DamageFiles.swift; sourceTree = "<group>"; };
 		5AED91B894CB9D5462D926EC /* EquipmentLightPages.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EquipmentLightPages.swift; sourceTree = "<group>"; };
+		5AEDCC6B416E6A143B7A51E5 /* LightChoiceControls.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LightChoiceControls.swift; sourceTree = "<group>"; };
 		5AED9211071AA5B132810EC5 /* EquipmentDamage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EquipmentDamage.swift; sourceTree = "<group>"; };
+		5AEDA60482A86C73765CD4BC /* ManualDispatchCreate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ManualDispatchCreate.swift; sourceTree = "<group>"; };
 		5AED35EBC4A8375EE9A49606 /* DamageStoryViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DamageStoryViewController.swift; sourceTree = "<group>"; };
 		5AED0F69607DDDB889F0986E /* DamageAPI.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DamageAPI.swift; sourceTree = "<group>"; };
+		5AED5B63691BCBB54123B70F /* DamageNextStepViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DamageNextStepViews.swift; sourceTree = "<group>"; };
 		5AED6B47FF3527992E3CECA4 /* EquipmentListViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EquipmentListViews.swift; sourceTree = "<group>"; };
 		5AEDA6CD09F508DE287C5EBF /* EquipmentLightSheets.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EquipmentLightSheets.swift; sourceTree = "<group>"; };
 		5AED7EBA8700C6FC0CC13FE6 /* EquipmentLightControls.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EquipmentLightControls.swift; sourceTree = "<group>"; };
@@ -713,6 +727,7 @@
 		5AED013AC41BA755ED129A7C /* EquipmentLightTheme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EquipmentLightTheme.swift; sourceTree = "<group>"; };
 		5AED89279E846E97B0990308 /* EquipmentDamageUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EquipmentDamageUITests.swift; sourceTree = "<group>"; };
 		5AED89279E846E97B0991034 /* ReleaseReview1034UITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReleaseReview1034UITests.swift; sourceTree = "<group>"; };
+		5AED4A42DC4A8EAB3EC00B62 /* ReleaseReview1035UITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReleaseReview1035UITests.swift; sourceTree = "<group>"; };
 		5AED7EBA8700C6FC0CC1D304 /* LightLook1034UITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LightLook1034UITests.swift; sourceTree = "<group>"; };
 		5A8000000000000000000004 /* CustomerSiteCompletionTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CustomerSiteCompletionTests.swift; sourceTree = "<group>"; };
 		5A8000000000000000000001 /* CapturedMediaNotice.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CapturedMediaNotice.swift; sourceTree = "<group>"; };
@@ -1050,6 +1065,8 @@
 		C56F9EBD2CA44594002BF8D9 /* ClockInViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ClockInViewController.swift; sourceTree = "<group>"; };
 		C578EEE52EE2E68800B92E3F /* CheckListFile.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CheckListFile.swift; sourceTree = "<group>"; };
 		C579F29B2FDBB251006C30CF /* DispatchListViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DispatchListViewController.swift; sourceTree = "<group>"; };
+		5AED258EC863EC34D4A70C5C /* ManualDispatchFormViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ManualDispatchFormViewController.swift; sourceTree = "<group>"; };
+		5AED6FA3E043187E68403699 /* ManualDispatchCreateAPI.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ManualDispatchCreateAPI.swift; sourceTree = "<group>"; };
 		C579F29C2FDBB251006C30CF /* DispatchModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DispatchModel.swift; sourceTree = "<group>"; };
 		C588F51E2BCE67D100678A13 /* UploadView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UploadView.swift; sourceTree = "<group>"; };
 		C588F5202BCE67DA00678A13 /* UploadView.xib */ = {isa = PBXFileReference; lastKnownFileType = file.xib; path = UploadView.xib; sourceTree = "<group>"; };
@@ -1313,6 +1330,7 @@
 				5AEDBBCE73B05B4E8A4CFF75 /* DamageFiles.swift */,
 				5AED35EBC4A8375EE9A49606 /* DamageStoryViewController.swift */,
 				5AED0F69607DDDB889F0986E /* DamageAPI.swift */,
+				5AED5B63691BCBB54123B70F /* DamageNextStepViews.swift */,
 			);
 			path = Damages;
 			sourceTree = "<group>";
@@ -1321,6 +1339,7 @@
 			isa = PBXGroup;
 			children = (
 				5AED91B894CB9D5462D926EC /* EquipmentLightPages.swift */,
+				5AEDCC6B416E6A143B7A51E5 /* LightChoiceControls.swift */,
 				5AED6B47FF3527992E3CECA4 /* EquipmentListViews.swift */,
 				5AEDA6CD09F508DE287C5EBF /* EquipmentLightSheets.swift */,
 				5AED7EBA8700C6FC0CC13FE6 /* EquipmentLightControls.swift */,
@@ -2161,6 +2180,8 @@
 				5AED7EBA8700C6FC0CC1D302 /* DispatchJobHeader.swift */,
 				C579F29C2FDBB251006C30CF /* DispatchModel.swift */,
 				C579F29B2FDBB251006C30CF /* DispatchListViewController.swift */,
+				5AED258EC863EC34D4A70C5C /* ManualDispatchFormViewController.swift */,
+				5AED6FA3E043187E68403699 /* ManualDispatchCreateAPI.swift */,
 				C53C130F2FE40DC50076E2D1 /* Assign Driver */,
 				C53C13122FE41DCA0076E2D1 /* Driver Checklist */,
 				DD0001A52FE5000000000005 /* Warning Checklist */,
@@ -2414,6 +2435,7 @@
 			isa = PBXGroup;
 			children = (
 				5AED9211071AA5B132810EC5 /* EquipmentDamage.swift */,
+				5AEDA60482A86C73765CD4BC /* ManualDispatchCreate.swift */,
 				5A8000000000000000000001 /* CapturedMediaNotice.swift */,
 				5A9B00000000000000000001 /* EarlierDeliveryVideo.swift */,
 				5A9C00000000000000000004 /* MediaIntegrity.swift */,
@@ -2507,6 +2529,7 @@
 			children = (
 				5AED89279E846E97B0990308 /* EquipmentDamageUITests.swift */,
 				5AED89279E846E97B0991034 /* ReleaseReview1034UITests.swift */,
+				5AED4A42DC4A8EAB3EC00B62 /* ReleaseReview1035UITests.swift */,
 				5AED7EBA8700C6FC0CC1D304 /* LightLook1034UITests.swift */,
 				5A5C00000000000000000120 /* AuthFlowUITests.swift */,
 				5A5CFADE0000000000000057 /* SettingsAboutUITests.swift */,
@@ -2641,6 +2664,8 @@
 			isa = PBXGroup;
 			children = (
 				5AEDFECE5954FF2E5D151209 /* EquipmentDamageContractTests.swift */,
+				5AEDA99002B1480726156381 /* DamageNextStepAnalysisTests.swift */,
+				5AED47D0F14D557B73A561C4 /* ManualDispatchCreateTests.swift */,
 				5A8000000000000000000004 /* CustomerSiteCompletionTests.swift */,
 				5A5C000000000000000000E9 /* DispatchWorkloadTests.swift */,
 				5A5D000000000000000000F3 /* DispatchWakeTests.swift */,
@@ -3098,9 +3123,12 @@
 				5AEDD0A39CCF9FC0AF2118FB /* DamageMediaViews.swift in Sources */,
 				5AED04A615CC3E65CA3E656E /* DamageFiles.swift in Sources */,
 				5AED957C0ADA228FEAAB5158 /* EquipmentLightPages.swift in Sources */,
+				5AED5775C54DAD1B8D98E653 /* LightChoiceControls.swift in Sources */,
 				5AEDB0690A0C0ED39C8BCF75 /* EquipmentDamage.swift in Sources */,
+				5AED97F5590413AF10282964 /* ManualDispatchCreate.swift in Sources */,
 				5AED38F175AE5DF38BC738BD /* DamageStoryViewController.swift in Sources */,
 				5AEDDDA54B37B4433D536654 /* DamageAPI.swift in Sources */,
+				5AED63A2BF5AEC3EA0210DB6 /* DamageNextStepViews.swift in Sources */,
 				5AED7B27A1684F351F6CF805 /* EquipmentListViews.swift in Sources */,
 				5AED8406318CCD6F5BB487FB /* EquipmentLightSheets.swift in Sources */,
 				5AED3D614C0693E2555B3969 /* EquipmentLightControls.swift in Sources */,
@@ -3248,6 +3276,8 @@
 				C51AF5D02AD178220042589E /* UserDefault+Extension.swift in Sources */,
 				C5387DA12B50093400BF78B4 /* CheckOutModel.swift in Sources */,
 				C579F29E2FDBB251006C30CF /* DispatchListViewController.swift in Sources */,
+				5AEDE7C228C35CBD477F6FE9 /* ManualDispatchFormViewController.swift in Sources */,
+				5AED231AB6B48DA56DE6D2A3 /* ManualDispatchCreateAPI.swift in Sources */,
 				C579F29F2FDBB251006C30CF /* DispatchModel.swift in Sources */,
 				C510D6D22B56952B00D9871F /* Checkout.swift in Sources */,
 				00639C3A2FBB161200C06053 /* AppUpdateManager.swift in Sources */,
@@ -3454,7 +3484,10 @@
 			buildActionMask = 2147483647;
 			files = (
 				5AED13E3D2296ECAD2CD077A /* EquipmentDamageContractTests.swift in Sources */,
+				5AED8BAC6E9282F339499338 /* DamageNextStepAnalysisTests.swift in Sources */,
+				5AED65E2FB069BD5134ACEA4 /* ManualDispatchCreateTests.swift in Sources */,
 				5AED782EFC2B4577E002416F /* EquipmentDamage.swift in Sources */,
+				5AEDEB50CF869056A5C0D314 /* ManualDispatchCreate.swift in Sources */,
 				5A8000000000000000000005 /* CustomerSiteCompletionTests.swift in Sources */,
 				5A8000000000000000000003 /* CapturedMediaNotice.swift in Sources */,
 				5A9B00000000000000000003 /* EarlierDeliveryVideo.swift in Sources */,
@@ -3650,6 +3683,7 @@
 			files = (
 				5AED672F3FE47ED13AE2F345 /* EquipmentDamageUITests.swift in Sources */,
 				5AED672F3FE47ED13AE21034 /* ReleaseReview1034UITests.swift in Sources */,
+				5AED7B98BB47BD51A8A13A00 /* ReleaseReview1035UITests.swift in Sources */,
 				5AED3D614C0693E2555BD304 /* LightLook1034UITests.swift in Sources */,
 				5A5C00000000000000000121 /* AuthFlowUITests.swift in Sources */,
 				5A5CFADE0000000000000058 /* SettingsAboutUITests.swift in Sources */,
