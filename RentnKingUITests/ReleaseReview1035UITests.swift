@@ -18,6 +18,17 @@
 //    testF  the server of today: no panel, no Dispatch button, the old warning, no + Manual Dispatch.
 //    testG  the damage module off: no Damages; + Manual Dispatch stays.
 //    testL  accessibility text size: the buttons wrap and stay tappable.
+//    testH  Manage Location: beside where the unit is; operation, actual store, reason; the implications and
+//           Confirm location before anything is saved; the new location on the page and in its history.
+//    testI  Manage Location while the unit is on an active Inventory Transfer: refused, with the transfer's link.
+//    testJ  the ordered action plan: a plan from before reads as action 1; add, word an Other action for the
+//           company list, reorder, change a status, save; the numbered plan and Open action on the machine.
+//    testK  Report Damage → service ticket: the repair assessment, Save Damage & Continue; without a connection
+//           the page waits; once Kabba has the damage, Continue to Service Ticket (the existing form).
+//
+//    testM  Home: the Option C logo panel; Damages: the search inside Filters and Reset clears it;
+//           Equipment history last, three events, Show more / Show less.
+//    testN  Home at an accessibility text size.
 //
 //  Env (runner): KABBA_BASE_URL (the proxy, e.g. http://localhost:8138/api/admin/v1/), KABBA_PASSWORD,
 //  KABBA_SHOT_DIR (optional), KABBA_LOOK (optional screenshot prefix, e.g. "se").
@@ -103,9 +114,12 @@ final class ReleaseReview1035UITests: XCTestCase {
         shoot("02b-analyze-no-connection")
         mode("ok")
         reach(app, app.buttons["damage.analysis.retry"]).tap()
-        // The new draft, not the one made earlier by someone else.
-        let mine = app.staticTexts.matching(NSPredicate(format: "identifier == 'damage.analysis.disclaimer' AND label CONTAINS 'Max Master'")).firstMatch
-        XCTAssertTrue(mine.waitForExistence(timeout: 90), "the new draft")
+        // Kabba answers with a draft for the record as it is now: a new one, or the one it already
+        // made for this same record (it never asks the AI twice for the same record).
+        let gone = expectation(for: NSPredicate(format: "exists == false"), evaluatedWith: problem)
+        wait(for: [gone], timeout: 90)
+        XCTAssertTrue(element(app, "damage.analysis.disclaimer").waitForExistence(timeout: 10), "the draft")
+        XCTAssertFalse(app.staticTexts.matching(NSPredicate(format: "label CONTAINS[c] 'out of date'")).firstMatch.exists, "for the record as it is now")
         XCTAssertTrue(element(app, "damage.analysis.summary").exists)
         sleep(2)
         reach(app, element(app, "damage.nextStep"), up: false)
@@ -238,8 +252,8 @@ final class ReleaseReview1035UITests: XCTestCase {
         mode("ok")
         let app = signIn(as: "master@edm.test", extra: ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityL"])
         openDamages(app, undescribed)
-        let dispatch = reach(app, app.buttons["damage.dispatch"], up: false)
-        XCTAssertTrue(dispatch.isHittable && app.buttons["damage.report"].exists)
+        let dispatch = reach(app, app.buttons["damage.dispatch"])
+        XCTAssertTrue(dispatch.isHittable && app.buttons["damage.report"].exists, "both buttons, whole and tappable")
         shoot("17-large-text-damage")
         for _ in 0..<5 where !app.buttons["home.dispatch"].exists { back(app) }
         tap(app.buttons["home.dispatch"])
@@ -250,12 +264,262 @@ final class ReleaseReview1035UITests: XCTestCase {
         leaveForm(app)
     }
 
+    // MARK: - Manage Location, ordered plan, ticket hand-off (1.0.35)
+
+    func testH_manageLocation() {
+        mode("reset")
+        defer { mode("reset") }
+        let app = signIn(as: "master@edm.test")
+        openDamages(app, undescribed)
+        let manage = app.buttons["damage.location"]
+        XCTAssertTrue(manage.waitForExistence(timeout: 10), "Manage Location beside the location")
+        XCTAssertEqual(element(app, "damage.location.label").label, "South Yard")
+        shoot("20-manage-location-header")
+        manage.tap()
+        XCTAssertTrue(app.buttons["damage.location.operation"].waitForExistence(timeout: 20))
+        sleep(1)
+        shoot("21-manage-location")
+        tap(app.buttons["damage.location.operation"])
+        pick(app, "Move to Store")
+        tap(app.buttons["damage.location.store"])
+        pick(app, "North Yard")
+        tap(app.buttons["damage.location.reason"])
+        pick(app, "Unit already moved")
+        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'No dispatch is created. Existing damage status is retained for a store correction.'")).firstMatch.exists,
+                      "the implications are stated before saving")
+        shoot("21b-manage-location-filled")
+        reach(app, app.buttons["damage.location.save"]).tap()
+        let confirm = app.alerts.firstMatch
+        XCTAssertTrue(confirm.waitForExistence(timeout: 10))
+        XCTAssertTrue(confirm.label.contains("Confirm location") || confirm.staticTexts["Confirm location"].exists)
+        shoot("21c-confirm-location")
+        confirm.buttons["Confirm location"].tap()
+        // Kabba's own words for what it recorded, then the machine's page.
+        let said = app.alerts.firstMatch
+        XCTAssertTrue(said.waitForExistence(timeout: 30))
+        XCTAssertTrue(said.staticTexts.matching(NSPredicate(format: "label CONTAINS 'Location recorded'")).firstMatch.exists, "what Kabba recorded")
+        shoot("21c2-location-recorded-message")
+        said.buttons["OK"].tap()
+        XCTAssertTrue(app.scrollViews["damage.story"].waitForExistence(timeout: 30))
+        sleep(4)
+        reach(app, element(app, "damage.location.label"), up: false)
+        XCTAssertEqual(element(app, "damage.location.label").label, "North Yard", "the location Kabba recorded")
+        shoot("21d-location-recorded")
+        let recorded = app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS 'Location recorded: South Yard → North Yard'")).firstMatch
+        XCTAssertTrue(reach(app, recorded).exists, "in the equipment history")
+        shoot("21e-location-in-history")
+    }
+
+    func testI_manageLocationRefusedDuringTransfer() {
+        mode("reset")
+        defer { mode("reset") }
+        let app = signIn(as: "master@edm.test")
+        tap(app.buttons["home.dispatch"])
+        tap(app.buttons["dispatch.manual.create"], wait: 30)
+        XCTAssertTrue(app.scrollViews["manualDispatch.form"].waitForExistence(timeout: 20))
+        chooseTransfer(app, unit: 17, code: movable)
+        tap(element(app, "manualDispatch.to"))
+        pick(app, "South Yard")
+        reach(app, app.buttons["manualDispatch.save"]).tap()
+        XCTAssertTrue(app.alerts.firstMatch.waitForExistence(timeout: 30), "the transfer is created")
+        app.alerts.firstMatch.buttons["OK"].tap()
+        sleep(2)
+        for _ in 0..<5 where !app.buttons["home.equipment"].exists { back(app) }
+        openDamages(app, movable, all: true)
+        tap(app.buttons["damage.location"])
+        let conflict = element(app, "damage.location.conflict")
+        XCTAssertTrue(conflict.waitForExistence(timeout: 20), "refused while the transfer is active")
+        XCTAssertTrue(conflict.label.contains("only one active transfer") || app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'only one active transfer'")).firstMatch.exists)
+        XCTAssertTrue(app.buttons["damage.location.conflict.open"].exists, "with the transfer's link")
+        XCTAssertFalse(app.buttons["damage.location.save"].exists, "nothing to confirm")
+        sleep(1)
+        shoot("22-manage-location-transfer")
+    }
+
+    func testJ_orderedActionPlan() {
+        mode("reset")
+        defer { mode("reset") }
+        let app = signIn(as: "master@edm.test")
+        openDamages(app, analyzed)
+        let first = element(app, "damage.plan.item.0.title")
+        XCTAssertTrue(reach(app, first).exists, "a plan from before is action 1")
+        XCTAssertTrue(first.label.contains("Pressure test the lift circuit"))
+        shoot("23-plan-card-before")
+        reach(app, app.buttons["damage.plan"]).tap()
+        XCTAssertTrue(element(app, "damage.plan.actions").waitForExistence(timeout: 20))
+        sleep(1)
+        reach(app, element(app, "damage.plan.actions"))
+        shoot("24-action-plan-editor")
+
+        // Create Service Ticket (the first kind), then an Other action kept for the company.
+        reach(app, app.buttons["damage.plan.add"]).tap()
+        XCTAssertTrue(app.buttons["damage.plan.action.kind"].waitForExistence(timeout: 10))
+        sleep(1)
+        shoot("24b-add-action")
+        tap(app.buttons["damage.plan.action.done"])
+        sleep(1)
+        reach(app, app.buttons["damage.plan.add"]).tap()
+        tap(app.buttons["damage.plan.action.kind"])
+        pick(app, "Other")
+        let label = app.textFields["damage.plan.action.label"]
+        tap(label)
+        label.typeText("Check the cab glass")
+        app.switches["damage.plan.action.keep"].tap()
+        let detail = app.textFields["damage.plan.action.detail"]
+        tap(detail)
+        detail.typeText("Left door")
+        sleep(1)
+        shoot("24c-other-action")
+        tap(app.buttons["damage.plan.action.done"])
+        sleep(1)
+        reach(app, app.buttons["damage.plan.add"]).tap()
+        tap(app.buttons["damage.plan.action.kind"])
+        pick(app, "Bill Customer")
+        tap(app.buttons["damage.plan.action.done"])
+        sleep(1)
+
+        // Order: Bill Customer up one; action 1 In Progress.
+        reach(app, app.buttons["damage.plan.action.3.up"]).tap()
+        sleep(1)
+        reach(app, app.buttons["damage.plan.action.0.edit"], up: false).tap()
+        tap(app.buttons["damage.plan.action.status"])
+        pick(app, "In Progress")
+        tap(app.buttons["damage.plan.action.done"])
+        sleep(1)
+        let titles = (0..<4).map { element(app, "damage.plan.action.\($0).title").label }
+        XCTAssertEqual(titles, ["1. Pressure test the lift circuit", "2. Create Service Ticket", "3. Bill Customer", "4. Check the cab glass"])
+        reach(app, element(app, "damage.plan.action.0"), up: false)
+        shoot("25-action-plan-ordered")
+        reach(app, app.buttons["damage.decision.save"]).tap()
+        XCTAssertTrue(app.scrollViews["damage.story"].waitForExistence(timeout: 30))
+        sleep(4)
+        let saved = element(app, "damage.plan.item.1.title")
+        XCTAssertTrue(reach(app, saved).exists)
+        XCTAssertEqual(saved.label, "2. Create Service Ticket")
+        XCTAssertEqual(element(app, "damage.plan.item.0.status").staticTexts.firstMatch.label, "In Progress", "the badge reads the status")
+        XCTAssertTrue(app.buttons["damage.plan.item.1.open"].exists, "Create Service Ticket opens Report Damage")
+        XCTAssertFalse(app.buttons["damage.plan.item.3.open"].exists, "an Other action is a reminder only")
+        shoot("26-plan-card-actions")
+
+        app.buttons["damage.plan.item.1.open"].tap()
+        // Two damages are open on this machine: Kabba asks which one needs the ticket.
+        let which = app.tables["equipment.picker"]
+        XCTAssertTrue(which.waitForExistence(timeout: 10), "which damage needs the ticket")
+        XCTAssertTrue(which.cells.matching(NSPredicate(format: "label CONTAINS[c] 'New damage'")).firstMatch.exists, "or a new one")
+        sleep(1)
+        shoot("26b-which-damage")
+        tap(which.cells.firstMatch)
+        sleep(2)
+        let save = app.buttons["damage.report.save"]
+        XCTAssertTrue(reach(app, save).waitForExistence(timeout: 20))
+        XCTAssertEqual(save.label, "Save Damage & Continue to Service Ticket", "the service ticket is asked for already")
+        reach(app, element(app, "damage.report.assessment"), up: false)
+        shoot("27-report-from-plan")
+        tap(app.buttons["damage.report.cancel"].exists ? app.buttons["damage.report.cancel"] : reach(app, app.buttons["damage.report.cancel"]))
+        if app.alerts.firstMatch.waitForExistence(timeout: 3) { app.alerts.firstMatch.buttons["Leave"].tap() }
+    }
+
+    func testK_reportToServiceTicket() {
+        mode("reset")
+        defer { mode("reset") }
+        let app = signIn(as: "master@edm.test")
+        openDamages(app, analyzed)
+        tap(app.buttons["damage.report"])
+        let note = app.textViews["damage.report.note"]
+        tap(note)
+        note.typeText("Cracked hydraulic fitting at the lift arm")
+        let reason = reach(app, app.textFields["damage.report.reason"])
+        tap(reason)
+        reason.typeText("Camera unavailable\n")
+        let ticket = reach(app, element(app, "damage.report.assessment.2"))
+        XCTAssertEqual(app.buttons["damage.report.save"].label, "Save and send")
+        ticket.tap()
+        sleep(1)
+        XCTAssertEqual(app.buttons["damage.report.save"].label, "Save Damage & Continue to Service Ticket")
+        reach(app, app.buttons["damage.report.save"])
+        shoot("28-report-assessment")
+
+        mode("cut")
+        app.buttons["damage.report.save"].tap()
+        XCTAssertTrue(app.scrollViews["damage.handoff.page"].waitForExistence(timeout: 20), "saved once, then the hand-off")
+        sleep(3)
+        XCTAssertFalse(app.buttons["damage.handoff.continue"].exists, "no ticket form before Kabba has the damage")
+        shoot("29a-handoff-waiting")
+        mode("ok")
+        let next = app.buttons["damage.handoff.continue"]
+        XCTAssertTrue(next.waitForExistence(timeout: 150), "continues by itself once Kabba has the damage")
+        sleep(1)
+        shoot("29b-handoff-ready")
+        tap(app.buttons["damage.handoff.done"])
+        XCTAssertTrue(app.scrollViews["damage.story"].waitForExistence(timeout: 20))
+    }
+
+    func testM_homeFiltersAndHistory() {
+        mode("reset")
+        defer { mode("reset") }
+        let app = signIn(as: "master@edm.test")
+        let brand = element(app, "home.brand")
+        XCTAssertTrue(brand.waitForExistence(timeout: 20), "the Option C logo panel")
+        let tile = app.buttons["home.equipment"]
+        XCTAssertTrue(tile.waitForExistence(timeout: 20))
+        XCTAssertLessThan(brand.frame.maxY, tile.frame.minY, "above the tiles")
+        let left = app.buttons["home.queueLine"], right = app.buttons["home.dispatch"]
+        XCTAssertEqual(brand.frame.minX, left.frame.minX, accuracy: 2, "lined up with the tiles' left edge")
+        XCTAssertEqual(brand.frame.maxX, right.frame.maxX, accuracy: 2, "and their right edge")
+        sleep(1)
+        shoot("30-home-option-c")
+
+        tap(tile)
+        tap(app.buttons["equipment.mode.damages"])
+        sleep(2)
+        XCTAssertFalse(app.textFields["equipment.search"].exists, "no separate search above the list")
+        shoot("31-damages-list")
+        app.buttons["equipment.filter"].tap()
+        let field = app.textFields["equipment.search"]
+        XCTAssertTrue(field.waitForExistence(timeout: 10), "the search is in Filters")
+        tap(field)
+        field.typeText(analyzed + "\n")
+        sleep(2)
+        XCTAssertTrue(app.cells["equipment.row.\(analyzed)"].exists)
+        XCTAssertFalse(app.cells["equipment.row.\(undescribed)"].exists, "the search narrows the list")
+        shoot("31b-filters-search")
+        tap(app.buttons["equipment.filter.reset"])
+        sleep(2)
+        XCTAssertNotEqual(app.textFields["equipment.search"].value as? String, analyzed, "Reset clears the search")
+        XCTAssertTrue(app.cells["equipment.row.\(undescribed)"].waitForExistence(timeout: 10), "every machine again")
+        shoot("31c-filters-reset")
+        for _ in 0..<5 where !app.buttons["home.equipment"].exists { back(app) }
+
+        openDamages(app, analyzed)
+        let more = reach(app, app.buttons["damage.history.more"])
+        XCTAssertTrue(more.exists, "history shows three events first")
+        shoot("32-history-three")
+        more.tap()
+        sleep(1)
+        let less = reach(app, app.buttons["damage.history.less"])
+        XCTAssertTrue(less.exists)
+        shoot("32b-history-more")
+        less.tap()
+        sleep(1)
+        XCTAssertTrue(reach(app, app.buttons["damage.history.more"]).exists, "folded again")
+    }
+
+    func testN_homeLargeText() {
+        mode("ok")
+        let app = signIn(as: "master@edm.test", extra: ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityL"])
+        XCTAssertTrue(element(app, "home.brand").waitForExistence(timeout: 20))
+        XCTAssertTrue(app.buttons["home.equipment"].exists)
+        sleep(1)
+        shoot("33-home-large-text")
+    }
+
     // MARK: - Steps
 
-    private func openDamages(_ app: XCUIApplication, _ unit: String) {
+    private func openDamages(_ app: XCUIApplication, _ unit: String, all: Bool = false) {
         tap(app.buttons["home.equipment"])
         tap(app.buttons["equipment.mode.damages"])
         sleep(1)
+        if all { tap(app.buttons["equipment.scope.all"]); sleep(2) }
         if !app.textFields["equipment.search"].exists, app.buttons["equipment.filter"].exists { app.buttons["equipment.filter"].tap(); sleep(1) }  // 1.0.35: Damages search is in Filters
         let field = app.textFields["equipment.search"]
         tap(field)

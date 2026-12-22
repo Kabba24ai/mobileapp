@@ -7,7 +7,10 @@
             "scope_all",
             "thumbnails",
             "captured_by",
-            "hour_reading"
+            "hour_reading",
+            "manage_location",
+            "ordered_actions",
+            "repair_assessment"
         ],
         "filters": {
             "views": [
@@ -234,6 +237,61 @@
                 "label": "Monitor: no repair planned"
             }
         ],
+        "plan_actions": {
+            "kinds": [
+                {
+                    "code": "service_ticket",
+                    "label": "Create Service Ticket",
+                    "opens": "Opens Report Damage, then the service ticket form."
+                },
+                {
+                    "code": "service_center",
+                    "label": "Move to Service Center",
+                    "opens": "Opens Manual Dispatch to send the unit to a supplier."
+                },
+                {
+                    "code": "move_locations",
+                    "label": "Move Locations",
+                    "opens": "Opens an Inventory Transfer between your stores."
+                },
+                {
+                    "code": "bill_customer",
+                    "label": "Bill Customer",
+                    "opens": "Opens customer billing in Kabba on the web."
+                },
+                {
+                    "code": "contact_customer",
+                    "label": "Contact Customer",
+                    "opens": "A reminder on the plan. Contact the customer the way you normally do."
+                },
+                {
+                    "code": "order_parts",
+                    "label": "Order Parts",
+                    "opens": "Opens part documentation for this unit."
+                },
+                {
+                    "code": "other",
+                    "label": "Other",
+                    "opens": "A reminder on the plan."
+                }
+            ],
+            "statuses": [
+                {
+                    "code": "pending",
+                    "label": "Pending"
+                },
+                {
+                    "code": "in_progress",
+                    "label": "In Progress"
+                },
+                {
+                    "code": "completed",
+                    "label": "Completed"
+                }
+            ],
+            "saved": [],
+            "max": 12
+        },
         "return_stores": [
             {
                 "value": "1",

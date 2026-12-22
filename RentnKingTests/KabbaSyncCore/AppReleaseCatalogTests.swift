@@ -243,14 +243,18 @@ final class AppReleaseCatalogTests: XCTestCase {
     func testThe1035NotesComeFirstAndCoverEveryChange() throws {
         XCTAssertEqual(AppReleaseCatalog.history.first?.version, "1.0.35", "Newest first, for presentation.")
         let notes = AppReleaseCatalog.notes(for: "1.0.35")
-        for scope in ["Damages: each machine shows one Next Step Needed", "Analyze Damage drafts", "Dispatch a machine straight from its damage page",
-                      "+ Manual Dispatch on the Dispatch list"] {
+        for scope in ["Damages: each machine shows one Next Step Needed", "Analyze Damage drafts", "Action plans hold several actions in order",
+                      "Report Damage asks whether a service ticket is needed", "Manage Location records where a machine already is",
+                      "Dispatch a machine straight from its damage page", "+ Manual Dispatch on the Dispatch list",
+                      "Damages: the equipment search is now in Filters", "Home: a larger KABBA.AI logo"] {
             XCTAssertTrue(notes.contains { $0.hasPrefix(scope) }, "missing: \(scope)")
         }
         XCTAssertTrue(notes.first?.contains("where your company has switched on Damage Management") ?? false)
         XCTAssertTrue(notes.contains { $0.hasPrefix("Analyze Damage") && $0.contains("Nothing changes until you save it") && $0.contains("where your company has switched it on") },
                       "the draft changes nothing, and it is off until a company switches it on")
         XCTAssertFalse(notes.contains { $0.localizedCaseInsensitiveContains("safe") }, "the app never calls a machine safe")
+        XCTAssertTrue(notes.contains { $0.hasPrefix("Report Damage") && $0.contains("created only when you submit that form") }, "no ticket by itself")
+        XCTAssertTrue(notes.contains { $0.hasPrefix("Manage Location") && $0.contains("does not schedule a move") }, "it records, it does not move")
         XCTAssertEqual(notes.last, "Various fixes and refinements")
         XCTAssertFalse(AppReleaseCatalog.notes(for: "1.0.34").contains { $0.contains("Next Step") || $0.contains("Manual Dispatch") || $0.contains("Analyze") },
                        "1.0.34 shipped without them; its notes must not claim them.")

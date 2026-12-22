@@ -1,0 +1,121 @@
+{
+    "success": true,
+    "message": "Location recorded.",
+    "data": {
+        "changed": true,
+        "result": "Location recorded: Waverly.",
+        "location": {
+            "location": {
+                "state": "at_store",
+                "state_label": "On-Site",
+                "label": "Waverly",
+                "place_name": "Waverly",
+                "lost_stolen": false,
+                "store": {
+                    "id": 2,
+                    "name": "Waverly"
+                },
+                "since": null
+            },
+            "version": "2.0.0.0.available",
+            "operations": [
+                {
+                    "code": "move_to_store",
+                    "label": "Move to Store",
+                    "explains": "Records the store the unit is already at. No dispatch is created. Existing damage status is retained for a store correction. Pending truck deliveries and returns for this unit follow it to the new store."
+                },
+                {
+                    "code": "move_off_site",
+                    "label": "Move Off-Site",
+                    "explains": "Records that the unit is already at an outside supplier. It is marked Damaged and leaves availability until Return On-Site. No dispatch is created."
+                }
+            ],
+            "conflict": null,
+            "stores": [
+                {
+                    "id": 1,
+                    "name": "Main Yard"
+                },
+                {
+                    "id": 2,
+                    "name": "Waverly"
+                }
+            ],
+            "suppliers": [
+                {
+                    "id": 1,
+                    "unique_id": "SUP-ASJY-GK4D",
+                    "name": "Example Dealer",
+                    "city": "Testville"
+                }
+            ],
+            "reasons": [
+                {
+                    "code": "already_moved",
+                    "label": "Unit already moved"
+                },
+                {
+                    "code": "record_wrong",
+                    "label": "Correcting a wrong record"
+                },
+                {
+                    "code": "found_elsewhere",
+                    "label": "Found at another location"
+                },
+                {
+                    "code": "sent_for_repair",
+                    "label": "Sent out for repair"
+                },
+                {
+                    "code": "back_from_repair",
+                    "label": "Back from repair"
+                },
+                {
+                    "code": "other",
+                    "label": "Other (explain in the note)"
+                }
+            ]
+        },
+        "unit": {
+            "unique_id": "EQP-GDQK-05IC",
+            "equipment_id": "TL-0001",
+            "name": "Track Loader 75",
+            "brand": "AuditBrand",
+            "model": "TL 75",
+            "status": {
+                "value": "available",
+                "label": "Available"
+            },
+            "category": {
+                "id": 1,
+                "name": "Skid Steer"
+            },
+            "product": {
+                "id": 1,
+                "name": "Track Loader 75"
+            },
+            "location": {
+                "type": "store",
+                "label": "Waverly",
+                "store_id": 2
+            },
+            "bucket": null,
+            "reconcile_reason": null,
+            "also": [],
+            "open_findings": 0,
+            "blocking_findings": 0,
+            "rental_blocked": false,
+            "open_since": null,
+            "headline": null,
+            "plan": null,
+            "dealer_stage": null,
+            "next_booking": null,
+            "attention": [],
+            "billing": {
+                "needed": false,
+                "payment_outstanding": false
+            }
+        }
+    },
+    "request_id": "fa1b7218-9e8d-4474-bf48-a599d557bbe1"
+}

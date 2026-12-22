@@ -1,0 +1,82 @@
+{
+    "success": true,
+    "message": "Action plan saved.",
+    "data": {
+        "plan_id": 1,
+        "version": 1,
+        "unit": {
+            "unique_id": "EQP-D8KI-SKF5",
+            "equipment_id": "TL-0001",
+            "name": "Track Loader 75",
+            "brand": "AuditBrand",
+            "model": "TL 75",
+            "status": {
+                "value": "available",
+                "label": "Available"
+            },
+            "category": {
+                "id": 1,
+                "name": "Skid Steer"
+            },
+            "product": {
+                "id": 1,
+                "name": "Track Loader 75"
+            },
+            "location": {
+                "type": "store",
+                "label": "Main Yard",
+                "store_id": 1
+            },
+            "bucket": null,
+            "reconcile_reason": null,
+            "also": [],
+            "open_findings": 0,
+            "blocking_findings": 0,
+            "rental_blocked": false,
+            "open_since": null,
+            "headline": null,
+            "plan": {
+                "id": 1,
+                "finding_id": null,
+                "version": 1,
+                "route": {
+                    "value": "assess",
+                    "label": "On Yard: assess / decide"
+                },
+                "next_action": "Create Service Ticket: Hose at the lift arm",
+                "actions": [
+                    {
+                        "id": "3yslfebn9b",
+                        "kind": "service_ticket",
+                        "label": "Create Service Ticket",
+                        "detail": "Hose at the lift arm",
+                        "status": "pending",
+                        "status_label": "Pending"
+                    },
+                    {
+                        "id": "gfrjqf2wbd",
+                        "kind": "other",
+                        "label": "Pressure test after repair",
+                        "detail": null,
+                        "status": "in_progress",
+                        "status_label": "In Progress"
+                    }
+                ],
+                "owner_id": 4,
+                "owner_name": "Yuri Yard",
+                "due_on": "2026-12-24",
+                "is_overdue": false,
+                "service_ticket": null,
+                "supplier": null
+            },
+            "dealer_stage": null,
+            "next_booking": null,
+            "attention": [],
+            "billing": {
+                "needed": false,
+                "payment_outstanding": false
+            }
+        }
+    },
+    "request_id": "ca59cce2-4694-4d14-801b-65180c726e3e"
+}

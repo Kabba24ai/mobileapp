@@ -37,6 +37,8 @@ final class DamageStoryViewController: UIViewController {
     private var isAnalyzing = false
     /// 1.0.35: the history shows three events until the person opens the rest.
     private var historyExpanded = false
+    /// Words from a page that is closing: shown once this page is on screen again.
+    private var waitingWords: String?
     private var analysisProblem: String?
     /// Steps of an AI plan draft a person changed on this phone, by draft id. Never sent by themselves.
     private var editedSteps: [String: [String]] = [:]
@@ -138,7 +140,21 @@ final class DamageStoryViewController: UIViewController {
     private func reload(saying words: String? = nil) {
         load()
         NotificationCenter.default.post(name: .equipmentDamageChanged, object: nil)
-        if let words { LightAlert.show(on: self, message: words) }
+        guard let words else { return }
+        // The page that sent them is still on top: a message now would keep it from closing.
+        if view.window != nil, presentedViewController == nil {
+            LightAlert.show(on: self, message: words)
+        } else {
+            waitingWords = words
+        }
+    }
+
+    override func viewDidAppear(_ animated: Bool) {
+        super.viewDidAppear(animated)
+        if let words = waitingWords {
+            waitingWords = nil
+            LightAlert.show(on: self, message: words)
+        }
     }
 
     @objc private func phoneRecordsChanged(_ note: Notification) {
@@ -237,9 +253,19 @@ final class DamageStoryViewController: UIViewController {
         var badges: [UIView] = []
         if let bucket = unit.bucket { badges.append(LightBadge(bucket.label, tone: .bucket(bucket.value))) }
         if let status = unit.status { badges.append(LightBadge(status.label, tone: .status(status.label))) }
+        // 1.0.35: Manage Location beside where the unit is, for whoever Kabba lets record it.
+        let manages = story?.may(.manageLocation) ?? false
+        var placeRow: UIView?
+        if manages {
+            let place = UILabel.light(unit.location.label, size: 14, weight: .bold)
+            place.accessibilityIdentifier = "damage.location.label"
+            let button = LightButton("✎ Manage Location", style: .tinted, size: 13, identifier: "damage.location") { [weak self] in self?.manageLocation() }
+            button.accessibilityHint = "Records where the machine already is. It does not schedule a move."
+            placeRow = LightSplitLine(place, button, sideBySide: .center)
+        }
         header.show(code: unit.equipmentId, name: unit.name,
-                    place: [unit.category?.name, unit.location.label].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: " · "),
-                    badges: badges, below: billingBox(unit))
+                    place: [unit.category?.name, manages ? nil : unit.location.label].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: " · "),
+                    badges: badges, below: billingBox(unit), placeRow: placeRow)
     }
 
     /// Who has not been billed or has not paid. Customer and amount only when Kabba sent them.
@@ -415,6 +441,13 @@ final class DamageStoryViewController: UIViewController {
     private func accept(_ latest: DamageAnalysis, steps: [String], _ story: DamageStory) {
         var note = "From the AI draft:\n" + steps.enumerated().map { "\($0.offset + 1). \($0.element)" }.joined(separator: "\n")
         if !latest.draft.partsToInvestigate.isEmpty { note += "\nParts to investigate: " + latest.draft.partsToInvestigate.joined(separator: ", ") }
+        // 1.0.35: each step is an "Other" action, after what is planned already. Nothing is
+        // replaced and nothing is saved until the person saves the plan.
+        if options?.supports("ordered_actions") ?? false, let catalog = options?.planActions {
+            var list = DamagePlanActionList(plan: story.unitPlan, max: catalog.max)
+            list.append(DamagePlanActionList.fromDraft(steps, max: list.max).rows)
+            return decide(.plan(story.unitPlan, findingId: nil), prefill: ["note": String(note.prefix(1000))], actions: list)
+        }
         decide(.plan(story.unitPlan, findingId: nil), prefill: ["next_action": String(steps[0].prefix(500)), "note": String(note.prefix(1000))])
     }
 
@@ -446,11 +479,64 @@ final class DamageStoryViewController: UIViewController {
         return LightSplitButtonRow(dispatch, report, share: 0.4)
     }
 
-    private func dispatch() {
+    private func dispatch(_ relatesTo: ManualDispatchRelatesTo = .equipment, locationSource: String? = nil) {
         guard ManualDispatchFeature.canCreate else { return }
-        let start = ManualDispatchStart(relatesTo: .equipment, categoryId: unit?.category?.id,
-                                        equipmentCode: unit?.equipmentId ?? machine.code, storeId: unit?.location.storeId, machineContext: true)
+        let start = ManualDispatchStart(relatesTo: relatesTo, categoryId: unit?.category?.id,
+                                        equipmentCode: unit?.equipmentId ?? machine.code, storeId: unit?.location.storeId, machineContext: true,
+                                        locationSource: locationSource)
         push(ManualDispatchFormViewController(start: start))
+    }
+
+    // MARK: - Manage Location and the plan's actions (1.0.35)
+
+    private func manageLocation() {
+        guard let unit else { return }
+        push(DamageLocationViewController(unit) { [weak self] words in self?.reload(saying: words) })
+    }
+
+    private var billingURL: URL? {
+        guard options?.can.billing ?? false, let url = unit?.billing?.webUrl.flatMap(URL.init(string:)), ["http", "https"].contains(url.scheme ?? "") else { return nil }
+        return url
+    }
+
+    /// An action opens the existing flow for it, where this person may use that flow. Contact
+    /// Customer and Other are reminders on the plan: they open nothing.
+    private func canOpen(_ action: DamagePlanAction) -> Bool {
+        guard let story, !action.isCompleted else { return false }
+        switch DamagePlanActionKind(rawValue: action.kind) {
+        case .serviceTicket: return story.may(.report)
+        case .serviceCenter, .moveLocations: return ManualDispatchFeature.isOffered && ManualDispatchFeature.canCreate
+        case .billCustomer: return billingURL != nil
+        case .orderParts: return story.may(.documentPart)
+        case .contactCustomer, .other, .none: return false
+        }
+    }
+
+    private func open(_ action: DamagePlanAction) {
+        switch DamagePlanActionKind(rawValue: action.kind) {
+        case .serviceTicket: reportForTicket()
+        case .serviceCenter: dispatch(.equipment, locationSource: "supplier")
+        case .moveLocations: dispatch(.inventoryTransfer)
+        case .billCustomer:
+            guard let url = billingURL else { return }
+            let page = SFSafariViewController(url: url)
+            page.preferredControlTintColor = LightTheme.teal
+            (navigationController?.topViewController ?? self).present(page, animated: true)
+        case .orderParts: documentPart()
+        case .contactCustomer, .other, .none: break
+        }
+    }
+
+    /// Create Service Ticket: Report Damage for the damage it is about, with the service ticket
+    /// asked for. The ticket form follows once the report is saved.
+    private func reportForTicket() {
+        let open = (story?.openFindings ?? []).filter { $0.may(.addObservation) }
+        if open.isEmpty { return report(.newDamage, assessment: .serviceTicket) }
+        if open.count == 1 { return report(.observation(open[0]), assessment: .serviceTicket) }
+        let items = open.map { LightPickerItem(title: $0.headline, detail: $0.reference) } + [LightPickerItem(title: "New damage")]
+        LightPicker.present(from: navigationController?.topViewController ?? self, title: "Which damage needs the ticket?", items: items, selected: nil) { [weak self] index in
+            self?.report(index < open.count ? .observation(open[index]) : .newDamage, assessment: .serviceTicket)
+        }
     }
 
     @objc private func manualDispatchChanged() { render() }
@@ -526,8 +612,16 @@ final class DamageStoryViewController: UIViewController {
     private func planCard(_ story: DamageStory) -> UIView {
         let card = LightCard("Action plan")
         if let plan = story.unitPlan {
-            card.add(UILabel.light(plan.nextAction ?? "No next action", size: 14, weight: .bold),
-                     UILabel.light([plan.ownerName ?? "Unassigned", DamageDates.day(plan.dueOn).map { "due \($0)" } ?? "no due date"].joined(separator: " · "), size: 12, color: LightTheme.secondaryText))
+            if let actions = plan.actions, !actions.isEmpty {
+                // 1.0.35: the ordered plan, each action with its status and the flow it opens.
+                for (index, action) in actions.enumerated() {
+                    card.add(DamagePlanActionLook.line(action, number: index + 1, catalog: options?.planActions, identifier: "damage.plan.item.\(index)",
+                                                       open: canOpen(action) ? { [weak self] in self?.open(action) } : nil))
+                }
+            } else {
+                card.add(UILabel.light(plan.nextAction ?? "No next action", size: 14, weight: .bold))
+            }
+            card.add(UILabel.light([plan.ownerName ?? "Unassigned", DamageDates.day(plan.dueOn).map { "due \($0)" } ?? "no due date"].joined(separator: " · "), size: 12, color: LightTheme.secondaryText))
             if plan.isOverdue { card.add(LightBadgeFlow([LightBadge("Overdue", tone: .red)])) }
             card.add(UILabel.light(plan.route.label, size: 12, color: LightTheme.secondaryText))
             if let ticket = plan.serviceTicket { card.add(UILabel.light("Service ticket \(ticket.number ?? String(ticket.id))", size: 12, color: LightTheme.secondaryText)) }
@@ -549,7 +643,9 @@ final class DamageStoryViewController: UIViewController {
         }
         // With an AI draft and no plan yet, Accept Plan opens this same form.
         if story.may(.plan), !(story.unitPlan == nil && draft != nil && !isKept && !(story.details.analysis?.latest?.isStale ?? true)) {
-            card.add(LightButton(story.unitPlan == nil ? "Make an action plan" : "Update action plan", size: 13, identifier: "damage.plan") { [weak self] in self?.decide(.plan(story.unitPlan, findingId: nil)) })
+            card.add(LightButton(story.unitPlan == nil ? "Make an action plan" : (story.unitPlan?.actions != nil ? "Edit action plan" : "Update action plan"), size: 13, identifier: "damage.plan") { [weak self] in
+                self?.decide(.plan(story.unitPlan, findingId: nil))
+            })
         }
         if story.may(.confirmDeparture), let plan = story.unitPlan {
             card.add(LightButton("Confirm dealer departure", size: 13, identifier: "damage.departure") { [weak self] in self?.decide(.departure(plan)) })
@@ -625,8 +721,8 @@ final class DamageStoryViewController: UIViewController {
 
     private func open(_ shots: [DamageShot], _ subtitle: String, add: (() -> Void)?) { push(DamageGalleryViewController(subtitle: subtitle, shots: shots, onAdd: add)) }
 
-    private func report(_ purpose: DamageReportViewController.Purpose) {
-        push(DamageReportViewController(machine, options: options, purpose: purpose) {})
+    private func report(_ purpose: DamageReportViewController.Purpose, assessment: DamageRepairAssessment? = nil) {
+        push(DamageReportViewController(machine, options: options, purpose: purpose, assessment: assessment) {})
     }
 
     /// Media needs something to belong to. A machine without open damage asks for the damage first.
@@ -665,10 +761,12 @@ final class DamageStoryViewController: UIViewController {
         LightPicker.present(from: self, title: "Manager actions", items: all.map { LightPickerItem(title: $0.0) }, selected: nil) { [weak self] in self?.decide(all[$0].1) }
     }
 
-    private func decide(_ choice: DamageChoice, prefill: [String: String] = [:]) {
+    private func decide(_ choice: DamageChoice, prefill: [String: String] = [:], actions: DamagePlanActionList? = nil) {
         guard let unit, let options else { return }
         guard !isKept else { return LightAlert.show(on: self, message: DamageWords.needsConnection) }
-        push(DamageDecisionViewController(unit, options: options, decision: choice, prefill: prefill) { [weak self] words in self?.reload(saying: words) })
+        push(DamageDecisionViewController(unit, options: options, decision: choice, prefill: prefill, actions: actions,
+                                          canOpenAction: { [weak self] in self?.canOpen($0) ?? false },
+                                          openAction: { [weak self] in self?.open($0) }) { [weak self] words in self?.reload(saying: words) })
     }
 
     /// Kabba refused a record from this phone.

@@ -10,6 +10,7 @@
 		5AEDDE0C16C5DC8DCECC3C33 /* EquipmentLightHostedTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5AEDC5893DEAA994BB931661 /* EquipmentLightHostedTests.swift */; };
 		5AED13E3D2296ECAD2CD077A /* EquipmentDamageContractTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5AEDFECE5954FF2E5D151209 /* EquipmentDamageContractTests.swift */; };
 		5AED8BAC6E9282F339499338 /* DamageNextStepAnalysisTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5AEDA99002B1480726156381 /* DamageNextStepAnalysisTests.swift */; };
+		5AED06050B6A8AA4B4C89251 /* DamagePlanActionsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5AED7F57DF14923BB240DAA1 /* DamagePlanActionsTests.swift */; };
 		5AED65E2FB069BD5134ACEA4 /* ManualDispatchCreateTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5AED47D0F14D557B73A561C4 /* ManualDispatchCreateTests.swift */; };
 		5AED857E21A2038B8FD7AE75 /* DispatchDamageNotice.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5AED9C4D5E9B6B60AFBBFF9E /* DispatchDamageNotice.swift */; };
 		5AED3D614C0693E2555BD302 /* DispatchJobHeader.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5AED7EBA8700C6FC0CC1D302 /* DispatchJobHeader.swift */; };
@@ -23,12 +24,17 @@
 		5AED957C0ADA228FEAAB5158 /* EquipmentLightPages.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5AED91B894CB9D5462D926EC /* EquipmentLightPages.swift */; };
 		5AED5775C54DAD1B8D98E653 /* LightChoiceControls.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5AEDCC6B416E6A143B7A51E5 /* LightChoiceControls.swift */; };
 		5AED782EFC2B4577E002416F /* EquipmentDamage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5AED9211071AA5B132810EC5 /* EquipmentDamage.swift */; };
+		5AED8F46F5FBC7BDA6FEC4D4 /* DamagePlanActions.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5AED56B24490AA64F5926B22 /* DamagePlanActions.swift */; };
 		5AEDEB50CF869056A5C0D314 /* ManualDispatchCreate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5AEDA60482A86C73765CD4BC /* ManualDispatchCreate.swift */; };
 		5AEDB0690A0C0ED39C8BCF75 /* EquipmentDamage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5AED9211071AA5B132810EC5 /* EquipmentDamage.swift */; };
+		5AEDD510215840B892870C65 /* DamagePlanActions.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5AED56B24490AA64F5926B22 /* DamagePlanActions.swift */; };
 		5AED97F5590413AF10282964 /* ManualDispatchCreate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5AEDA60482A86C73765CD4BC /* ManualDispatchCreate.swift */; };
 		5AED38F175AE5DF38BC738BD /* DamageStoryViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5AED35EBC4A8375EE9A49606 /* DamageStoryViewController.swift */; };
 		5AEDDDA54B37B4433D536654 /* DamageAPI.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5AED0F69607DDDB889F0986E /* DamageAPI.swift */; };
 		5AED63A2BF5AEC3EA0210DB6 /* DamageNextStepViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5AED5B63691BCBB54123B70F /* DamageNextStepViews.swift */; };
+		5AEDC1B1593DE06A60B35F6A /* DamageTicketHandoffViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5AED3AF5D5B6836035FCEDAF /* DamageTicketHandoffViewController.swift */; };
+		5AEDABE827A49CE91AFDB1D7 /* DamagePlanActionViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5AEDC746CDC3F57E55351FAF /* DamagePlanActionViews.swift */; };
+		5AED1E640B89FFC8C846DDD1 /* DamageLocationViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5AED94A470D2590894489896 /* DamageLocationViewController.swift */; };
 		5AED7B27A1684F351F6CF805 /* EquipmentListViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5AED6B47FF3527992E3CECA4 /* EquipmentListViews.swift */; };
 		5AED8406318CCD6F5BB487FB /* EquipmentLightSheets.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5AEDA6CD09F508DE287C5EBF /* EquipmentLightSheets.swift */; };
 		5AED3D614C0693E2555B3969 /* EquipmentLightControls.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5AED7EBA8700C6FC0CC13FE6 /* EquipmentLightControls.swift */; };
@@ -702,6 +708,7 @@
 		5AEDC5893DEAA994BB931661 /* EquipmentLightHostedTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EquipmentLightHostedTests.swift; sourceTree = "<group>"; };
 		5AEDFECE5954FF2E5D151209 /* EquipmentDamageContractTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EquipmentDamageContractTests.swift; sourceTree = "<group>"; };
 		5AEDA99002B1480726156381 /* DamageNextStepAnalysisTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DamageNextStepAnalysisTests.swift; sourceTree = "<group>"; };
+		5AED7F57DF14923BB240DAA1 /* DamagePlanActionsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DamagePlanActionsTests.swift; sourceTree = "<group>"; };
 		5AED47D0F14D557B73A561C4 /* ManualDispatchCreateTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ManualDispatchCreateTests.swift; sourceTree = "<group>"; };
 		5AED9C4D5E9B6B60AFBBFF9E /* DispatchDamageNotice.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DispatchDamageNotice.swift; sourceTree = "<group>"; };
 		5AED7EBA8700C6FC0CC1D302 /* DispatchJobHeader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DispatchJobHeader.swift; sourceTree = "<group>"; };
@@ -715,10 +722,14 @@
 		5AED91B894CB9D5462D926EC /* EquipmentLightPages.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EquipmentLightPages.swift; sourceTree = "<group>"; };
 		5AEDCC6B416E6A143B7A51E5 /* LightChoiceControls.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LightChoiceControls.swift; sourceTree = "<group>"; };
 		5AED9211071AA5B132810EC5 /* EquipmentDamage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EquipmentDamage.swift; sourceTree = "<group>"; };
+		5AED56B24490AA64F5926B22 /* DamagePlanActions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DamagePlanActions.swift; sourceTree = "<group>"; };
 		5AEDA60482A86C73765CD4BC /* ManualDispatchCreate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ManualDispatchCreate.swift; sourceTree = "<group>"; };
 		5AED35EBC4A8375EE9A49606 /* DamageStoryViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DamageStoryViewController.swift; sourceTree = "<group>"; };
 		5AED0F69607DDDB889F0986E /* DamageAPI.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DamageAPI.swift; sourceTree = "<group>"; };
 		5AED5B63691BCBB54123B70F /* DamageNextStepViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DamageNextStepViews.swift; sourceTree = "<group>"; };
+		5AED3AF5D5B6836035FCEDAF /* DamageTicketHandoffViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DamageTicketHandoffViewController.swift; sourceTree = "<group>"; };
+		5AEDC746CDC3F57E55351FAF /* DamagePlanActionViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DamagePlanActionViews.swift; sourceTree = "<group>"; };
+		5AED94A470D2590894489896 /* DamageLocationViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DamageLocationViewController.swift; sourceTree = "<group>"; };
 		5AED6B47FF3527992E3CECA4 /* EquipmentListViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EquipmentListViews.swift; sourceTree = "<group>"; };
 		5AEDA6CD09F508DE287C5EBF /* EquipmentLightSheets.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EquipmentLightSheets.swift; sourceTree = "<group>"; };
 		5AED7EBA8700C6FC0CC13FE6 /* EquipmentLightControls.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EquipmentLightControls.swift; sourceTree = "<group>"; };
@@ -1331,6 +1342,9 @@
 				5AED35EBC4A8375EE9A49606 /* DamageStoryViewController.swift */,
 				5AED0F69607DDDB889F0986E /* DamageAPI.swift */,
 				5AED5B63691BCBB54123B70F /* DamageNextStepViews.swift */,
+				5AED3AF5D5B6836035FCEDAF /* DamageTicketHandoffViewController.swift */,
+				5AEDC746CDC3F57E55351FAF /* DamagePlanActionViews.swift */,
+				5AED94A470D2590894489896 /* DamageLocationViewController.swift */,
 			);
 			path = Damages;
 			sourceTree = "<group>";
@@ -2435,6 +2449,7 @@
 			isa = PBXGroup;
 			children = (
 				5AED9211071AA5B132810EC5 /* EquipmentDamage.swift */,
+				5AED56B24490AA64F5926B22 /* DamagePlanActions.swift */,
 				5AEDA60482A86C73765CD4BC /* ManualDispatchCreate.swift */,
 				5A8000000000000000000001 /* CapturedMediaNotice.swift */,
 				5A9B00000000000000000001 /* EarlierDeliveryVideo.swift */,
@@ -2665,6 +2680,7 @@
 			children = (
 				5AEDFECE5954FF2E5D151209 /* EquipmentDamageContractTests.swift */,
 				5AEDA99002B1480726156381 /* DamageNextStepAnalysisTests.swift */,
+				5AED7F57DF14923BB240DAA1 /* DamagePlanActionsTests.swift */,
 				5AED47D0F14D557B73A561C4 /* ManualDispatchCreateTests.swift */,
 				5A8000000000000000000004 /* CustomerSiteCompletionTests.swift */,
 				5A5C000000000000000000E9 /* DispatchWorkloadTests.swift */,
@@ -3125,10 +3141,14 @@
 				5AED957C0ADA228FEAAB5158 /* EquipmentLightPages.swift in Sources */,
 				5AED5775C54DAD1B8D98E653 /* LightChoiceControls.swift in Sources */,
 				5AEDB0690A0C0ED39C8BCF75 /* EquipmentDamage.swift in Sources */,
+				5AEDD510215840B892870C65 /* DamagePlanActions.swift in Sources */,
 				5AED97F5590413AF10282964 /* ManualDispatchCreate.swift in Sources */,
 				5AED38F175AE5DF38BC738BD /* DamageStoryViewController.swift in Sources */,
 				5AEDDDA54B37B4433D536654 /* DamageAPI.swift in Sources */,
 				5AED63A2BF5AEC3EA0210DB6 /* DamageNextStepViews.swift in Sources */,
+				5AEDC1B1593DE06A60B35F6A /* DamageTicketHandoffViewController.swift in Sources */,
+				5AEDABE827A49CE91AFDB1D7 /* DamagePlanActionViews.swift in Sources */,
+				5AED1E640B89FFC8C846DDD1 /* DamageLocationViewController.swift in Sources */,
 				5AED7B27A1684F351F6CF805 /* EquipmentListViews.swift in Sources */,
 				5AED8406318CCD6F5BB487FB /* EquipmentLightSheets.swift in Sources */,
 				5AED3D614C0693E2555B3969 /* EquipmentLightControls.swift in Sources */,
@@ -3485,8 +3505,10 @@
 			files = (
 				5AED13E3D2296ECAD2CD077A /* EquipmentDamageContractTests.swift in Sources */,
 				5AED8BAC6E9282F339499338 /* DamageNextStepAnalysisTests.swift in Sources */,
+				5AED06050B6A8AA4B4C89251 /* DamagePlanActionsTests.swift in Sources */,
 				5AED65E2FB069BD5134ACEA4 /* ManualDispatchCreateTests.swift in Sources */,
 				5AED782EFC2B4577E002416F /* EquipmentDamage.swift in Sources */,
+				5AED8F46F5FBC7BDA6FEC4D4 /* DamagePlanActions.swift in Sources */,
 				5AEDEB50CF869056A5C0D314 /* ManualDispatchCreate.swift in Sources */,
 				5A8000000000000000000005 /* CustomerSiteCompletionTests.swift in Sources */,
 				5A8000000000000000000003 /* CapturedMediaNotice.swift in Sources */,
@@ -3876,7 +3898,7 @@
 				CODE_SIGN_ENTITLEMENTS = RentnKing/RentnKing.entitlements;
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1024;
+				CURRENT_PROJECT_VERSION = 1025;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				DEVELOPMENT_TEAM = A9U32VVCRV;
 				ENABLE_APP_SANDBOX = NO;
@@ -3899,7 +3921,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.0.34;
+				MARKETING_VERSION = 1.0.35;
 				PRODUCT_BUNDLE_IDENTIFIER = com.RentnKingNew.app;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				PROVISIONING_PROFILE_SPECIFIER = "";
@@ -3918,7 +3940,7 @@
 				CODE_SIGN_ENTITLEMENTS = RentnKing/RentnKing.entitlements;
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1024;
+				CURRENT_PROJECT_VERSION = 1025;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				DEVELOPMENT_TEAM = A9U32VVCRV;
 				ENABLE_APP_SANDBOX = NO;
@@ -3941,7 +3963,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.0.34;
+				MARKETING_VERSION = 1.0.35;
 				PRODUCT_BUNDLE_IDENTIFIER = com.RentnKingNew.app;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				PROVISIONING_PROFILE_SPECIFIER = "";
@@ -3957,7 +3979,7 @@
 				CODE_SIGN_ENTITLEMENTS = RentnKinExtension/RentnKinExtension.entitlements;
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1024;
+				CURRENT_PROJECT_VERSION = 1025;
 				DEVELOPMENT_TEAM = A9U32VVCRV;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = RentnKinExtension/Info.plist;
@@ -3969,7 +3991,7 @@
 					"@executable_path/Frameworks",
 					"@executable_path/../../Frameworks",
 				);
-				MARKETING_VERSION = 1.0.34;
+				MARKETING_VERSION = 1.0.35;
 				PRODUCT_BUNDLE_IDENTIFIER = com.RentnKingNew.app.RentnKinExtension;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				PROVISIONING_PROFILE_SPECIFIER = "";
@@ -3986,7 +4008,7 @@
 				CODE_SIGN_ENTITLEMENTS = RentnKinExtension/RentnKinExtension.entitlements;
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1024;
+				CURRENT_PROJECT_VERSION = 1025;
 				DEVELOPMENT_TEAM = A9U32VVCRV;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = RentnKinExtension/Info.plist;
@@ -3998,7 +4020,7 @@
 					"@executable_path/Frameworks",
 					"@executable_path/../../Frameworks",
 				);
-				MARKETING_VERSION = 1.0.34;
+				MARKETING_VERSION = 1.0.35;
 				PRODUCT_BUNDLE_IDENTIFIER = com.RentnKingNew.app.RentnKinExtension;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				PROVISIONING_PROFILE_SPECIFIER = "";

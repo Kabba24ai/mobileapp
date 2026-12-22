@@ -1529,15 +1529,37 @@ extension NextStopWorkflowHostedTests {
     }
 
     func testTheBoardOffersOnlyATripStillUnderWayToday() {
+        // 1.0.35 puts + Manual Dispatch in the same header for people who may create one: pin
+        // that answer, so this test sees only the trip it is about.
+        let suite = "NextStopWorkflowHostedTests.manualDispatch"
+        let keptStore = ManualDispatchFeature.store, keptIdentity = ManualDispatchFeature.identity
+        let store = UserDefaults(suiteName: suite)!
+        store.removePersistentDomain(forName: suite)
+        ManualDispatchFeature.store = store
+        ManualDispatchFeature.identity = { ("hosted-test", 1) }
+        defer { ManualDispatchFeature.store = keptStore; ManualDispatchFeature.identity = keptIdentity; store.removePersistentDomain(forName: suite) }
+
         let (list, _) = board(orders: [], driverId: garyId)
         let table = UITableView(frame: CGRect(x: 0, y: 0, width: 390, height: 600))
         list.tblView = table
-        for state in [NextStopState.idle,
+        let states = [NextStopState.idle,
                       .arrivedAtShop(shop: bonAquaShop, selectedAt: Date(), arrivedAt: Date()),
-                      .shopSelected(shop: bonAquaShop, selectedAt: Date().addingTimeInterval(-2 * 86_400))] {
+                      .shopSelected(shop: bonAquaShop, selectedAt: Date().addingTimeInterval(-2 * 86_400))]
+        for state in states {
             list.nextStopTrip = { state }
             list.renderBoardHeader()
             XCTAssertNil(table.tableHeaderView, "nothing to continue for \(state)")
+        }
+
+        // Someone who may create a Manual Dispatch: the button, still no trip to continue.
+        store.set("yes", forKey: "kabba.manualDispatch.canCreate.hosted-test.1")
+        XCTAssertTrue(ManualDispatchFeature.canCreate)
+        for state in states {
+            list.nextStopTrip = { state }
+            list.renderBoardHeader()
+            let header = table.tableHeaderView
+            XCTAssertNotNil(header?.subviews.first { $0.accessibilityIdentifier == "dispatch.manual.create" }, "+ Manual Dispatch for \(state)")
+            XCTAssertNil(header?.subviews.first { $0.accessibilityIdentifier == "dispatch.nextStop.continue" }, "nothing to continue for \(state)")
         }
     }
 

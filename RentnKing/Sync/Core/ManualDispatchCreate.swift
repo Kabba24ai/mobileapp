@@ -390,6 +390,9 @@ struct ManualDispatchStart: Equatable {
     var storeId: Int?
     /// Opened from a machine's page: the task is about this machine, so General / No Equipment is not offered.
     var machineContext = false
+    /// 1.0.35, from an action plan's Move to Service Center: "supplier" starts on the supplier list.
+    /// Used only when Kabba offers it.
+    var locationSource: String?
 }
 
 /// Everything on the form. Pure: the screen draws it, Kabba checks it again.
@@ -445,6 +448,10 @@ struct ManualDispatchDraft: Equatable {
         relatesTo = start.machineContext && !start.relatesTo.needsUnit ? .equipment : start.relatesTo
         categoryId = start.categoryId
         locationSource = form?.defaultLocationSource ?? "manual"
+        if let wanted = start.locationSource, relatesTo != .inventoryTransfer,
+           form?.locationSources?.contains(where: { $0.value == wanted }) ?? false {
+            locationSource = wanted
+        }
         let stores = form?.stores ?? []
         if let id = start.storeId, stores.contains(where: { $0.id == id }) {
             storeId = id

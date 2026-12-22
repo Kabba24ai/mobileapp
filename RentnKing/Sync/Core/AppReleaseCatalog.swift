@@ -44,14 +44,20 @@ enum AppReleaseCatalog {
 
     /// Every release, NEWEST FIRST (presentation order only).
     static let history: [AppRelease] = [
-        // 1.0.35 (1025) — the 1.0.35 implementation package of 2026-12-22: Next Step Needed and Analyze Damage on
-        // the damage page, Dispatch from Damages and + Manual Dispatch on the Dispatch list, over the web's Manual
-        // Dispatch (Laravel PR #536). Not submitted: the owner approves the text and the submission.
+        // 1.0.35 (1025) — the consolidated 1.0.35 package of 2026-12-22: Next Step Needed and Analyze Damage, the
+        // ordered action plan, Report Damage → service ticket, Manage Location, the Damages filters and history,
+        // Dispatch from Damages and + Manual Dispatch (over the web's Manual Dispatch, Laravel PR #536), and the
+        // Option C Home logo. Not submitted: the owner approves the text and the submission.
         AppRelease(version: "1.0.35", notes: [
             "Damages: each machine shows one Next Step Needed, which you can edit and save (where your company has switched on Damage Management)",
             "Analyze Damage drafts what the stored photos and the damage record show, possible causes, missing information and a suggested plan for you to check and edit. Nothing changes until you save it (where your company has switched it on)",
+            "Action plans hold several actions in order, each Pending, In Progress or Completed. Each action opens the screen you already use for it, such as Report Damage, Manual Dispatch or an inventory transfer",
+            "Report Damage asks whether a service ticket is needed and continues to the service ticket form, filled in from the damage. The ticket is created only when you submit that form",
+            "Manage Location records where a machine already is: another store, a supplier, or back on-site. It does not schedule a move",
             "Dispatch a machine straight from its damage page: the Manual Dispatch form opens filled in for that machine",
             "+ Manual Dispatch on the Dispatch list: create a manual dispatch or an inventory transfer between your stores from the phone",
+            "Damages: the equipment search is now in Filters, and the equipment history comes last, three events at a time",
+            "Home: a larger KABBA.AI logo",
             "Various fixes and refinements",
         ]),
         // 1.0.34 (1022) — one release of mobile PRs #14 (machine hours), #15 (Equipment Damage

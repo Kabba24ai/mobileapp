@@ -54,6 +54,17 @@
                         "label": "On Yard: assess / decide"
                     },
                     "next_action": "Assess the leak",
+                    "actions": [
+                        {
+                            "id": "legacy",
+                            "kind": "other",
+                            "label": "Assess the leak",
+                            "detail": null,
+                            "status": "pending",
+                            "legacy": true,
+                            "status_label": "Pending"
+                        }
+                    ],
                     "owner_id": 8,
                     "owner_name": "Yuri Yard",
                     "due_on": "2026-12-20",

@@ -43,12 +43,23 @@ final class DamageDecisionViewController: LightPageViewController {
     /// Words the form starts with (1.0.35: an AI plan draft the person chose to accept). Only
     /// text fields; the person still chooses who, when and the route, and saves it.
     private let prefill: [String: String]
+    /// 1.0.35: the ordered plan, where Kabba takes it. Starts from the plan, or from an AI draft
+    /// the person accepted. Open action opens the existing flow; it is not part of saving.
+    private let startActions: DamagePlanActionList?
+    private let canOpenAction: (DamagePlanAction) -> Bool
+    private let openAction: (DamagePlanAction) -> Void
+    private var actionsBox: DamagePlanActionsBox?
 
-    init(_ unit: DamageUnit, options: DamageOptions, decision: DamageChoice, prefill: [String: String] = [:], onDone: @escaping (String?) -> Void) {
+    init(_ unit: DamageUnit, options: DamageOptions, decision: DamageChoice, prefill: [String: String] = [:], actions: DamagePlanActionList? = nil,
+         canOpenAction: @escaping (DamagePlanAction) -> Bool = { _ in false }, openAction: @escaping (DamagePlanAction) -> Void = { _ in },
+         onDone: @escaping (String?) -> Void) {
         self.unit = unit
         self.options = options
         self.decision = decision
         self.prefill = prefill
+        self.startActions = actions
+        self.canOpenAction = canOpenAction
+        self.openAction = openAction
         self.onDone = onDone
         super.init(title: Self.title(decision))
     }
@@ -133,19 +144,32 @@ final class DamageDecisionViewController: LightPageViewController {
     private func planForm(_ plan: DamagePlan?, _ findingId: Int?) {
         if let findingId { body["finding_id"] = .number(Double(findingId)) }
         employee("owner_id", "Accountable employee", plan?.ownerId, problem: "Choose who takes care of it.")
-        text("next_action", "Next action", "What happens next?", lines: false, problem: "Say what happens next.", value: prefill["next_action"] ?? plan?.nextAction)
+        if !usesActions {
+            text("next_action", "Next action", "What happens next?", lines: false, problem: "Say what happens next.", value: prefill["next_action"] ?? plan?.nextAction)
+        }
         date("due_on", "Follow-up due", plan?.dueOn, problem: "Choose when it is due.")
         choice("route", "Route", options.routes, selected: plan?.route.value, problem: "Choose a route.") { [weak self] _ in self?.showRoute() }
         ticketField = pick("service_ticket_id", "Service ticket", plan?.serviceTicket.map { $0.number ?? "Ticket \($0.id)" }, identifier: "damage.plan.ticket") { [weak self] in self?.chooseTicket() }
         if let ticket = plan?.serviceTicket { body["service_ticket_id"] = .number(Double(ticket.id)) }
         supplierField = pick("supplier_unique_id", "Supplier / dealer", plan?.supplier?.name, identifier: "damage.plan.supplier") { [weak self] in self?.chooseSupplier() }
         if let supplier = plan?.supplier { body["supplier_unique_id"] = .string(supplier.uniqueId) }
-        if !prefill.isEmpty { stack.addArrangedSubview(LightNote("Filled in from the AI draft. Check every word, then choose who, when and the route.", tone: .warning)) }
+        if usesActions, let catalog = options.planActions {
+            let list = startActions ?? DamagePlanActionList(plan: plan, max: catalog.max)
+            body["actions"] = list.body
+            let box = DamagePlanActionsBox(list, catalog: catalog, host: self, canOpen: { [weak self] in self?.canOpenAction($0) ?? false },
+                                           open: { [weak self] in self?.openAction($0) }, changed: { [weak self] in self?.body["actions"] = $0.body })
+            actionsBox = box
+            stack.addArrangedSubview(box)
+        }
+        if !prefill.isEmpty || startActions != nil { stack.addArrangedSubview(LightNote("Filled in from the AI draft. Check every word, then choose who, when and the route.", tone: .warning)) }
         text("note", "Update note / reason", "What changed or why? Saved in History", lines: true, problem: nil, value: prefill["note"])
         stack.addArrangedSubview(UILabel.light("Every save adds a dated entry to the equipment history. Routing never moves equipment or changes custody.", size: 12, color: LightTheme.secondaryText))
         submit("Save action plan")
         showRoute()
     }
+
+    /// 1.0.35: Kabba takes the ordered list. An older Kabba keeps the one Next action line.
+    private var usesActions: Bool { options.supports("ordered_actions") && options.planActions != nil }
 
     private func showRoute() {
         ticketField?.isHidden = body["route"]?.stringValue != "service"
@@ -306,6 +330,16 @@ final class DamageDecisionViewController: LightPageViewController {
         var body = self.body
         if case .plan(let plan, _) = decision {
             if let plan { body["version"] = .number(Double(plan.version)) }
+            if let box = actionsBox {
+                box.show(problem: nil)
+                if let problem = box.list.problem {
+                    box.show(problem: problem.words)
+                    scroll.scrollRectToVisible(box.convert(box.bounds, to: scroll), animated: true)
+                    return
+                }
+                body["actions"] = box.list.body
+                body["next_action"] = nil
+            }
             switch body["route"]?.stringValue {
             case "service":
                 body["supplier_unique_id"] = nil

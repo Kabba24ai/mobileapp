@@ -207,7 +207,8 @@ final class MachineHeaderView: UIView {
 
     required init?(coder: NSCoder) { fatalError("init(coder:) is not used") }
 
-    func show(code: String, name: String, place: String, badges: [UIView], below: UIView? = nil) {
+    /// `placeRow` (1.0.35): the machine's location with what can be done about it, under `place`.
+    func show(code: String, name: String, place: String, badges: [UIView], below: UIView? = nil, placeRow: UIView? = nil) {
         stack.removeAllArranged()
         let eyebrow = UILabel.light(code, size: 12, weight: .bold, color: LightTheme.secondaryText)
         eyebrow.accessibilityLabel = "Equipment ID \(code)"
@@ -217,6 +218,10 @@ final class MachineHeaderView: UIView {
         stack.addArrangedSubview(eyebrow)
         stack.addArrangedSubview(title)
         if !place.isEmpty { stack.addArrangedSubview(UILabel.light(place, size: 12, color: LightTheme.secondaryText)) }
+        if let placeRow {
+            stack.setCustomSpacing(8, after: stack.arrangedSubviews.last ?? title)
+            stack.addArrangedSubview(placeRow)
+        }
         if !badges.isEmpty {
             let flow = LightBadgeFlow(badges)
             stack.setCustomSpacing(8, after: stack.arrangedSubviews.last ?? title)

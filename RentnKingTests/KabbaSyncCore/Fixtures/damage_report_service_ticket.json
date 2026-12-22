@@ -1,0 +1,103 @@
+{
+    "success": true,
+    "message": "Damage reported.",
+    "data": {
+        "finding_id": 1,
+        "reference": "DMG-00001",
+        "observation_id": 1,
+        "version": 1,
+        "replayed": false,
+        "category_replaced": false,
+        "service_ticket": {
+            "state": "create",
+            "ticket": null,
+            "url": "http://admin.kabba.local/service-management/tickets/create?damage_finding=1"
+        },
+        "unit": {
+            "unique_id": "EQP-D8KI-SKF5",
+            "equipment_id": "TL-0001",
+            "name": "Track Loader 75",
+            "brand": "AuditBrand",
+            "model": "TL 75",
+            "status": {
+                "value": "damaged",
+                "label": "Damaged"
+            },
+            "category": {
+                "id": 1,
+                "name": "Skid Steer"
+            },
+            "product": {
+                "id": 1,
+                "name": "Track Loader 75"
+            },
+            "location": {
+                "type": "store",
+                "label": "Main Yard",
+                "store_id": 1
+            },
+            "bucket": {
+                "value": "yard",
+                "label": "On Yard"
+            },
+            "reconcile_reason": null,
+            "also": [],
+            "open_findings": 1,
+            "blocking_findings": 1,
+            "rental_blocked": true,
+            "open_since": "2026-12-22T17:57:43+00:00",
+            "headline": {
+                "finding_id": 1,
+                "reference": "DMG-00001",
+                "summary": "Cracked hose",
+                "section": "Other / unknown",
+                "observed_impact": {
+                    "value": "unknown",
+                    "label": "Unknown: needs assessment"
+                }
+            },
+            "plan": {
+                "id": 1,
+                "finding_id": null,
+                "version": 1,
+                "route": {
+                    "value": "assess",
+                    "label": "On Yard: assess / decide"
+                },
+                "next_action": "Create Service Ticket: Hose at the lift arm",
+                "actions": [
+                    {
+                        "id": "3yslfebn9b",
+                        "kind": "service_ticket",
+                        "label": "Create Service Ticket",
+                        "detail": "Hose at the lift arm",
+                        "status": "pending",
+                        "status_label": "Pending"
+                    },
+                    {
+                        "id": "gfrjqf2wbd",
+                        "kind": "other",
+                        "label": "Pressure test after repair",
+                        "detail": null,
+                        "status": "in_progress",
+                        "status_label": "In Progress"
+                    }
+                ],
+                "owner_id": 4,
+                "owner_name": "Yuri Yard",
+                "due_on": "2026-12-24",
+                "is_overdue": false,
+                "service_ticket": null,
+                "supplier": null
+            },
+            "dealer_stage": null,
+            "next_booking": null,
+            "attention": [],
+            "billing": {
+                "needed": false,
+                "payment_outstanding": false
+            }
+        }
+    },
+    "request_id": "ecbf672e-378b-46e4-b9f1-73ab58027d97"
+}

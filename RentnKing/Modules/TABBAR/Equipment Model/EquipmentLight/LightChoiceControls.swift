@@ -49,7 +49,10 @@ final class LightRadioRow: UIView {
         onSelect?(index)
     }
 
-    private var stacked: Bool { traitCollection.preferredContentSizeCategory.isAccessibilityCategory }
+    /// One choice under the other at every text size (Report Damage's repair assessment).
+    var alwaysStacked = false { didSet { invalidateIntrinsicContentSize(); setNeedsLayout() } }
+
+    private var stacked: Bool { alwaysStacked || traitCollection.preferredContentSizeCategory.isAccessibilityCategory }
 
     /// Each choice gets at least its longest word; what is left goes to the ones that would wrap.
     private func frames(for width: CGFloat) -> [CGRect] {
@@ -58,7 +61,7 @@ final class LightRadioRow: UIView {
             var y: CGFloat = 0
             return options.map { option in
                 let height = option.height(for: width)
-                defer { y += height + 2 }
+                defer { y += height + (alwaysStacked ? 6 : 2) }
                 return CGRect(x: 0, y: y, width: width, height: height)
             }
         }

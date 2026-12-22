@@ -1,0 +1,76 @@
+{
+    "success": true,
+    "data": {
+        "location": {
+            "state": "at_store",
+            "state_label": "On-Site",
+            "label": "Main Yard",
+            "place_name": "Main Yard",
+            "lost_stolen": false,
+            "store": {
+                "id": 1,
+                "name": "Main Yard"
+            },
+            "since": null
+        },
+        "version": "1.0.0.0.available",
+        "operations": [
+            {
+                "code": "move_to_store",
+                "label": "Move to Store",
+                "explains": "Records the store the unit is already at. No dispatch is created. Existing damage status is retained for a store correction. Pending truck deliveries and returns for this unit follow it to the new store."
+            },
+            {
+                "code": "move_off_site",
+                "label": "Move Off-Site",
+                "explains": "Records that the unit is already at an outside supplier. It is marked Damaged and leaves availability until Return On-Site. No dispatch is created."
+            }
+        ],
+        "conflict": null,
+        "stores": [
+            {
+                "id": 1,
+                "name": "Main Yard"
+            },
+            {
+                "id": 2,
+                "name": "Waverly"
+            }
+        ],
+        "suppliers": [
+            {
+                "id": 1,
+                "unique_id": "SUP-ASJY-GK4D",
+                "name": "Example Dealer",
+                "city": "Testville"
+            }
+        ],
+        "reasons": [
+            {
+                "code": "already_moved",
+                "label": "Unit already moved"
+            },
+            {
+                "code": "record_wrong",
+                "label": "Correcting a wrong record"
+            },
+            {
+                "code": "found_elsewhere",
+                "label": "Found at another location"
+            },
+            {
+                "code": "sent_for_repair",
+                "label": "Sent out for repair"
+            },
+            {
+                "code": "back_from_repair",
+                "label": "Back from repair"
+            },
+            {
+                "code": "other",
+                "label": "Other (explain in the note)"
+            }
+        ]
+    },
+    "request_id": "90dc8948-5da9-4612-abf8-fd047c56406e"
+}

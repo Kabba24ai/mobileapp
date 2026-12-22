@@ -88,6 +88,8 @@ struct DamageOptions: Codable, Equatable {
     let can: DamageCan
     let contract: Int?
     let features: [String]?
+    /// 1.0.35: what an action on the plan can be. Managers only; absent from older servers.
+    let planActions: DamagePlanActionCatalog?
 
     func supports(_ feature: String) -> Bool { features?.contains(feature) ?? false }
     /// Every machine can be listed, damaged or not.
@@ -138,6 +140,8 @@ struct DamagePlan: Codable, Equatable {
     let isOverdue: Bool
     let serviceTicket: DamageTicketRef?
     let supplier: DamageSupplierRef?
+    /// 1.0.35: the ordered plan. Absent from older servers; a plan from before reads as its next action.
+    let actions: [DamagePlanAction]?
 }
 
 struct DamageBooking: Codable, Equatable {
@@ -408,8 +412,8 @@ enum DamageAction: String {
     case confirmDeparture = "confirm_departure", confirmReturn = "confirm_return"
     case addObservation = "add_observation", evidence, assess, resolve, invalidate, reopen, link
     case billingReview = "billing-review", billingReviewClose = "billing-review-close"
-    /// 1.0.35: write the Next Step instructions; ask for an AI draft.
-    case nextStep = "next_step", analyze
+    /// 1.0.35: write the Next Step instructions; ask for an AI draft; record where the unit is.
+    case nextStep = "next_step", analyze, manageLocation = "manage_location"
 }
 
 // MARK: - Contract: Next Step Needed and Analyze Damage (1.0.35)
@@ -957,6 +961,7 @@ enum DamagePaths {
     static func command(_ id: String, _ name: String) -> String { unit(id) + "/" + name }
     static func nextStep(_ id: String) -> String { command(id, "next-step") }
     static func analyze(_ id: String) -> String { command(id, "analyze") }
+    static func location(_ id: String) -> String { command(id, "location") }
 
     private static func string(_ query: [(String, String)]) -> String {
         query.isEmpty ? "" : "?" + query.map { "\($0.0)=\(escape($0.1))" }.joined(separator: "&")

@@ -1,0 +1,207 @@
+{
+    "success": true,
+    "data": {
+        "unit": {
+            "unique_id": "EQP-D8KI-SKF5",
+            "equipment_id": "TL-0001",
+            "name": "Track Loader 75",
+            "brand": "AuditBrand",
+            "model": "TL 75",
+            "status": {
+                "value": "available",
+                "label": "Available"
+            },
+            "category": {
+                "id": 1,
+                "name": "Skid Steer"
+            },
+            "product": {
+                "id": 1,
+                "name": "Track Loader 75"
+            },
+            "location": {
+                "type": "store",
+                "label": "Main Yard",
+                "store_id": 1
+            },
+            "bucket": null,
+            "reconcile_reason": null,
+            "also": [],
+            "open_findings": 0,
+            "blocking_findings": 0,
+            "rental_blocked": false,
+            "open_since": null,
+            "headline": null,
+            "plan": {
+                "id": 1,
+                "finding_id": null,
+                "version": 1,
+                "route": {
+                    "value": "assess",
+                    "label": "On Yard: assess / decide"
+                },
+                "next_action": "Create Service Ticket: Hose at the lift arm",
+                "actions": [
+                    {
+                        "id": "3yslfebn9b",
+                        "kind": "service_ticket",
+                        "label": "Create Service Ticket",
+                        "detail": "Hose at the lift arm",
+                        "status": "pending",
+                        "status_label": "Pending"
+                    },
+                    {
+                        "id": "gfrjqf2wbd",
+                        "kind": "other",
+                        "label": "Pressure test after repair",
+                        "detail": null,
+                        "status": "in_progress",
+                        "status_label": "In Progress"
+                    }
+                ],
+                "owner_id": 4,
+                "owner_name": "Yuri Yard",
+                "due_on": "2026-12-24",
+                "is_overdue": false,
+                "service_ticket": null,
+                "supplier": null
+            },
+            "dealer_stage": null,
+            "next_booking": null,
+            "attention": [],
+            "billing": {
+                "needed": false,
+                "payment_outstanding": false,
+                "items": [],
+                "web_url": "http://admin.kabba.local/maintenance-management/damage-management/units/EQP-D8KI-SKF5"
+            },
+            "findings": [],
+            "plans": [
+                {
+                    "id": 1,
+                    "finding_id": null,
+                    "version": 1,
+                    "route": {
+                        "value": "assess",
+                        "label": "On Yard: assess / decide"
+                    },
+                    "next_action": "Create Service Ticket: Hose at the lift arm",
+                    "actions": [
+                        {
+                            "id": "3yslfebn9b",
+                            "kind": "service_ticket",
+                            "label": "Create Service Ticket",
+                            "detail": "Hose at the lift arm",
+                            "status": "pending",
+                            "status_label": "Pending"
+                        },
+                        {
+                            "id": "gfrjqf2wbd",
+                            "kind": "other",
+                            "label": "Pressure test after repair",
+                            "detail": null,
+                            "status": "in_progress",
+                            "status_label": "In Progress"
+                        }
+                    ],
+                    "owner_id": 4,
+                    "owner_name": "Yuri Yard",
+                    "due_on": "2026-12-24",
+                    "is_overdue": false,
+                    "service_ticket": null,
+                    "supplier": null
+                }
+            ],
+            "parts": [],
+            "media": [],
+            "off_site": null,
+            "release": {
+                "allowed": false,
+                "reason": "This unit is already Available."
+            },
+            "actions": [
+                "report",
+                "add_media",
+                "document_part",
+                "plan",
+                "next_step",
+                "manage_location"
+            ],
+            "next_step": {
+                "suggested": {
+                    "code": "none",
+                    "title": "No damage recorded",
+                    "detail": "Use Report Damage if you find a problem."
+                },
+                "saved": null,
+                "version": 0,
+                "can_edit": true
+            },
+            "analysis": {
+                "available": false,
+                "notice": null,
+                "latest": null
+            }
+        },
+        "timeline": {
+            "events": [
+                {
+                    "id": 1,
+                    "type": {
+                        "value": "plan_updated",
+                        "label": "Action plan updated"
+                    },
+                    "source": "damage",
+                    "finding_id": null,
+                    "summary": "Yuri Yard to create Service Ticket: Hose at the lift arm by Dec 24, 2026. 2 actions planned.",
+                    "note": null,
+                    "changes": [
+                        {
+                            "label": "Responsible employee",
+                            "from": null,
+                            "to": "Yuri Yard"
+                        },
+                        {
+                            "label": "Next action",
+                            "from": null,
+                            "to": "Create Service Ticket: Hose at the lift arm"
+                        },
+                        {
+                            "label": "Follow-up date",
+                            "from": null,
+                            "to": "Dec 24, 2026"
+                        },
+                        {
+                            "label": "Route",
+                            "from": null,
+                            "to": "On Yard: assess / decide"
+                        },
+                        {
+                            "label": "Actions",
+                            "from": null,
+                            "to": "1. Create Service Ticket (Hose at the lift arm) — Pending; 2. Pressure test after repair — In Progress"
+                        }
+                    ],
+                    "occurred_at": "2026-12-22T17:57:42+00:00",
+                    "actor_name": "Morgan Manager",
+                    "channel": "mobile"
+                }
+            ],
+            "pagination": {
+                "current_page": 1,
+                "last_page": 1,
+                "per_page": 10,
+                "total": 1
+            }
+        },
+        "as_of": "2026-12-22T17:57:43+00:00",
+        "can": {
+            "view": true,
+            "report": true,
+            "manage": true,
+            "verify": true,
+            "billing": true
+        }
+    },
+    "request_id": "546b38ce-7571-445f-b87a-561bded49639"
+}

@@ -106,6 +106,17 @@ final class DamageAPI {
 
     static let analysisTimeout: TimeInterval = 90
 
+    // MARK: Manage Location (1.0.35)
+
+    /// Where the unit is, what may be recorded from there, and why not when it may not.
+    func location(_ unit: String, _ completion: @escaping Reply<DamageLocationFeed>) { get(DamagePaths.location(unit), completion) }
+
+    /// Online only, never queued: where a unit is has to be true when it is saved. `version` in
+    /// the body is the location the person saw; a different one by then is refused as stale.
+    func recordLocation(_ unit: String, _ body: [String: JSONValue], operationId: String, _ completion: @escaping Reply<DamageLocationRecorded>) {
+        send(DamagePaths.location(unit), .object(body), operationId: operationId, retriesLeft: 1, completion)
+    }
+
     // MARK: Plumbing
 
     private func get<T: Decodable>(_ path: String, keepAs name: String? = nil, _ completion: @escaping Reply<T>) {

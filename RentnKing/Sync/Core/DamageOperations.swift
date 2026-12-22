@@ -46,10 +46,13 @@ struct DamageReportDraft: Equatable {
     /// nil = the employee signed in when it is saved.
     var capturedByUserId: String?
     var capturedAt: Date
+    /// 1.0.35: none | assess | service_ticket. Kept on the damage; it creates nothing.
+    var repairAssessment: String?
 
     init(equipmentUniqueId: String, equipmentId: Int, questionId: Int? = nil, questionLabel: String? = nil,
          summary: String, observedImpact: String, findingId: Int? = nil, evidenceExceptionReason: String? = nil,
-         hourReading: Double? = nil, locationNote: String? = nil, capturedByUserId: String? = nil, capturedAt: Date = Date()) {
+         hourReading: Double? = nil, locationNote: String? = nil, capturedByUserId: String? = nil, capturedAt: Date = Date(),
+         repairAssessment: String? = nil) {
         self.equipmentUniqueId = equipmentUniqueId
         self.equipmentId = equipmentId
         self.questionId = questionId
@@ -62,6 +65,7 @@ struct DamageReportDraft: Equatable {
         self.locationNote = locationNote
         self.capturedByUserId = capturedByUserId
         self.capturedAt = capturedAt
+        self.repairAssessment = repairAssessment
     }
 }
 
@@ -198,6 +202,7 @@ enum DamageOperation {
         body["hour_reading"] = draft.hourReading.map(JSONValue.number)
         body["location_note"] = clean(draft.locationNote).map(JSONValue.string)
         body["captured_by"] = clean(draft.capturedByUserId ?? capturedBy).map(JSONValue.string)
+        body["repair_assessment"] = clean(draft.repairAssessment).map(JSONValue.string)
         return .object(body)
     }
 
