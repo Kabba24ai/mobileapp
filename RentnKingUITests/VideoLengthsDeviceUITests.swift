@@ -12,7 +12,7 @@
 //    KABBA_FILM      what to film with the camera: "order:seconds", comma-separated
 //    KABBA_STORED    what Kabba stored: "address|seconds", comma-separated
 //    KABBA_ORDERS    the orders for the walks with a bad connection, comma-separated
-//    KABBA_UNIT      the machine for the damage video
+//    KABBA_UNIT      the machine for the damage video (testG), and for the 1.0.35 service ticket hand-off (testT)
 //    KABBA_WATCH     an order whose stored video is opened in the app and watched
 //    KABBA_CHANGE    the walk with a changed machine: "order:new machine:Yes" or "…:No"
 //    KABBA_LIBRARY   the order that gets two made-up photos from the photo library (the third goes on a damage
@@ -68,6 +68,110 @@ final class VideoLengthsDeviceUITests: XCTestCase {
         XCTAssertTrue(["192.168.", "10.", "172.", "127.", "localhost"].contains { host.hasPrefix($0) }, "a test server on this network only")
         let app = signedIn()
         XCTAssertTrue(app.buttons["home.dispatch"].waitForExistence(timeout: 30), "on Home")
+    }
+
+    /// 1.0.35 session (§3) with the iPhone's camera: Report Damage with a photo and a short video, Repair assessment ›
+    /// Create Service Ticket. Kabba cannot be reached when Save is tapped (the test proxy drops the connection; the phone
+    /// keeps its Wi-Fi, which carries the test itself): the hand-off says the damage is saved and offers no ticket form.
+    /// When Kabba answers again the page continues by itself to Continue to Service Ticket, which is never tapped, so no
+    /// ticket can exist. A second report is saved while Kabba cannot be reached, the app is closed and opened again, and
+    /// the report goes by itself. The Mac counts afterwards: each report once, no service ticket.
+    /// KABBA_UNIT: the machine (TL-0001 of the 1.0.35 test data).
+    func testT_reportToServiceTicketWithoutConnection() throws {
+        guard let unit = value("KABBA_UNIT") else { throw XCTSkip("KABBA_UNIT is not set") }
+        #if targetEnvironment(simulator)
+        throw XCTSkip("no camera: ReleaseReview1035UITests.testK walks the hand-off on a simulator")
+        #else
+        mode("ok")
+        var app = signedIn()
+        openMachine(app, unit)
+        app.buttons["damage.report"].tap()
+        startTicketReport(app, note: "Cracked hydraulic fitting at the lift arm (phone test 1)", video: 8)
+        shoot("t1-report-to-ticket")
+        mode("cut")
+        let save = app.buttons["damage.report.save"]
+        reachUp(app, save).tap()
+        allowSystemQuestions()
+        XCTAssertTrue(app.scrollViews["damage.handoff.page"].waitForExistence(timeout: 30), "saved once, then the hand-off")
+        sleep(8)
+        XCTAssertFalse(app.buttons["damage.handoff.continue"].exists, "no ticket form before Kabba has the damage")
+        shoot("t2-handoff-not-sent")
+        mode("ok")
+        XCTAssertTrue(app.buttons["damage.handoff.continue"].waitForExistence(timeout: 180), "continues by itself once Kabba has the damage")
+        sleep(1)
+        shoot("t3-handoff-ready")
+        app.buttons["damage.handoff.done"].tap()
+        XCTAssertTrue(app.scrollViews["damage.story"].waitForExistence(timeout: 30))
+        sleep(3)
+        shoot("t4-back-on-the-machine")
+
+        // The second report waits while the app is closed and opened again.
+        reachDown(app, app.buttons["damage.report"]).tap()
+        startTicketReport(app, note: "Second report: the app is closed before Kabba has it (phone test 2)", video: 4)
+        mode("cut")
+        reachUp(app, save).tap()
+        XCTAssertTrue(app.scrollViews["damage.handoff.page"].waitForExistence(timeout: 30))
+        sleep(4)
+        XCTAssertFalse(app.buttons["damage.handoff.continue"].exists)
+        shoot("t5-second-not-sent")
+        app.terminate()
+        app = reopened()
+        sleep(4)
+        shoot("t6-opened-again")
+        mode("ok")
+        openMachine(app, unit)
+        sleep(60)                                                                 // nobody taps anything
+        shoot("t7-second-arrived")
+        #endif
+    }
+
+    /// 1.0.35 session (§6, §7) while Kabba cannot be reached (the test proxy drops the connection): + Manual Dispatch cannot
+    /// load its form and says so with Try again, with nothing to create or keep for later; Inventory Transfers says it
+    /// cannot load. When Kabba answers again, Try again loads the form and pulling the list down loads the transfers.
+    /// Nothing is created.
+    func testU_dispatchWithoutConnection() throws {
+        #if targetEnvironment(simulator)
+        throw XCTSkip("ReleaseReview1035UITests walks Manual Dispatch and Transfers on a simulator")
+        #else
+        mode("ok")
+        let app = signedIn()
+        app.buttons["home.dispatch"].tap()
+        let create = app.buttons["dispatch.manual.create"]
+        XCTAssertTrue(create.waitForExistence(timeout: 30), "+ Manual Dispatch")
+        sleep(2)
+        mode("cut")
+        create.tap()
+        let problem = app.descendants(matching: .any)["manualDispatch.problem"].firstMatch
+        XCTAssertTrue(problem.waitForExistence(timeout: 90), "says the form cannot load")
+        let retry = app.buttons["manualDispatch.retry"]
+        XCTAssertTrue(retry.exists, "Try again")
+        XCTAssertFalse(app.buttons["manualDispatch.save"].exists, "nothing to create")
+        sleep(1)
+        shoot("u1-manual-dispatch-no-connection")
+        mode("ok")
+        retry.tap()
+        XCTAssertTrue(app.descendants(matching: .any)["manualDispatch.relatesTo.2"].firstMatch.waitForExistence(timeout: 40), "Try again loads the form")
+        sleep(2)
+        shoot("u2-try-again-loads")
+        reachUp(app, app.buttons["manualDispatch.cancel"]).tap()
+        if app.alerts.firstMatch.waitForExistence(timeout: 3) { app.alerts.firstMatch.buttons["Leave"].tap() }
+        sleep(2)
+
+        let transfers = app.buttons["dispatch.transfers"]
+        XCTAssertTrue(transfers.waitForExistence(timeout: 20), "Transfers")
+        mode("cut")
+        transfers.tap()
+        XCTAssertTrue(app.navigationBars["Inventory Transfers"].waitForExistence(timeout: 20))
+        let unavailable = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'Transfers unavailable'")).firstMatch
+        XCTAssertTrue(unavailable.waitForExistence(timeout: 90), "says the transfers cannot load")
+        shoot("u3-transfers-no-connection")
+        mode("ok")
+        let top = app.tables.firstMatch.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.15))
+        top.press(forDuration: 0.1, thenDragTo: top.withOffset(CGVector(dx: 0, dy: 420)), withVelocity: .slow, thenHoldForDuration: 1.0)
+        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'Transfers unavailable'")).firstMatch.waitForNonExistence(timeout: 40), "pull to refresh loads them")
+        sleep(2)
+        shoot("u4-transfers-refreshed")
+        #endif
     }
 
     // MARK: Filming
@@ -693,6 +797,56 @@ final class VideoLengthsDeviceUITests: XCTestCase {
         use.tap()
         sleep(3)
         #endif
+    }
+
+    /// Equipment › Damages › the machine's page.
+    private func openMachine(_ app: XCUIApplication, _ unit: String) {
+        app.buttons["home.equipment"].tap()
+        let damages = app.buttons["equipment.mode.damages"]
+        XCTAssertTrue(damages.waitForExistence(timeout: 20))
+        damages.tap()
+        if !app.textFields["equipment.search"].exists, app.buttons["equipment.filter"].exists { app.buttons["equipment.filter"].tap(); sleep(1) }
+        let search = app.textFields["equipment.search"]
+        XCTAssertTrue(search.waitForExistence(timeout: 20))
+        search.tap(); search.typeText(unit + "\n")
+        let row = app.cells["equipment.row.\(unit)"]
+        XCTAssertTrue(row.waitForExistence(timeout: 20))
+        row.tap()
+        XCTAssertTrue(app.scrollViews["damage.story"].waitForExistence(timeout: 30))
+        sleep(2)
+    }
+
+    /// Report Damage, already open: the note, a camera photo, a video of `video` seconds (0: none, which the form refuses
+    /// without a reason), and Repair assessment › Create Service Ticket.
+    private func startTicketReport(_ app: XCUIApplication, note words: String, video: Int) {
+        let note = app.textViews["damage.report.note"]
+        XCTAssertTrue(note.waitForExistence(timeout: 15))
+        note.tap(); note.typeText(words)
+        let done = app.toolbars.buttons.allElementsBoundByIndex.last ?? app.buttons["Done"].firstMatch
+        if done.exists, done.isHittable { done.tap(); sleep(1) }                  // closes the keyboard
+        reachUp(app, app.buttons["damage.capture.photo"]).tap()
+        photograph(app)
+        XCTAssertTrue(app.images["damage.capture.file.1"].waitForExistence(timeout: 30), "the photo is on the form")
+        if video > 0 {
+            app.buttons["damage.capture.video"].tap()
+            record(app, seconds: video)
+            XCTAssertTrue(app.images["damage.capture.file.2"].waitForExistence(timeout: 60), "the video is on the form")
+        }
+        reachUp(app, app.descendants(matching: .any)["damage.report.assessment.2"].firstMatch).tap()
+        sleep(1)
+        XCTAssertEqual(app.buttons["damage.report.save"].label, "Save Damage & Continue to Service Ticket")
+    }
+
+    @discardableResult
+    private func reachUp(_ app: XCUIApplication, _ element: XCUIElement) -> XCUIElement {
+        for _ in 0..<8 where !(element.exists && element.isHittable && element.frame.maxY < app.frame.maxY * 0.8) { app.swipeUp(velocity: .slow); usleep(400_000) }
+        return element
+    }
+
+    @discardableResult
+    private func reachDown(_ app: XCUIApplication, _ element: XCUIElement) -> XCUIElement {
+        for _ in 0..<8 where !(element.exists && element.isHittable) { app.swipeDown(velocity: .slow); usleep(400_000) }
+        return element
     }
 
     private func back(_ app: XCUIApplication) {

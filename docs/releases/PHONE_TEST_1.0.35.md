@@ -58,3 +58,31 @@ Claude creates four invented transfers from North Yard to South Yard: an unassig
 - [ ] Claude stops the test server. Kabba TEST can stay or be deleted (only that one), as you prefer.
 
 ### Results
+
+**2026-12-23, run by Claude on the owner's iPhone 17 Pro Max** with Kabba TEST 1.0.35 (1025), driven from the Mac by UI tests
+against the 1.0.35 test server (all three server PRs together, invented data) through a test proxy on the Mac's local address.
+The phone stayed on Wi-Fi, which also carried the test, so "no connection" was made by the proxy dropping every request.
+
+- All 17 walks of `ReleaseReview1035UITests` pass on the phone (A–Q), covering §1, §2, §4, §5, §6, §7 and §8. Among them:
+  + Manual Dispatch and creating an Inventory Transfer (C, D, E);
+  + Manage Location and its refusal during a transfer (H, I);
+  + several action plan items in order (J) and the service ticket hand-off (K);
+  + completing transfers as a yard employee and as the driver (O, P).
+- Three phone-only checks in `VideoLengthsDeviceUITests`, all passing:
+  + `testS`: the sign-in.
+  + `testT` (§3, with the phone's camera): two reports with a photo and a video, each saved while Kabba could not be
+    reached. The first continued by itself to Continue to Service Ticket; for the second the app was closed and opened
+    again, and it went by itself. Kabba holds each report once with its photo and video, and no service ticket exists.
+  + `testU` (§6, §7 offline): + Manual Dispatch says it cannot load, with Try again, and nothing is created; Transfers says
+    "Transfers unavailable"; both load again once Kabba answers.
+- Database checks after O and P match the simulator's: whole loads moved, the driver kept or blank as before, the
+  arrival kept, the confirming person recorded.
+- No app fault was found. The test changes this needed only make the walks work on a real phone: a test server on the
+  local network, the copy's own bundle id, scroll and pull gestures, and the transfer card found by its route.
+  The camera's photos and videos were deleted from the test server afterwards.
+
+Not covered by the automated run, for the owner's own hands if wanted:
+- Airplane Mode with Wi-Fi off. Switching the phone's radio off would have cut the test's own link.
+- Opening Continue to Service Ticket on the web. It was not tapped, so no ticket could exist.
+- The look of each screen in the hand.
+

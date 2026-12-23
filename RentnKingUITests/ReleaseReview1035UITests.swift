@@ -42,6 +42,10 @@
 //  Env (runner): KABBA_BASE_URL (the proxy, e.g. http://localhost:8138/api/admin/v1/), KABBA_PASSWORD,
 //  KABBA_SHOT_DIR (optional), KABBA_LOOK (optional screenshot prefix, e.g. "se").
 //
+//  On a real iPhone (docs/releases/PHONE_TEST_1.0.35.md): KABBA_BASE_URL is the test proxy on the Mac's local address,
+//  KABBA_APP_ID the "Kabba TEST" copy's bundle id. iOS keeps a test runner off the local network, so a walk prints
+//  "KABBA-MODE <mode>" and the Mac's driver switches the proxy while the walk waits.
+//
 
 import XCTest
 
@@ -54,7 +58,8 @@ final class ReleaseReview1035UITests: XCTestCase {
     override func setUp() {
         super.setUp()
         continueAfterFailure = false
-        env = ProcessInfo.processInfo.environment
+        // Xcode hands "http://" to a phone as "http:/": put back what was written.
+        env = ProcessInfo.processInfo.environment.mapValues { $0.replacingOccurrences(of: "http:/+", with: "http://", options: .regularExpression) }
     }
 
     // MARK: - Damages
@@ -604,7 +609,12 @@ final class ReleaseReview1035UITests: XCTestCase {
         notice.buttons["OK"].tap()
         sleep(1)
         let first = transferRow(app, "TL-0034").coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.2))
+        #if targetEnvironment(simulator)
         first.press(forDuration: 0.05, thenDragTo: first.withOffset(CGVector(dx: 0, dy: 320)))
+        #else
+        // A real iPhone needs a longer, slower pull that is held until the list starts refreshing.
+        first.press(forDuration: 0.1, thenDragTo: first.withOffset(CGVector(dx: 0, dy: 420)), withVelocity: .slow, thenHoldForDuration: 1.0)
+        #endif
         sleep(4)
         tap(transferRow(app, "TL-0034"))
         XCTAssertTrue(choice.waitForExistence(timeout: 10))
@@ -632,7 +642,8 @@ final class ReleaseReview1035UITests: XCTestCase {
         let app = signIn(as: "driver@edm.test")
         tap(app.buttons["home.dispatch"])
         XCTAssertTrue(app.buttons["dispatch.transfers"].waitForExistence(timeout: 30), "a staff driver is an active employee")
-        let card = app.cells.containing(NSPredicate(format: "label CONTAINS 'TL-0006'")).firstMatch
+        // The transfer's own card (its route "North Yard → South Yard"), not an order card whose damage-hold line names TL-0006.
+        let card = app.cells.containing(NSPredicate(format: "label CONTAINS 'TL-0006'")).containing(NSPredicate(format: "label CONTAINS '→'")).firstMatch
         if !card.waitForExistence(timeout: 30) { print(app.debugDescription) }
         sleep(2)
         shoot("50-driver-board")
@@ -747,6 +758,7 @@ final class ReleaseReview1035UITests: XCTestCase {
     // MARK: - Helpers
 
     private func mode(_ name: String) {
+        #if targetEnvironment(simulator)
         guard let base = env["KABBA_BASE_URL"], let url = URL(string: "/__mode/\(name)", relativeTo: URL(string: base)) else { return XCTFail("KABBA_BASE_URL") }
         let done = expectation(description: name)
         URLSession.shared.dataTask(with: url) { data, _, _ in
@@ -754,12 +766,17 @@ final class ReleaseReview1035UITests: XCTestCase {
             done.fulfill()
         }.resume()
         wait(for: [done], timeout: 40)
+        #else
+        print("KABBA-MODE \(name) ")
+        sleep(name == "seed4h" ? 30 : name == "reset" ? 12 : 6)
+        #endif
     }
 
     private func signIn(as email: String, extra: [String] = []) -> XCUIApplication {
         let base = env["KABBA_BASE_URL"] ?? ""
-        XCTAssertTrue(base.contains("localhost") || base.contains("127.0.0.1"), "a local server only")
-        let app = XCUIApplication()
+        let host = URL(string: base)?.host ?? ""
+        XCTAssertTrue(["localhost", "127.", "192.168.", "10."].contains { host.hasPrefix($0) }, "a test server on this Mac or its local network only")
+        let app = target()
         app.launchArguments += ["-KabbaBaseURL", base, "-KabbaCompanyCode", "KABBA", "-KabbaEmail", email, "-KabbaPassword", env["KABBA_PASSWORD"] ?? ""] + extra
         app.launch()
         let login = app.buttons["login.button"]
@@ -782,9 +799,15 @@ final class ReleaseReview1035UITests: XCTestCase {
 
     @discardableResult
     private func reach(_ app: XCUIApplication, _ element: XCUIElement, up: Bool = true, tries: Int = 12) -> XCUIElement {
+        // At the very edge, a drag on a real iPhone can leave the app: a little further in there.
+        #if targetEnvironment(simulator)
+        let x: CGFloat = 0.02
+        #else
+        let x: CGFloat = 0.15
+        #endif
         for _ in 0..<tries where !(element.exists && element.isHittable) {
-            let from = app.coordinate(withNormalizedOffset: CGVector(dx: 0.02, dy: up ? 0.62 : 0.42))
-            from.press(forDuration: 0.02, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.02, dy: up ? 0.3 : 0.75)))
+            let from = app.coordinate(withNormalizedOffset: CGVector(dx: x, dy: up ? 0.62 : 0.42))
+            from.press(forDuration: 0.02, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: x, dy: up ? 0.3 : 0.75)))
             usleep(500_000)
         }
         return element
@@ -796,10 +819,13 @@ final class ReleaseReview1035UITests: XCTestCase {
         sleep(2)
     }
 
+    /// The app under test: on an iPhone the "Kabba TEST" copy (KABBA_APP_ID), which Xcode cannot start by its path.
+    private func target() -> XCUIApplication { env["KABBA_APP_ID"].map { XCUIApplication(bundleIdentifier: $0) } ?? XCUIApplication() }
+
     private func element(_ app: XCUIApplication, _ id: String) -> XCUIElement { app.descendants(matching: .any).matching(identifier: id).firstMatch }
 
     private func tap(_ element: XCUIElement, wait: TimeInterval = 20, file: StaticString = #filePath, line: UInt = #line) {
-        if !element.waitForExistence(timeout: wait) { print(XCUIApplication().debugDescription) }
+        if !element.waitForExistence(timeout: wait) { print(target().debugDescription) }
         XCTAssertTrue(element.exists, "\(element) did not appear", file: file, line: line)
         element.tap()
     }
