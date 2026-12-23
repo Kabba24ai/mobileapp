@@ -30,6 +30,15 @@
 //           Equipment history last, three events, Show more / Show less.
 //    testN  Home at an accessibility text size.
 //
+//    §4H (revision 4): an employee on site confirms an existing Inventory Transfer.
+//    testO  a yard employee with no admin role: Transfers beside Home and + Manual Dispatch; every open transfer
+//           (unassigned, another driver's, one the driver already arrived); search by an extra unit; decline;
+//           an extra unit that cannot move is refused and nothing changes; retry completes the whole load;
+//           a load changed behind the phone's back is refused, then refreshed; Mark Arrived keeps it open;
+//           an arrived transfer offers only Mark Complete and keeps the driver's arrival.
+//    testP  a driver's own transfer: Task Details › Update Transfer Status › Mark Complete; no Next Stop prompt.
+//    testQ  the Transfers button, list and choices at an accessibility text size (run on the iPhone SE); read only.
+//
 //  Env (runner): KABBA_BASE_URL (the proxy, e.g. http://localhost:8138/api/admin/v1/), KABBA_PASSWORD,
 //  KABBA_SHOT_DIR (optional), KABBA_LOOK (optional screenshot prefix, e.g. "se").
 //
@@ -212,6 +221,7 @@ final class ReleaseReview1035UITests: XCTestCase {
         tap(app.buttons["home.dispatch"], wait: 30)
         sleep(6)
         XCTAssertFalse(app.buttons["dispatch.manual.create"].exists)
+        XCTAssertFalse(app.buttons["dispatch.transfers"].exists, "§4H: no Transfers for a contractor")
         shoot("12-contract-driver-dispatch")
     }
 
@@ -230,6 +240,7 @@ final class ReleaseReview1035UITests: XCTestCase {
         tap(app.buttons["home.dispatch"])
         sleep(6)
         XCTAssertFalse(app.buttons["dispatch.manual.create"].exists)
+        XCTAssertFalse(app.buttons["dispatch.transfers"].exists, "§4H: a server without the transfer API shows no Transfers")
         shoot("14-server-of-today-dispatch")
     }
 
@@ -245,6 +256,8 @@ final class ReleaseReview1035UITests: XCTestCase {
         back(app)
         tap(app.buttons["home.dispatch"])
         XCTAssertTrue(app.buttons["dispatch.manual.create"].waitForExistence(timeout: 30), "Manual Dispatch does not depend on the damage module")
+        XCTAssertTrue(app.buttons["dispatch.transfers"].waitForExistence(timeout: 20), "§4H: nor do Transfers")
+        sleep(1)
         shoot("16-module-off-dispatch")
     }
 
@@ -514,6 +527,181 @@ final class ReleaseReview1035UITests: XCTestCase {
     }
 
     // MARK: - Steps
+
+    // MARK: - §4H Inventory Transfer confirmation
+
+    func testO_transfersForAYardEmployee() {
+        mode("reset"); mode("seed4h")
+        defer { mode("on4h") }   // the transfers stay for the database check after the walk; the next reset clears them
+        let app = signIn(as: "yard@edm.test")
+        tap(app.buttons["home.dispatch"])
+        let transfers = app.buttons["dispatch.transfers"]
+        XCTAssertTrue(transfers.waitForExistence(timeout: 30), "Transfers for an active employee")
+        XCTAssertTrue(app.buttons["dispatch.manual.create"].waitForExistence(timeout: 20), "+ Manual Dispatch stays")
+        sleep(2)
+        shoot("40-dispatch-transfers")
+        transfers.tap()
+        XCTAssertTrue(app.navigationBars["Inventory Transfers"].waitForExistence(timeout: 20))
+        let unassigned = transferRow(app, "TL-0033")
+        XCTAssertTrue(unassigned.waitForExistence(timeout: 30), "the unassigned transfer, listed with its extra unit")
+        XCTAssertTrue(says(unassigned, "Unassigned"))
+        XCTAssertTrue(says(unassigned, "Tie downs"), "the typed item of the saved load")
+        XCTAssertTrue(says(transferRow(app, "TL-0034"), "Dana Driver"), "another driver's transfer")
+        XCTAssertTrue(says(transferRow(app, "TL-0005"), "Arrived"), "a transfer the driver already marked Arrived")
+        sleep(1)
+        shoot("41-transfers-list")
+
+        let search = app.searchFields.firstMatch
+        tap(search)
+        search.typeText("tl-0033")
+        sleep(2)
+        XCTAssertTrue(transferRow(app, "TL-0033").exists, "search finds an additional unit")
+        XCTAssertFalse(transferRow(app, "TL-0034").exists)
+        shoot("42-transfers-search")
+        endSearch(app)
+        XCTAssertTrue(transferRow(app, "TL-0034").waitForExistence(timeout: 10), "the whole list again")
+
+        let choice = app.alerts["North Yard → South Yard"]
+        tap(transferRow(app, "TL-0033"))
+        XCTAssertTrue(choice.waitForExistence(timeout: 10))
+        XCTAssertTrue(choice.buttons["Mark Complete"].exists && choice.buttons["Mark Arrived"].exists)
+        XCTAssertFalse(choice.buttons["Mark On My Way"].exists, "no departure for a transfer without a driver")
+        XCTAssertTrue(says(choice, "entire load"), "the whole saved load is the condition")
+        shoot("43-unassigned-actions")
+        choice.buttons["Cancel"].tap()
+        sleep(1)
+        XCTAssertTrue(transferRow(app, "TL-0033").exists, "declined: still open")
+
+        let notice = app.alerts["Inventory Transfer"]
+        mode("off4h")
+        tap(transferRow(app, "TL-0033"))
+        XCTAssertTrue(choice.waitForExistence(timeout: 10))
+        choice.buttons["Mark Complete"].tap()
+        XCTAssertTrue(notice.waitForExistence(timeout: 30), "Kabba's refusal")
+        XCTAssertTrue(says(notice, "could not be updated"), "the server's own sentence")
+        shoot("44-extra-unit-refused")
+        notice.buttons["OK"].tap()
+        mode("on4h")
+        sleep(1)
+        XCTAssertTrue(transferRow(app, "TL-0033").exists, "refused: still open")
+
+        tap(transferRow(app, "TL-0033"))
+        XCTAssertTrue(choice.waitForExistence(timeout: 10))
+        choice.buttons["Mark Complete"].tap()
+        XCTAssertTrue(gone(transferRow(app, "TL-0033"), 30), "the whole load completed: no longer open")
+        sleep(1)
+        shoot("45-unassigned-completed")
+
+        tap(transferRow(app, "TL-0034"))
+        XCTAssertTrue(choice.waitForExistence(timeout: 10))
+        XCTAssertTrue(choice.buttons["Mark On My Way"].exists, "an assigned driver's trip may record On My Way")
+        shoot("46-assigned-actions")
+        mode("stale4h")
+        choice.buttons["Mark Complete"].tap()
+        XCTAssertTrue(notice.waitForExistence(timeout: 30))
+        XCTAssertTrue(says(notice, "This transfer changed"), "a load changed since the list was read is refused")
+        shoot("47-changed-refused")
+        notice.buttons["OK"].tap()
+        sleep(1)
+        let first = transferRow(app, "TL-0034").coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.2))
+        first.press(forDuration: 0.05, thenDragTo: first.withOffset(CGVector(dx: 0, dy: 320)))
+        sleep(4)
+        tap(transferRow(app, "TL-0034"))
+        XCTAssertTrue(choice.waitForExistence(timeout: 10))
+        choice.buttons["Mark Arrived"].tap()
+        let arrived = app.cells.containing(NSPredicate(format: "label CONTAINS 'TL-0034'"))
+            .containing(NSPredicate(format: "label CONTAINS 'Arrived'")).firstMatch
+        XCTAssertTrue(arrived.waitForExistence(timeout: 30), "Arrived and still open")
+
+        tap(transferRow(app, "TL-0005"))
+        XCTAssertTrue(choice.waitForExistence(timeout: 10))
+        XCTAssertTrue(choice.buttons["Mark Complete"].exists)
+        XCTAssertFalse(choice.buttons["Mark Arrived"].exists || choice.buttons["Mark On My Way"].exists, "only Mark Complete after arrival")
+        XCTAssertTrue(says(choice, "recorded arrival will be preserved"))
+        shoot("48-arrived-complete-only")
+        choice.buttons["Mark Complete"].tap()
+        XCTAssertTrue(gone(transferRow(app, "TL-0005"), 30))
+        sleep(1)
+        shoot("49-after-confirmations")
+        app.navigationBars["Inventory Transfers"].buttons["Done"].tap()
+        sleep(1)
+    }
+
+    func testP_driverConfirmsOwnTransferFromTaskDetails() {
+        mode("reset"); mode("seed4h")
+        let app = signIn(as: "driver@edm.test")
+        tap(app.buttons["home.dispatch"])
+        XCTAssertTrue(app.buttons["dispatch.transfers"].waitForExistence(timeout: 30), "a staff driver is an active employee")
+        let card = app.cells.containing(NSPredicate(format: "label CONTAINS 'TL-0006'")).firstMatch
+        if !card.waitForExistence(timeout: 30) { print(app.debugDescription) }
+        sleep(2)
+        shoot("50-driver-board")
+        reach(app, card).tap()
+        let update = app.buttons["Update Transfer Status"]
+        XCTAssertTrue(reach(app, update).waitForExistence(timeout: 20), "Task Details offers Update Transfer Status")
+        shoot("51-task-details-update")
+        update.tap()
+        let choice = app.alerts["North Yard → South Yard"]
+        XCTAssertTrue(choice.waitForExistence(timeout: 30))
+        XCTAssertTrue(choice.buttons["Mark On My Way"].exists, "her own assigned trip")
+        shoot("52-own-transfer-actions")
+        choice.buttons["Mark Complete"].tap()
+        XCTAssertTrue(gone(update, 30), "back on the board")
+        sleep(3)
+        XCTAssertFalse(app.staticTexts["What are you doing next?"].exists, "an employee confirmation never starts Next Stop")
+        XCTAssertFalse(element(app, "nextStop.mainMenu").exists)
+        shoot("53-driver-board-after")
+    }
+
+    func testQ_transfersLargeText() {
+        mode("reset"); mode("seed4h")
+        let app = signIn(as: "yard@edm.test", extra: ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityL"])
+        tap(app.buttons["home.dispatch"])
+        let transfers = app.buttons["dispatch.transfers"]
+        XCTAssertTrue(transfers.waitForExistence(timeout: 30))
+        XCTAssertTrue(transfers.isHittable, "Transfers stays reachable at a large text size")
+        XCTAssertEqual(transfers.label, "Inventory Transfers", "VoiceOver reads the full name")
+        sleep(2)
+        shoot("54-dispatch-large-text")
+        transfers.tap()
+        let row = transferRow(app, "TL-0033")
+        XCTAssertTrue(row.waitForExistence(timeout: 30))
+        sleep(1)
+        shoot("55-transfers-large-text")
+        row.tap()
+        let choice = app.alerts["North Yard → South Yard"]
+        XCTAssertTrue(choice.waitForExistence(timeout: 10))
+        XCTAssertTrue(choice.buttons["Mark Complete"].exists)
+        shoot("56-choices-large-text")
+        choice.buttons["Cancel"].tap()
+        sleep(1)
+        XCTAssertTrue(transferRow(app, "TL-0033").exists, "nothing chosen, nothing changed")
+    }
+
+    private func transferRow(_ app: XCUIApplication, _ words: String) -> XCUIElement {
+        app.tables.cells.containing(NSPredicate(format: "label CONTAINS %@", words)).firstMatch
+    }
+
+    /// iOS 26 puts the search at the bottom with a close button; earlier versions show Cancel.
+    private func endSearch(_ app: XCUIApplication) {
+        if app.buttons["Clear text"].exists { app.buttons["Clear text"].tap() }
+        for label in ["Cancel", "Close"] where app.buttons[label].firstMatch.exists {
+            app.buttons[label].firstMatch.tap()
+            break
+        }
+        sleep(2)
+        if app.keyboards.count > 0 { print(app.debugDescription) }
+    }
+
+    private func says(_ element: XCUIElement, _ words: String) -> Bool {
+        element.staticTexts.matching(NSPredicate(format: "label CONTAINS[c] %@", words)).firstMatch.exists
+            || element.label.localizedCaseInsensitiveContains(words)
+    }
+
+    private func gone(_ element: XCUIElement, _ timeout: TimeInterval) -> Bool {
+        let done = expectation(for: NSPredicate(format: "exists == false"), evaluatedWith: element)
+        return XCTWaiter.wait(for: [done], timeout: timeout) == .completed
+    }
 
     private func openDamages(_ app: XCUIApplication, _ unit: String, all: Bool = false) {
         tap(app.buttons["home.equipment"])

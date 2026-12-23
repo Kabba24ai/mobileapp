@@ -59,6 +59,17 @@ final class VideoLengthsDeviceUITests: XCTestCase {
         }
     }
 
+    // MARK: 1.0.35 session
+
+    /// The 1.0.35 real-iPhone session (docs/releases/PHONE_TEST_1.0.35.md): signs the copy in as KABBA_EMAIL on the
+    /// local test server and stops on Home, so nobody types a password on the phone. Changes nothing else.
+    func testS_signInForTheSession() throws {
+        let host = URL(string: env["KABBA_BASE_URL"] ?? "")?.host ?? ""
+        XCTAssertTrue(["192.168.", "10.", "172.", "127.", "localhost"].contains { host.hasPrefix($0) }, "a test server on this network only")
+        let app = signedIn()
+        XCTAssertTrue(app.buttons["home.dispatch"].waitForExistence(timeout: 30), "on Home")
+    }
+
     // MARK: Filming
 
     /// Films each order with the camera and sends it. What arrived is checked on the server.
