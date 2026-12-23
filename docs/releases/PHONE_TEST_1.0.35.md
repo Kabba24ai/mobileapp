@@ -86,3 +86,17 @@ Not covered by the automated run, for the owner's own hands if wanted:
 - Opening Continue to Service Ticket on the web. It was not tapped, so no ticket could exist.
 - The look of each screen in the hand.
 
+
+### Release checks (2026-12-23, after the owner's release approval)
+
+Same phone, same test server and invented data.
+- **Largest text size** (`ReleaseReview1035UITests.testR`, Accessibility XXXL): passed. The Transfers list shows the whole
+  load of the three-line transfer (Track Loader TL-100 — TL-0032, Track Loader TL-100 — TL-0033, Tie downs), its route,
+  status, driver and number. The Mark Complete / Mark Arrived choice scrolls through the same three lines and the
+  "entire load" instruction, and Cancel is reachable. Cancel changed nothing.
+- **Continue to Service Ticket on the web** (`VideoLengthsDeviceUITests.testV`, with the phone's camera): passed.
+  The link opens Kabba's sign-in first (accepted limitation); after the sign-in the web shows the Dashboard, and a second
+  tap on Continue to Service Ticket opens New Service Ticket filled in from the damage: the machine (TL-0001), Standard
+  Equipment Ticket, and the problem text "Damage DMG-00020: Bent step on the platform ladder (phone test 3)" with
+  "1 photo, 1 video". Nothing was submitted; the test server still holds one service ticket (from the test data).
+  Safari's "Save Password?" was answered Not Now, so no test password is stored on the phone.

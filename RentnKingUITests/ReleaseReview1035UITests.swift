@@ -689,6 +689,72 @@ final class ReleaseReview1035UITests: XCTestCase {
         XCTAssertTrue(transferRow(app, "TL-0033").exists, "nothing chosen, nothing changed")
     }
 
+    /// The release check (2026-12-23): at the LARGEST accessibility text size (Accessibility XXXL) the whole load of a
+    /// transfer (TL-0032, TL-0033 and the extra line "Tie downs") can be read in the list and in the choice before
+    /// anything is confirmed. Cancel changes nothing.
+    func testR_transferLoadLargestText() {
+        mode("reset"); mode("seed4h")
+        let app = signIn(as: "yard@edm.test", extra: ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"])
+        tap(reach(app, app.buttons["home.dispatch"]))
+        let transfers = app.buttons["dispatch.transfers"]
+        XCTAssertTrue(transfers.waitForExistence(timeout: 30))
+        reach(app, transfers)
+        XCTAssertTrue(transfers.isHittable, "Transfers stays reachable at the largest text size")
+        sleep(2)
+        shoot("57-dispatch-largest-text")
+        transfers.tap()
+        let load = ["TL-0032", "TL-0033", "Tie downs"]
+        let row = transferRow(app, "TL-0033")
+        XCTAssertTrue(row.waitForExistence(timeout: 30))
+        sleep(1)
+        let rowText = row.staticTexts.allElementsBoundByIndex.map(\.label).joined(separator: " | ")
+        print("KABBA-ROW \(rowText.replacingOccurrences(of: "\n", with: " / "))")
+        for words in load { XCTAssertTrue(rowText.contains(words), "the list names \(words)") }
+        shoot("58-transfers-largest-text")
+        for _ in 0..<3 { app.swipeUp(velocity: .slow); usleep(500_000) }
+        shoot("59-transfers-largest-text-scrolled")
+        for _ in 0..<6 { app.swipeDown(velocity: .slow); usleep(300_000) }
+        sleep(1)
+        let first = transferRow(app, "TL-0033")
+        XCTAssertTrue(first.waitForExistence(timeout: 10))
+        if !first.isHittable { reach(app, first, up: false) }
+        first.tap()
+        let choice = app.alerts["North Yard → South Yard"]
+        XCTAssertTrue(choice.waitForExistence(timeout: 10))
+        let message = choice.staticTexts.allElementsBoundByIndex.map(\.label).joined(separator: " | ")
+        print("KABBA-CHOICE \(message.replacingOccurrences(of: "\n", with: " / "))")
+        for words in load { XCTAssertTrue(message.contains(words), "the choice names \(words)") }
+        XCTAssertTrue(message.contains("entire load"), "the instruction is there too")
+        sleep(1)
+        shoot("60-choice-largest-text")
+        // The message scrolls: drag it up to the end, then the choices.
+        for i in 0..<4 {
+            let from = choice.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.45))
+            from.press(forDuration: 0.05, thenDragTo: choice.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.1)))
+            usleep(600_000)
+            shoot("61-choice-largest-text-\(i + 1)")
+        }
+        let complete = choice.buttons["Mark Complete"]
+        XCTAssertTrue(complete.exists)
+        for _ in 0..<4 where !complete.isHittable {
+            let from = choice.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.85))
+            from.press(forDuration: 0.05, thenDragTo: choice.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.4)))
+            usleep(600_000)
+        }
+        XCTAssertTrue(complete.isHittable, "Mark Complete can be reached")
+        let cancel = choice.buttons["Cancel"]
+        for _ in 0..<4 where !cancel.isHittable {
+            let from = choice.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.85))
+            from.press(forDuration: 0.05, thenDragTo: choice.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.4)))
+            usleep(600_000)
+        }
+        shoot("62-choice-largest-text-buttons")
+        XCTAssertTrue(cancel.isHittable, "Cancel can be reached")
+        cancel.tap()
+        sleep(1)
+        XCTAssertTrue(transferRow(app, "TL-0033").exists, "nothing chosen, nothing changed")
+    }
+
     private func transferRow(_ app: XCUIApplication, _ words: String) -> XCUIElement {
         app.tables.cells.containing(NSPredicate(format: "label CONTAINS %@", words)).firstMatch
     }

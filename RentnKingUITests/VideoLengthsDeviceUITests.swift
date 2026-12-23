@@ -125,6 +125,60 @@ final class VideoLengthsDeviceUITests: XCTestCase {
         #endif
     }
 
+    /// The release check (2026-12-23): Continue to Service Ticket opens Kabba's ticket form on the web, filled in from the
+    /// damage. The web asks for a sign-in first (KABBA_EMAIL / KABBA_PASSWORD of the same synthetic account); after it,
+    /// Continue opens the filled form. Nothing is submitted: no service ticket is created.
+    func testV_openTheServiceTicketOnTheWeb() throws {
+        guard let unit = value("KABBA_UNIT") else { throw XCTSkip("KABBA_UNIT is not set") }
+        #if targetEnvironment(simulator)
+        throw XCTSkip("no camera: ReleaseReview1035UITests.testK walks the hand-off on a simulator")
+        #else
+        mode("ok")
+        let app = signedIn()
+        openMachine(app, unit)
+        app.buttons["damage.report"].tap()
+        startTicketReport(app, note: "Bent step on the platform ladder (phone test 3)", video: 4)
+        reachUp(app, app.buttons["damage.report.save"]).tap()
+        allowSystemQuestions()
+        let go = app.buttons["damage.handoff.continue"]
+        XCTAssertTrue(go.waitForExistence(timeout: 120), "Kabba has the damage, the ticket form can open")
+        sleep(1)
+        shoot("v1-handoff-ready")
+        go.tap()
+        sleep(10)
+        shoot("v2-web-opened")
+        print("KABBA-TREE-1 \(app.debugDescription)")
+        let password = app.webViews.secureTextFields.firstMatch            // only the sign-in page has one
+        if password.waitForExistence(timeout: 20) {
+            let email = app.webViews.textFields.firstMatch
+            email.tap(); email.typeText(env["KABBA_EMAIL"] ?? "")
+            password.tap(); password.typeText(env["KABBA_PASSWORD"] ?? "")
+            shoot("v3-web-sign-in-filled")
+            let submit = app.webViews.buttons.matching(NSPredicate(format: "label CONTAINS[c] 'sign in' OR label CONTAINS[c] 'log in' OR label CONTAINS[c] 'login'")).firstMatch
+            if submit.exists { submit.tap() } else { password.typeText("\n") }
+            sleep(10)
+            shoot("v4-after-web-sign-in")
+            notNowToSavingThePassword(app)                                       // never "Save": no test password on Gary's phone
+            print("KABBA-TREE-2 \(app.debugDescription)")
+            let close = safariClose(app)
+            if close.exists { close.tap(); sleep(3) }
+            if !go.waitForExistence(timeout: 10) { print("KABBA-TREE-3 \(app.debugDescription)") }
+            go.tap()
+            sleep(10)
+        } else {
+            print("KABBA-NO-SIGN-IN-FIELD")
+        }
+        notNowToSavingThePassword(app)
+        shoot("v5-ticket-form")
+        print("KABBA-TREE-4 \(app.debugDescription)")
+        for _ in 0..<3 { app.webViews.firstMatch.swipeUp(velocity: .slow); usleep(600_000) }
+        shoot("v6-ticket-form-scrolled")
+        let close = safariClose(app)
+        if close.exists { close.tap(); sleep(3) }
+        shoot("v7-back-in-the-app")
+        #endif
+    }
+
     /// 1.0.35 session (§6, §7) while Kabba cannot be reached (the test proxy drops the connection): + Manual Dispatch cannot
     /// load its form and says so with Try again, with nothing to create or keep for later; Inventory Transfers says it
     /// cannot load. When Kabba answers again, Try again loads the form and pulling the list down loads the transfers.
@@ -797,6 +851,19 @@ final class VideoLengthsDeviceUITests: XCTestCase {
         use.tap()
         sleep(3)
         #endif
+    }
+
+    /// The Safari view's close button: "Close" (an X) on iOS 26, "Done" before.
+    private func safariClose(_ app: XCUIApplication) -> XCUIElement {
+        app.buttons["Close"].exists ? app.buttons["Close"].firstMatch : app.buttons["Done"].firstMatch
+    }
+
+    /// Safari's "Save Password?" after the web sign-in: always Not Now.
+    private func notNowToSavingThePassword(_ app: XCUIApplication) {
+        for host in [app, springboard] {
+            let ask = host.alerts["Save Password?"]
+            if ask.waitForExistence(timeout: 3) { ask.buttons["Not Now"].tap(); sleep(2) }
+        }
     }
 
     /// Equipment › Damages › the machine's page.
