@@ -267,6 +267,37 @@ class DispatchListViewController: UIViewController, UIGestureRecognizerDelegate,
     }
       
     
+    private var transferSession: DispatchOfflineSession?
+    private var transferRequest = UUID()
+
+    private func configureTransferAccess() {
+        let id = UUID()
+        transferRequest = id
+        transferSession = nil
+        navigationItem.rightBarButtonItems = navigationItem.rightBarButtonItems?.filter {
+            $0.accessibilityIdentifier != "dispatch.transfers"
+        }
+        guard let session = DispatchOfflineSync.currentSession() else { return }
+        InventoryTransferList.checkAccess(session) { [weak self] in
+            guard let self = self, self.transferRequest == id,
+                  session == DispatchOfflineSync.currentSession() else { return }
+            self.transferSession = session
+            let link = UIBarButtonItem(title: "Transfers", style: .plain,
+                                       target: self, action: #selector(self.openTransfers))
+            link.accessibilityIdentifier = "dispatch.transfers"
+            link.accessibilityLabel = "Inventory Transfers"
+            let buttons = self.navigationItem.rightBarButtonItems ?? []
+            self.navigationItem.rightBarButtonItems = buttons + [link]
+        }
+    }
+
+    @objc private func openTransfers() {
+        guard let session = transferSession, session == DispatchOfflineSync.currentSession() else { return }
+        let list = InventoryTransferList(session: session)
+        list.onChange = { [weak self] in self?.refreshList() }
+        present(UINavigationController(rootViewController: list), animated: true)
+    }
+
     func setNavigation(){
         //SET NAVIGATION BAR
         setNavigationBarForButtons(controller: self, title: str.strDispatchTitle, isTransperent: true, hideShadowImage: true, leftIcon: "icon_back", rightIcon: ["icon_HomeSelect"], isFilter: false) {
@@ -302,6 +333,7 @@ class DispatchListViewController: UIViewController, UIGestureRecognizerDelegate,
                 }
             }
         }
+        configureTransferAccess()
     }
   
     
@@ -314,6 +346,9 @@ class DispatchListViewController: UIViewController, UIGestureRecognizerDelegate,
 
     /// Pull-to-refresh: an explicit repair that bypasses the freshness window.
     @objc func pullToRefresh() {
+        if transferSession == nil || transferSession != DispatchOfflineSync.currentSession() {
+            configureTransferAccess()
+        }
         self.reloadDispatch(reconcile: .manualRefresh)
     }
 
@@ -1483,6 +1518,7 @@ extension DispatchListViewController : UITableViewDelegate, UITableViewDataSourc
         if let manualJob = self.manualJobForRow(indexPath.row) {
             let detail = ManualDispatchDetailViewController()
             detail.item = manualJob
+            detail.transferSession = transferSession
             detail.onChanged = { [weak self] in self?.refreshList() }
             let taskUniqueId = manualJob.unique_id ?? ""
             detail.onCompleted = { [weak self] in
@@ -2268,6 +2304,7 @@ extension DispatchListViewController {
         else { return false }
         let detail = ManualDispatchDetailViewController()
         detail.item = job
+        detail.transferSession = transferSession
         detail.onChanged = { [weak self] in self?.refreshList() }
         detail.onCompleted = { [weak self] in self?.beginNextStopFlow(completed: .manualTask(uniqueId: taskUniqueId)) }
         self.navigationController?.pushViewController(detail, animated: true)
