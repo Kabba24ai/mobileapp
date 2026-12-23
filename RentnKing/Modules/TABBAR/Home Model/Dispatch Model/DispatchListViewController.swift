@@ -190,6 +190,11 @@ class DispatchListViewController: UIViewController, UIGestureRecognizerDelegate,
         // Is Damage Management on? Asked quietly: only then may Kabba refuse a departure, and
         // only then Load Map & Go waits for its answer (DispatchDamageNotice).
         DamageFeature.refresh()
+        // May this person create a Manual Dispatch from the phone (1.0.35)? Asked quietly; an
+        // older Kabba says no, and the button stays away.
+        ManualDispatchFeature.refresh()
+        NotificationCenter.default.addObserver(self, selector: #selector(self.manualDispatchAvailabilityChanged),
+                                               name: ManualDispatchFeature.didChange, object: nil)
 
         //MANUAL DISPATCH CELL (programmatic — no storyboard prototype)
         self.tblView.register(ManualDispatchListCell.self, forCellReuseIdentifier: ManualDispatchListCell.reuseId)
@@ -262,6 +267,37 @@ class DispatchListViewController: UIViewController, UIGestureRecognizerDelegate,
     }
       
     
+    private var transferSession: DispatchOfflineSession?
+    private var transferRequest = UUID()
+
+    private func configureTransferAccess() {
+        let id = UUID()
+        transferRequest = id
+        transferSession = nil
+        navigationItem.rightBarButtonItems = navigationItem.rightBarButtonItems?.filter {
+            $0.accessibilityIdentifier != "dispatch.transfers"
+        }
+        guard let session = DispatchOfflineSync.currentSession() else { return }
+        InventoryTransferList.checkAccess(session) { [weak self] in
+            guard let self = self, self.transferRequest == id,
+                  session == DispatchOfflineSync.currentSession() else { return }
+            self.transferSession = session
+            let link = UIBarButtonItem(title: "Transfers", style: .plain,
+                                       target: self, action: #selector(self.openTransfers))
+            link.accessibilityIdentifier = "dispatch.transfers"
+            link.accessibilityLabel = "Inventory Transfers"
+            let buttons = self.navigationItem.rightBarButtonItems ?? []
+            self.navigationItem.rightBarButtonItems = buttons + [link]
+        }
+    }
+
+    @objc private func openTransfers() {
+        guard let session = transferSession, session == DispatchOfflineSync.currentSession() else { return }
+        let list = InventoryTransferList(session: session)
+        list.onChange = { [weak self] in self?.refreshList() }
+        present(UINavigationController(rootViewController: list), animated: true)
+    }
+
     func setNavigation(){
         //SET NAVIGATION BAR
         setNavigationBarForButtons(controller: self, title: str.strDispatchTitle, isTransperent: true, hideShadowImage: true, leftIcon: "icon_back", rightIcon: ["icon_HomeSelect"], isFilter: false) {
@@ -297,6 +333,7 @@ class DispatchListViewController: UIViewController, UIGestureRecognizerDelegate,
                 }
             }
         }
+        configureTransferAccess()
     }
   
     
@@ -309,6 +346,9 @@ class DispatchListViewController: UIViewController, UIGestureRecognizerDelegate,
 
     /// Pull-to-refresh: an explicit repair that bypasses the freshness window.
     @objc func pullToRefresh() {
+        if transferSession == nil || transferSession != DispatchOfflineSync.currentSession() {
+            configureTransferAccess()
+        }
         self.reloadDispatch(reconcile: .manualRefresh)
     }
 
@@ -704,13 +744,28 @@ class DispatchListViewController: UIViewController, UIGestureRecognizerDelegate,
         guard let table = self.tblView else { return }
         let width = table.frame.size.width > 0 ? table.frame.size.width : UIScreen.main.bounds.width
         let trip = self.nextStopTrip().tripToContinue(now: Date())
-        guard trip != nil || self.freshnessLineText != nil else {
+        let canCreate = ManualDispatchFeature.canCreate
+        guard canCreate || trip != nil || self.freshnessLineText != nil else {
             table.tableHeaderView = nil
             return
         }
 
         let wrap = UIView(frame: CGRect(x: 0, y: 0, width: width, height: 0))
         var y: CGFloat = 0
+        if canCreate {
+            // 1.0.35: below the filters, at the right. The cards and filters stay as they are.
+            let add = LightButton("＋ Manual Dispatch", style: .primary, size: 15, identifier: "dispatch.manual.create") { [weak self] in
+                self?.openManualDispatchForm()
+            }
+            let room = width - 24
+            let natural = add.systemLayoutSizeFitting(UIView.layoutFittingCompressedSize).width
+            let w = min(room, max(natural, 160))
+            let h = max(LightTheme.touch, ceil(add.sizeThatFits(CGSize(width: w, height: .greatestFiniteMagnitude)).height))
+            add.frame = CGRect(x: width - 12 - w, y: 8, width: w, height: h)
+            add.autoresizingMask = [.flexibleLeftMargin]
+            wrap.addSubview(add)
+            y = h + 12
+        }
         if let shop = trip {
             let resume = UIButton(type: .system)
             resume.setTitle("Heading to \(shop.name) · Continue Next Stop ›", for: .normal)
@@ -722,11 +777,11 @@ class DispatchListViewController: UIViewController, UIGestureRecognizerDelegate,
             resume.layer.borderColor = UIColor.secondary.cgColor
             resume.layer.cornerRadius = 8
             resume.accessibilityIdentifier = "dispatch.nextStop.continue"
-            resume.frame = CGRect(x: 12, y: 6, width: width - 24, height: 36)
+            resume.frame = CGRect(x: 12, y: y + 6, width: width - 24, height: 36)
             resume.autoresizingMask = [.flexibleWidth]
             resume.addTarget(self, action: #selector(continueNextStopTapped), for: .touchUpInside)
             wrap.addSubview(resume)
-            y = 48
+            y += 48
         }
         if let text = self.freshnessLineText {
             self.lblFreshness.text = text
@@ -740,6 +795,16 @@ class DispatchListViewController: UIViewController, UIGestureRecognizerDelegate,
         }
         wrap.frame.size.height = y
         table.tableHeaderView = wrap
+    }
+
+    /// The phone's Manual Dispatch form (1.0.35). Kabba's own Manual Dispatch service saves it;
+    /// the board shows it after the next refresh, as any task created on the web.
+    func openManualDispatchForm() {
+        self.navigationController?.pushViewController(ManualDispatchFormViewController(), animated: true)
+    }
+
+    @objc func manualDispatchAvailabilityChanged() {
+        self.renderBoardHeader()
     }
 
     /// Back into Next Stop for the trip under way: the arrival can be confirmed, or the next
@@ -1453,6 +1518,7 @@ extension DispatchListViewController : UITableViewDelegate, UITableViewDataSourc
         if let manualJob = self.manualJobForRow(indexPath.row) {
             let detail = ManualDispatchDetailViewController()
             detail.item = manualJob
+            detail.transferSession = transferSession
             detail.onChanged = { [weak self] in self?.refreshList() }
             let taskUniqueId = manualJob.unique_id ?? ""
             detail.onCompleted = { [weak self] in
@@ -2238,6 +2304,7 @@ extension DispatchListViewController {
         else { return false }
         let detail = ManualDispatchDetailViewController()
         detail.item = job
+        detail.transferSession = transferSession
         detail.onChanged = { [weak self] in self?.refreshList() }
         detail.onCompleted = { [weak self] in self?.beginNextStopFlow(completed: .manualTask(uniqueId: taskUniqueId)) }
         self.navigationController?.pushViewController(detail, animated: true)

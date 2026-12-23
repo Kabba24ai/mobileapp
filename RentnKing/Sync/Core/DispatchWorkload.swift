@@ -442,3 +442,35 @@ public enum DispatchWorkload {
         return serverSnapshot ?? []
     }
 }
+
+// Online, employee-confirmed transfers are not part of the driver's offline queue.
+struct OpenInventoryTransfer: Decodable {
+    let unique_id: String
+    let status: String
+    let origin: String?
+    let destination: String?
+    let driver: String?
+    let date: String?
+    let items: [String]
+    let review: String
+
+    var route: String { (origin ?? "Unknown origin") + " → " + (destination ?? "Unknown destination") }
+
+    var actions: [String] {
+        guard !unique_id.isEmpty, review.count == 64 else { return [] }
+        let s = DispatchManualStatus.self
+        if status == s.arrived { return [s.completed] }
+        guard destination?.isEmpty == false, !items.isEmpty else { return [] }
+        switch status {
+        case s.pending, s.onMyWay: return [s.completed, s.arrived]
+        case s.assigned: return [s.completed, s.arrived, s.onMyWay]
+        default: return []
+        }
+    }
+
+    func matches(_ search: String) -> Bool {
+        let query = search.trimmingCharacters(in: .whitespacesAndNewlines)
+        let fields = [unique_id, driver ?? "Unassigned", route, status] + items
+        return query.isEmpty || fields.contains { $0.localizedCaseInsensitiveContains(query) }
+    }
+}

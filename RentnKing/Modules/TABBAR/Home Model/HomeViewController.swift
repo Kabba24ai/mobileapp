@@ -67,6 +67,8 @@ class HomeViewController: UIViewController, UIGestureRecognizerDelegate, Navigat
         self.view.accessibilityIdentifier = "home.root"
         self.con_viewSize.constant = manageWidth(size: 150)
         self.installHomeTiles()
+        // 1.0.35 (owner's Option C): the logo on a black rounded panel lined up with the tiles. Home only.
+        if let grid = homeGridView() { viewNavigation.showBrandPanel(alignedWith: grid, logoHeight: Self.brandLogoHeight) }
         
         NotificationCenter.default.addObserver(self, selector: #selector(self.setcount), name: .notificationCount, object: nil)
         NotificationCenter.default.addObserver(self, selector: #selector(startUploadData), name: .startUploadData, object: nil)
@@ -140,7 +142,7 @@ class HomeViewController: UIViewController, UIGestureRecognizerDelegate, Navigat
         setNeedsStatusBarAppearanceUpdate()
         
         //SET NAVIGAITON AND TABBAR
-        self.con_NavigationBar.constant = GlobalMainConstants.NavigationHeight
+        self.con_NavigationBar.constant = max(GlobalMainConstants.NavigationHeight, NavigationBar.brandBarHeight(logoHeight: Self.brandLogoHeight))
         self.navigationController?.setNavigationBarHidden(true, animated: animated)
         self.navigationController?.interactivePopGestureRecognizer?.isEnabled = true
         self.navigationController?.interactivePopGestureRecognizer?.delegate = self

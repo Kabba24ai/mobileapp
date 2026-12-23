@@ -238,10 +238,33 @@ final class AppReleaseCatalogTests: XCTestCase {
         XCTAssertLessThanOrEqual(text.count, AppReleaseCatalog.appStoreWhatsNewLimit)
     }
 
-    // 7g. 1.0.34 (1022): the changes of the combined release and the light design, newest first. 1.0.33 shipped
+    // 7h. 1.0.35 (1025): Next Step, Analyze Damage, Dispatch from Damages and + Manual Dispatch, newest first.
+    //     1.0.34 was uploaded (1024) without them.
+    func testThe1035NotesComeFirstAndCoverEveryChange() throws {
+        XCTAssertEqual(AppReleaseCatalog.history.first?.version, "1.0.35", "Newest first, for presentation.")
+        let notes = AppReleaseCatalog.notes(for: "1.0.35")
+        for scope in ["Damages: each machine shows one Next Step Needed", "Analyze Damage drafts", "Action plans hold several actions in order",
+                      "Report Damage asks whether a service ticket is needed", "Manage Location records where a machine already is",
+                      "Dispatch a machine straight from its damage page", "+ Manual Dispatch on the Dispatch list",
+                      "Damages: the equipment search is now in Filters", "Home: a larger KABBA.AI logo"] {
+            XCTAssertTrue(notes.contains { $0.hasPrefix(scope) }, "missing: \(scope)")
+        }
+        XCTAssertTrue(notes.first?.contains("where your company has switched on Damage Management") ?? false)
+        XCTAssertTrue(notes.contains { $0.hasPrefix("Analyze Damage") && $0.contains("Nothing changes until you save it") && $0.contains("where your company has switched it on") },
+                      "the draft changes nothing, and it is off until a company switches it on")
+        XCTAssertFalse(notes.contains { $0.localizedCaseInsensitiveContains("safe") }, "the app never calls a machine safe")
+        XCTAssertTrue(notes.contains { $0.hasPrefix("Report Damage") && $0.contains("created only when you submit that form") }, "no ticket by itself")
+        XCTAssertTrue(notes.contains { $0.hasPrefix("Manage Location") && $0.contains("does not schedule a move") }, "it records, it does not move")
+        XCTAssertEqual(notes.last, "Various fixes and refinements")
+        XCTAssertFalse(AppReleaseCatalog.notes(for: "1.0.34").contains { $0.contains("Next Step") || $0.contains("Manual Dispatch") || $0.contains("Analyze") },
+                       "1.0.34 shipped without them; its notes must not claim them.")
+        let text = try XCTUnwrap(AppReleaseCatalog.appStoreWhatsNew(for: "1.0.35"))
+        XCTAssertLessThanOrEqual(text.count, AppReleaseCatalog.appStoreWhatsNewLimit)
+    }
+
+    // 7g. 1.0.34 (1022): the changes of the combined release and the light design. 1.0.33 shipped
     //     (App Store, 2026-12-08) without them.
-    func testThe1034NotesComeFirstAndCoverEveryChange() throws {
-        XCTAssertEqual(AppReleaseCatalog.history.first?.version, "1.0.34", "Newest first, for presentation.")
+    func testThe1034NotesCoverEveryChange() throws {
         let notes = AppReleaseCatalog.notes(for: "1.0.34")
         for scope in ["New Equipment Damage Management", "Document equipment damage with photos and videos",
                       "A new light design throughout the app", "Dispatch: a separate Directions button", "Schedule, Dispatch and Queue Line have compact filters",

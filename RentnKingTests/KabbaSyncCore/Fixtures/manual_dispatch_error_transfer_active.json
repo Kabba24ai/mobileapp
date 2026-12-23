@@ -1,0 +1,24 @@
+{
+    "success": false,
+    "message": "Kubota SVL75 — KUB-SS-4 is already on Inventory Transfer MDT-6XYW-XT6G: HQ → Waverly, scheduled Dec 22, 2026, no driver assigned. A unit can be on only one active transfer at a time. It can be moved again once that transfer has arrived or has been cancelled.",
+    "error": {
+        "code": "TRANSFER_ACTIVE",
+        "message": "Kubota SVL75 — KUB-SS-4 is already on Inventory Transfer MDT-6XYW-XT6G: HQ → Waverly, scheduled Dec 22, 2026, no driver assigned. A unit can be on only one active transfer at a time. It can be moved again once that transfer has arrived or has been cancelled.",
+        "retryable": false
+    },
+    "errors": [],
+    "error_code": "TRANSFER_ACTIVE",
+    "data": {
+        "existing_transfer": {
+            "unique_id": "MDT-6XYW-XT6G",
+            "status": "Assigned",
+            "origin_store_name": "HQ",
+            "destination_store_name": "Waverly",
+            "dispatch_date": "2026-12-22",
+            "date_label": "Dec 22, 2026",
+            "driver_name": null,
+            "url": "http://admin.kabba.local/order-management/dispatch?manual_dispatch=MDT-6XYW-XT6G"
+        }
+    },
+    "request_id": "32b245eb-1c11-44a4-b011-69f1ed4acf7b"
+}

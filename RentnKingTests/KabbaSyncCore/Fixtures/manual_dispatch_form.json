@@ -1,0 +1,183 @@
+{
+    "success": true,
+    "data": {
+        "can": {
+            "create": true,
+            "transfer": true
+        },
+        "task_contexts": [
+            {
+                "value": "general",
+                "label": "General / No Equipment"
+            },
+            {
+                "value": "equipment",
+                "label": "Equipment"
+            },
+            {
+                "value": "inventory_transfer",
+                "label": "Inventory Transfer"
+            }
+        ],
+        "types": [
+            {
+                "id": 3,
+                "name": "Customer Drop-Off",
+                "is_system": true,
+                "is_inventory_transfer": false,
+                "is_other": false
+            },
+            {
+                "id": 4,
+                "name": "Customer Pickup",
+                "is_system": true,
+                "is_inventory_transfer": false,
+                "is_other": false
+            },
+            {
+                "id": 1,
+                "name": "Equipment Drop-Off",
+                "is_system": true,
+                "is_inventory_transfer": false,
+                "is_other": false
+            },
+            {
+                "id": 2,
+                "name": "Equipment Pickup",
+                "is_system": true,
+                "is_inventory_transfer": false,
+                "is_other": false
+            },
+            {
+                "id": 6,
+                "name": "Generic Errand",
+                "is_system": true,
+                "is_inventory_transfer": false,
+                "is_other": false
+            },
+            {
+                "id": 8,
+                "name": "Inventory Transfer",
+                "is_system": true,
+                "is_inventory_transfer": true,
+                "is_other": false
+            },
+            {
+                "id": 5,
+                "name": "Material Pickup",
+                "is_system": true,
+                "is_inventory_transfer": false,
+                "is_other": false
+            },
+            {
+                "id": 7,
+                "name": "Other",
+                "is_system": true,
+                "is_inventory_transfer": false,
+                "is_other": true
+            }
+        ],
+        "descriptions": [
+            {
+                "id": 4,
+                "name": "Deliver attachment to customer"
+            },
+            {
+                "id": 2,
+                "name": "Drop equipment off for repair"
+            },
+            {
+                "id": 5,
+                "name": "Pick up customer equipment"
+            },
+            {
+                "id": 3,
+                "name": "Pick up ordered parts"
+            },
+            {
+                "id": 1,
+                "name": "Pick up repaired equipment"
+            },
+            {
+                "id": 6,
+                "name": "Return equipment to dealership"
+            }
+        ],
+        "transfer_description": "Rebalance store inventory",
+        "categories": [
+            {
+                "id": 1,
+                "title": "Skid Steer Rental",
+                "depth": 0
+            }
+        ],
+        "stores": [
+            {
+                "id": 1,
+                "name": "HQ",
+                "address": "",
+                "is_primary": true
+            },
+            {
+                "id": 2,
+                "name": "Waverly",
+                "address": "200 Transfer Road, Waverly, 37185",
+                "is_primary": false
+            }
+        ],
+        "default_store_id": 1,
+        "drivers": [
+            {
+                "id": 2,
+                "name": "Mike Driver"
+            }
+        ],
+        "suppliers": [
+            {
+                "id": 1,
+                "name": "Example Dealer",
+                "location_name": "Example Dealer",
+                "address": "1 Test Road",
+                "city": "Testville",
+                "state_id": null,
+                "zip_code": null,
+                "contact_name": null,
+                "contact_phone": null
+            }
+        ],
+        "states": [],
+        "location_sources": [
+            {
+                "value": "supplier",
+                "label": "Select Drivable Supplier"
+            },
+            {
+                "value": "manual",
+                "label": "Manual Entry"
+            },
+            {
+                "value": "customer",
+                "label": "Customer"
+            }
+        ],
+        "default_location_source": "manual",
+        "return_modes": [
+            {
+                "value": "none",
+                "label": "No Return"
+            },
+            {
+                "value": "date",
+                "label": "Date"
+            },
+            {
+                "value": "pending",
+                "label": "Pending"
+            }
+        ],
+        "limits": {
+            "items": 40
+        }
+    },
+    "request_id": "2ce1363b-4312-4e07-ac08-95fbcad67a45"
+}

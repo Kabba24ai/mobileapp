@@ -130,7 +130,10 @@ final class EquipmentFilterPanel: UIView {
     required init?(coder: NSCoder) { fatalError("init(coder:) is not used") }
 
     /// `payment`: nil hides the button (the person may not see billing, or Rental Ready).
-    func show(_ choices: [Choice], payment: Bool?, onPayment: @escaping () -> Void, onReset: @escaping () -> Void) {
+    /// `search`: Damages (1.0.35) keeps its Equipment ID or name field here, above the choices.
+    func show(_ choices: [Choice], search: UIView? = nil, payment: Bool?, onPayment: @escaping () -> Void, onReset: @escaping () -> Void) {
+        // Redrawn while someone types (an answer arrives): the keyboard stays where it is.
+        let typing = search?.isFirstResponder ?? false
         stack.removeAllArranged()
         let title = UILabel.light("Filters", size: 15, weight: .bold)
         title.accessibilityTraits = .header
@@ -138,6 +141,10 @@ final class EquipmentFilterPanel: UIView {
         reset.setContentHuggingPriority(.required, for: .horizontal)
         reset.widthAnchor.constraint(greaterThanOrEqualToConstant: 64).isActive = true
         stack.addArrangedSubview(UIStackView.light([title, reset], axis: .horizontal, spacing: 8, alignment: .center))
+        if let search {
+            stack.addArrangedSubview(LightField("Equipment ID or name", search))
+            if typing { search.becomeFirstResponder() }
+        }
 
         let fields = choices.map { choice -> LightField in
             let select = LightSelect(choice.value, name: choice.name, identifier: choice.identifier, action: choice.open)
@@ -237,4 +244,15 @@ final class EquipmentListHeader: UIView {
     }
 
     required init?(coder: NSCoder) { fatalError("init(coder:) is not used") }
+
+    /// 1.0.35: Damages has no search field of its own above the cards; the same field sits in its Filters panel
+    /// (the panel adds it when it opens). Rental Ready keeps it on top.
+    func placeSearch(inPanel: Bool) {
+        if inPanel {
+            if search.superview === stack { stack.removeArrangedSubview(search); search.removeFromSuperview() }
+        } else if search.superview !== stack {
+            search.removeFromSuperview()
+            stack.insertArrangedSubview(search, at: 0)
+        }
+    }
 }

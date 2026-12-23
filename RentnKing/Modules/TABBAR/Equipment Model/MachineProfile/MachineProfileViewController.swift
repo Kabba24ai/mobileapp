@@ -491,6 +491,7 @@ extension MachineProfileViewController {
         funnel?.isOn = isPanelOpen || filters.isActive(mode)
         funnel?.accessibilityValue = filters.summary(mode).map { "On: \($0)" } ?? "Nothing chosen"
 
+        header.placeSearch(inPanel: isDamages)
         header.panel.isHidden = !isPanelOpen
         if isPanelOpen {
             var choices: [EquipmentFilterPanel.Choice] = [
@@ -507,7 +508,7 @@ extension MachineProfileViewController {
                 choices.append(.init(name: "Store", value: hasStore ? filters.storeName : str.strSelectStore, isChosen: hasStore, identifier: "equipment.filter.store") { [weak self] in self?.chooseStore() })
                 choices.append(.init(name: "Status", value: Self.statusLabel(filters.status), isChosen: filters.status != "All", identifier: "equipment.filter.status") { [weak self] in self?.chooseStatus() })
             }
-            header.panel.show(choices, payment: isDamages && seesBilling ? filters.paymentOutstanding : nil, onPayment: { [weak self] in
+            header.panel.show(choices, search: isDamages ? header.search : nil, payment: isDamages && seesBilling ? filters.paymentOutstanding : nil, onPayment: { [weak self] in
                 self?.filters.togglePaymentOutstanding()
                 self?.applyFilters()
             }, onReset: { [weak self] in self?.resetFilters() })

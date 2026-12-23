@@ -1,0 +1,69 @@
+{
+    "success": true,
+    "message": "Inventory Transfer MDT-6XYW-XT6G created.",
+    "data": {
+        "task": {
+            "unique_id": "MDT-6XYW-XT6G",
+            "is_manual": true,
+            "type": "Inventory Transfer",
+            "description": "Rebalance store inventory",
+            "status": "Pending",
+            "priority": null,
+            "date": "22/12/2026",
+            "time": null,
+            "location_name": "Waverly",
+            "address": "200 Transfer Road, Waverly, 37185",
+            "city": "Waverly",
+            "state": null,
+            "zip_code": "37185",
+            "contact_name": null,
+            "phone": null,
+            "instructions": null,
+            "store": "HQ",
+            "task_context": "equipment",
+            "equipment": {
+                "id": 2,
+                "equipment_id": "KUB-SS-4",
+                "name": "Kubota SVL75"
+            },
+            "location_source": "store",
+            "supplier_id": null,
+            "supplier_name": null,
+            "schedule_state": "scheduled",
+            "is_return": false,
+            "return_of_unique_id": null,
+            "external_location_id": null,
+            "dispatch_subtype": "inventory_transfer",
+            "origin_store": {
+                "id": 3,
+                "name": "HQ"
+            },
+            "destination_store": {
+                "id": 4,
+                "name": "Waverly"
+            },
+            "dispatch_source": "manual",
+            "dispatch_item_id": "manual:MDT-6XYW-XT6G",
+            "sort_key": "2026-12-22|09999",
+            "driver": null,
+            "pickup_location": "HQ",
+            "destination_location": "Waverly",
+            "items": [
+                {
+                    "id": 1,
+                    "is_primary": true,
+                    "kind": "equipment",
+                    "equipment_id": 2,
+                    "label": "Kubota SVL75 — KUB-SS-4",
+                    "instructions": null,
+                    "picked_up": false,
+                    "picked_up_at": null,
+                    "delivered": false,
+                    "delivered_at": null
+                }
+            ],
+            "combined_dispatch": null
+        }
+    },
+    "request_id": "62e104f1-3df4-4e64-bcbd-d7b9b8f5ed17"
+}

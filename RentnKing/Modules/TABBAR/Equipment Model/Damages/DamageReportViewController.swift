@@ -82,11 +82,16 @@ final class DamageReportViewController: LightPageViewController {
     private let heading = UILabel.light(size: 18, weight: .bold)
     private var impactValue: String?
     private var isSaving = false
+    /// 1.0.35: is a service ticket needed? nil = not answered. Shown where Kabba takes it.
+    private var assessment: DamageRepairAssessment?
+    private var assessmentHint: UILabel?
+    private var saveButton: LightButton!
 
-    init(_ machine: DamageMachine, options: DamageOptions?, purpose: Purpose, onSaved: @escaping () -> Void) {
+    init(_ machine: DamageMachine, options: DamageOptions?, purpose: Purpose, assessment: DamageRepairAssessment? = nil, onSaved: @escaping () -> Void) {
         self.machine = machine
         self.options = options
         self.purpose = purpose
+        self.assessment = assessment
         self.onSaved = onSaved
         if case .observation = purpose { super.init(title: "Add observation") } else { super.init(title: "Report damage") }
     }
@@ -127,12 +132,15 @@ final class DamageReportViewController: LightPageViewController {
             stack.addArrangedSubview(hoursField)
             stack.addArrangedSubview(LightField("Where is the machine now?", whereabouts))
         }
+        if let card = assessmentCard() { stack.addArrangedSubview(card) }
         stack.addArrangedSubview(LightNote("If this is unsafe, stop using the equipment and escalate now. No automatic customer charge.", tone: .danger))
-        stack.addArrangedSubview(LightButton("Save and send", style: .primary, identifier: "damage.report.save") { [weak self] in self?.save() })
+        saveButton = LightButton("Save and send", style: .primary, identifier: "damage.report.save") { [weak self] in self?.save() }
+        stack.addArrangedSubview(saveButton)
         stack.addArrangedSubview(LightButton("Cancel", identifier: "damage.report.cancel") { [weak self] in self?.goBack() })
 
         if case .replacement(_, let summary) = purpose { note.text = summary; note.textViewDidChange(note) }
         setImpact((options?.observedImpacts ?? []).first { $0.value == (finding?.observedImpact?.value ?? "unknown") } ?? DamageOption(value: "unknown", label: "Unknown: needs assessment"))
+        showAssessment()
         refresh()
         if finding == nil { loadForm() }
     }
@@ -189,6 +197,34 @@ final class DamageReportViewController: LightPageViewController {
         similar.isHidden = similar.arrangedSubviews.isEmpty
     }
 
+    // MARK: Repair assessment (1.0.35)
+
+    private var takesAssessment: Bool { options?.supports("repair_assessment") ?? false }
+
+    private func assessmentCard() -> UIView? {
+        guard takesAssessment else { assessment = nil; return nil }
+        let choices = DamageRepairAssessment.allCases
+        let radios = LightRadioRow(choices.map(\.label), selected: assessment.flatMap { choices.firstIndex(of: $0) }, identifier: "damage.report.assessment")
+        radios.alwaysStacked = true
+        radios.onSelect = { [weak self] index in
+            self?.assessment = choices[index]
+            self?.showAssessment()
+        }
+        let question = UILabel.light("Is a service ticket needed?", size: 13, color: LightTheme.secondaryText)
+        let hint = UILabel.light("Continues to the existing service-ticket form after the damage is saved. The ticket is created only when that form is submitted.", size: 12, color: LightTheme.secondaryText)
+        hint.accessibilityIdentifier = "damage.report.assessment.hint"
+        assessmentHint = hint
+        let card = LightCard("Repair assessment", [question, radios, hint])
+        card.accessibilityIdentifier = "damage.report.assessment"
+        return card
+    }
+
+    private func showAssessment() {
+        let continues = assessment == .serviceTicket
+        assessmentHint?.isHidden = !continues
+        saveButton?.set(title: continues ? "Save Damage & Continue to Service Ticket" : "Save and send")
+    }
+
     private func section(of question: DamageQuestion) -> String? {
         form?.sections.first { $0.questions.contains(question) }?.section
     }
@@ -241,7 +277,8 @@ final class DamageReportViewController: LightPageViewController {
         let draft = DamageReportDraft(equipmentUniqueId: machine.uniqueId, equipmentId: 0, questionId: target == nil ? question?.id : nil,
                                       questionLabel: target == nil ? question?.name : nil, summary: note.value, observedImpact: impactValue ?? "unknown",
                                       findingId: target, evidenceExceptionReason: exception, hourReading: reading,
-                                      locationNote: whereabouts.value.isEmpty ? nil : whereabouts.value, capturedAt: Date())
+                                      locationNote: whereabouts.value.isEmpty ? nil : whereabouts.value, capturedAt: Date(),
+                                      repairAssessment: takesAssessment ? assessment?.rawValue : nil)
         let id: String
         do {
             if case .replacement(let old, _) = purpose { id = try KabbaDamageSync.replaceReport(old, with: draft) } else { id = try KabbaDamageSync.enqueueReport(draft) }
@@ -252,8 +289,16 @@ final class DamageReportViewController: LightPageViewController {
         isSaving = true
         box.clear()
         onSaved()
-        leave()
-        if let problem = files.problem, let next = navigationController?.topViewController {
+        let navigation = navigationController
+        if takesAssessment, assessment == .serviceTicket, let navigation {
+            // Saved once; the next page continues to the ticket form when Kabba has the damage.
+            var pages = navigation.viewControllers.filter { $0 !== self }
+            pages.append(DamageTicketHandoffViewController(machine, reportId: id))
+            navigation.setViewControllers(pages, animated: true)
+        } else {
+            leave()
+        }
+        if let problem = files.problem, let next = navigation?.topViewController {
             LightAlert.show(on: next, title: "The report is saved", message: "\(DamageWords.count(files.unsaved.count, "file")) could not be saved. \(problem)")
         }
     }

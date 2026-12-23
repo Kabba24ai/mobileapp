@@ -493,3 +493,26 @@ final class DispatchWorkloadTests: XCTestCase {
         XCTAssertNil(DispatchManualStatus.bottomAdvance(effectiveStatus: "Cancelled", hasAddress: true))
     }
 }
+
+extension DispatchWorkloadTests {
+    func testFieldConfirmationOffersDirectCompletionWithoutChangingDriverSteps() {
+        func transfer(_ status: String, _ destination: String? = "Waverly/Gorman") -> OpenInventoryTransfer {
+            OpenInventoryTransfer(unique_id: "MDT-1", status: status, origin: "Bon Aqua", destination: destination,
+                                  driver: nil, date: "2026-12-22", items: ["Blower — TEST-1", "Bucket — TEST-2"],
+                                  review: String(repeating: "a", count: 64))
+        }
+        XCTAssertEqual(transfer("Pending").actions, ["Completed", "Arrived"])
+        XCTAssertEqual(transfer("Assigned").actions, ["Completed", "Arrived", "On My Way"])
+        XCTAssertEqual(transfer("On My Way").actions, ["Completed", "Arrived"])
+        XCTAssertEqual(transfer("Arrived").actions, ["Completed"])
+        for state in ["Completed", "Cancelled", "Unknown"] { XCTAssertTrue(transfer(state).actions.isEmpty) }
+        XCTAssertTrue(transfer("Pending", nil).actions.isEmpty)
+        XCTAssertTrue(transfer("Pending").matches(" test-2 "))
+        XCTAssertTrue(transfer("Pending").matches("gorman"))
+        XCTAssertTrue(transfer("Pending").matches("Unassigned"))
+        XCTAssertFalse(transfer("Pending").matches("unrelated"))
+        XCTAssertEqual(DispatchManualStatus.next(after: "Assigned"), "On My Way")
+        XCTAssertEqual(DispatchManualStatus.next(after: "On My Way"), "Arrived")
+        XCTAssertEqual(DispatchManualStatus.next(after: "Arrived"), "Completed")
+    }
+}

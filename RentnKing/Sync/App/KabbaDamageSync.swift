@@ -109,6 +109,9 @@ enum KabbaDamageSync {
                                         pause: env.engine.pause, assetsDirectory: env.engine.store.assetsDirectory, progress: env.progress)
     }
 
+    /// 1.0.35: one report from this phone and Kabba's answer to it (the service-ticket hand-off).
+    static func operation(_ operationId: String) -> SyncOperation? { environment()?.engine.operation(id: operationId) }
+
     // MARK: A person decides (operationId: DamageSyncItem.operationId)
 
     static func tryAgain(operationId: String) {

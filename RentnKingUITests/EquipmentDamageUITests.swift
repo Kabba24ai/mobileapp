@@ -437,10 +437,16 @@ final class EquipmentDamageUITests: XCTestCase {
         let app = signIn(as: "driver@edm.test")
         tap(app.buttons["home.dispatch"])
         sleep(6)
-        tap(app.buttons.matching(NSPredicate(format: "label ENDSWITH ' Delivery'")).element(boundBy: 1))
+        // The order of EX-0004, the machine the yard reports below (not "the second card": the board's
+        // order changes with the date).
+        let card = app.cells.containing(NSPredicate(format: "label CONTAINS 'Order #7,'")).firstMatch
+        tap(card.buttons.matching(NSPredicate(format: "label ENDSWITH ' Delivery'")).firstMatch)
         let confirm = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'assembly.' AND identifier ENDSWITH '.unit.available'")).firstMatch
         tap(confirm)
         sleep(2)
+        // The order's options are confirmed too: Assembly Review lets the driver go on only then.
+        let options = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'assembly.' AND identifier CONTAINS '.option.' AND identifier ENDSWITH '.available'"))
+        for index in 0..<options.count { options.element(boundBy: index).tap(); sleep(1) }
         tap(app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'assembly.' AND identifier ENDSWITH '.continue'")).firstMatch)
         sleep(3)
         element(app, "driverChecklist.call.step.address").tap()
@@ -579,6 +585,7 @@ final class EquipmentDamageUITests: XCTestCase {
     }
 
     private func search(_ app: XCUIApplication, _ text: String) {
+        if !app.textFields["equipment.search"].exists, app.buttons["equipment.filter"].exists { app.buttons["equipment.filter"].tap(); sleep(1) }  // 1.0.35: Damages search is in Filters
         let field = app.textFields["equipment.search"]
         tap(field)
         if let old = field.value as? String, old != field.placeholderValue { field.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: old.count)) }

@@ -1,0 +1,11 @@
+{
+    "success": false,
+    "message": "The next step was changed by someone else. Refresh and try again.",
+    "error": {
+        "code": "STALE_RECORD",
+        "message": "The next step was changed by someone else. Refresh and try again.",
+        "retryable": false
+    },
+    "errors": {},
+    "request_id": "5c886a66-7925-46b7-bdde-6090bf79d5dc"
+}

@@ -1,0 +1,11 @@
+{
+    "success": false,
+    "message": "This unit's location changed while you were looking. Check where it is now before recording it.",
+    "error": {
+        "code": "STALE_RECORD",
+        "message": "This unit's location changed while you were looking. Check where it is now before recording it.",
+        "retryable": false
+    },
+    "errors": {},
+    "request_id": "c90adbf9-baa1-41b6-95e9-431577ca5283"
+}

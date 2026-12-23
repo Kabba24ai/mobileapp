@@ -118,6 +118,15 @@ extension HomeViewController {
         centreGridBetweenBars(grid)
     }
 
+    /// 1.0.35: the height of the logo on Home's black brand panel (owner's Option C), scaled like the tiles.
+    static var brandLogoHeight: CGFloat { manageWidth(size: 32) }
+
+    /// The two-column tile grid, once `installHomeTiles` has run. The brand panel lines up with its outer edges.
+    func homeGridView() -> UIView? {
+        guard let grid = homeTileView(.dispatch)?.superview?.superview, grid.accessibilityIdentifier == Self.gridIdentifier else { return nil }
+        return grid
+    }
+
     /// viewDidLayoutSubviews: tiles no larger than four rows allow.
     func fitHomeGridToFourRows() {
         guard let guide = view.layoutGuides.first(where: { $0.identifier == "home.gridArea" }), guide.layoutFrame.height > 0 else { return }

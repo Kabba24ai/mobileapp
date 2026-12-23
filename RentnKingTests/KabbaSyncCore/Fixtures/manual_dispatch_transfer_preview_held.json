@@ -1,0 +1,67 @@
+{
+    "success": true,
+    "data": {
+        "unit": {
+            "id": 2,
+            "equipment_id": "KUB-SS-4",
+            "name": "Kubota SVL75",
+            "label": "Kubota SVL75 — KUB-SS-4",
+            "category": {
+                "id": 2,
+                "name": "Skid Steer Rental"
+            },
+            "status": {
+                "value": "available",
+                "label": "Available"
+            },
+            "location": {
+                "label": "HQ",
+                "store_id": 3
+            }
+        },
+        "equipment": {
+            "id": 2,
+            "label": "Kubota SVL75 — KUB-SS-4"
+        },
+        "movable": false,
+        "reason": "Kubota SVL75 — KUB-SS-4 is already on Inventory Transfer MDT-6XYW-XT6G: HQ → Waverly, scheduled Dec 22, 2026, no driver assigned. A unit can be on only one active transfer at a time. It can be moved again once that transfer has arrived or has been cancelled.",
+        "origin": {
+            "id": 3,
+            "name": "HQ",
+            "address": ""
+        },
+        "destinations": [
+            {
+                "id": 4,
+                "name": "Waverly",
+                "address": "200 Transfer Road, Waverly, 37185"
+            }
+        ],
+        "origin_equipment_ids": [
+            2
+        ],
+        "active_transfer": {
+            "unique_id": "MDT-6XYW-XT6G",
+            "status": "Assigned",
+            "origin_store_name": "HQ",
+            "destination_store_name": "Waverly",
+            "dispatch_date": "2026-12-22",
+            "date_label": "Dec 22, 2026",
+            "driver_name": null,
+            "url": "http://admin.kabba.local/order-management/dispatch?manual_dispatch=MDT-6XYW-XT6G"
+        },
+        "held_equipment": {
+            "2": {
+                "unique_id": "MDT-6XYW-XT6G",
+                "status": "Assigned",
+                "origin_store_name": "HQ",
+                "destination_store_name": "Waverly",
+                "dispatch_date": "2026-12-22",
+                "date_label": "Dec 22, 2026",
+                "driver_name": null,
+                "url": "http://admin.kabba.local/order-management/dispatch?manual_dispatch=MDT-6XYW-XT6G"
+            }
+        }
+    },
+    "request_id": "087aaf6e-f9ca-4dd8-a25b-0bd1f95e5794"
+}

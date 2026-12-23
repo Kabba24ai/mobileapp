@@ -1,0 +1,79 @@
+{
+    "success": true,
+    "data": {
+        "location": {
+            "state": "at_store",
+            "state_label": "On-Site",
+            "label": "Main Yard",
+            "place_name": "Main Yard",
+            "lost_stolen": false,
+            "store": {
+                "id": 1,
+                "name": "Main Yard"
+            },
+            "since": null
+        },
+        "version": "1.0.0.0.available",
+        "operations": [],
+        "conflict": {
+            "code": "transfer",
+            "message": "Scissor Lift — SL-0002 is already on Inventory Transfer MDT-LRDT-RWDK: Main Yard → Waverly, scheduled Dec 23, 2026, driver Yuri Yard. A unit can be on only one active transfer at a time. It can be moved again once that transfer has arrived or has been cancelled.",
+            "transfer": {
+                "unique_id": "MDT-LRDT-RWDK",
+                "status": "Assigned",
+                "origin_store_name": "Main Yard",
+                "destination_store_name": "Waverly",
+                "dispatch_date": "2026-12-23",
+                "date_label": "Dec 23, 2026",
+                "driver_name": "Yuri Yard",
+                "url": "http://admin.kabba.local/order-management/dispatch?manual_dispatch=MDT-LRDT-RWDK"
+            },
+            "link": "http://admin.kabba.local/order-management/dispatch?manual_dispatch=MDT-LRDT-RWDK"
+        },
+        "stores": [
+            {
+                "id": 1,
+                "name": "Main Yard"
+            },
+            {
+                "id": 2,
+                "name": "Waverly"
+            }
+        ],
+        "suppliers": [
+            {
+                "id": 1,
+                "unique_id": "SUP-ASJY-GK4D",
+                "name": "Example Dealer",
+                "city": "Testville"
+            }
+        ],
+        "reasons": [
+            {
+                "code": "already_moved",
+                "label": "Unit already moved"
+            },
+            {
+                "code": "record_wrong",
+                "label": "Correcting a wrong record"
+            },
+            {
+                "code": "found_elsewhere",
+                "label": "Found at another location"
+            },
+            {
+                "code": "sent_for_repair",
+                "label": "Sent out for repair"
+            },
+            {
+                "code": "back_from_repair",
+                "label": "Back from repair"
+            },
+            {
+                "code": "other",
+                "label": "Other (explain in the note)"
+            }
+        ]
+    },
+    "request_id": "cd8511e0-5de7-4b42-aeff-9f32953b62b9"
+}

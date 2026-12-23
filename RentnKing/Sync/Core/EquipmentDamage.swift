@@ -88,6 +88,8 @@ struct DamageOptions: Codable, Equatable {
     let can: DamageCan
     let contract: Int?
     let features: [String]?
+    /// 1.0.35: what an action on the plan can be. Managers only; absent from older servers.
+    let planActions: DamagePlanActionCatalog?
 
     func supports(_ feature: String) -> Bool { features?.contains(feature) ?? false }
     /// Every machine can be listed, damaged or not.
@@ -138,6 +140,8 @@ struct DamagePlan: Codable, Equatable {
     let isOverdue: Bool
     let serviceTicket: DamageTicketRef?
     let supplier: DamageSupplierRef?
+    /// 1.0.35: the ordered plan. Absent from older servers; a plan from before reads as its next action.
+    let actions: [DamagePlanAction]?
 }
 
 struct DamageBooking: Codable, Equatable {
@@ -408,6 +412,99 @@ enum DamageAction: String {
     case confirmDeparture = "confirm_departure", confirmReturn = "confirm_return"
     case addObservation = "add_observation", evidence, assess, resolve, invalidate, reopen, link
     case billingReview = "billing-review", billingReviewClose = "billing-review-close"
+    /// 1.0.35: write the Next Step instructions; ask for an AI draft; record where the unit is.
+    case nextStep = "next_step", analyze, manageLocation = "manage_location"
+}
+
+// MARK: - Contract: Next Step Needed and Analyze Damage (1.0.35)
+
+/// The one step Kabba's rules suggest from the record. No AI.
+struct DamageNextStepSuggestion: Codable, Equatable {
+    let code: String
+    let title: String
+    let detail: String
+}
+
+/// The instructions a person saved. A new suggestion never replaces them.
+struct DamageNextStepSaved: Codable, Equatable {
+    let text: String
+    /// `person`, or `analysis_draft` when the words came from an AI draft.
+    let source: String?
+    let byName: String?
+    let at: String?
+
+    var cameFromAnalysis: Bool { source == "analysis_draft" }
+}
+
+struct DamageNextStep: Codable, Equatable {
+    let suggested: DamageNextStepSuggestion
+    let saved: DamageNextStepSaved?
+    /// Sent back when saving; 0 = nothing saved yet.
+    let version: Int
+    let canEdit: Bool?
+}
+
+/// What the AI wrote. A draft: nothing in it has been done or decided.
+struct DamageAnalysisDraft: Codable, Equatable {
+    let observed: [String]
+    let possibleCauses: [String]
+    let missingInformation: [String]
+    let nextStep: String
+    let actionPlan: [String]
+    let partsToInvestigate: [String]
+    let insufficientEvidence: Bool
+}
+
+/// One stored photo or video and what of it was sent: `photo`, `preview`, `video_still` or nil.
+struct DamageAnalysisMediaUse: Codable, Equatable {
+    let id: String
+    let kind: String
+    let used: String?
+    let note: String?
+}
+
+/// Exactly what the draft is based on.
+struct DamageAnalysisCoverage: Codable, Equatable {
+    let text: [String]
+    let brainBoxItems: Int
+    let photosSent: Int
+    let photosTotal: Int
+    let videoFramesSent: Int
+    let videosTotal: Int
+    let media: [DamageAnalysisMediaUse]
+    let notes: [String]
+}
+
+struct DamageAnalysis: Codable, Equatable {
+    let id: String
+    /// The record changed after the draft was made.
+    let isStale: Bool
+    let simulated: Bool?
+    let requestedAt: String?
+    let requestedByName: String?
+    let draft: DamageAnalysisDraft
+    let coverage: DamageAnalysisCoverage
+    let disclaimer: String
+}
+
+struct DamageAnalysisBlock: Codable, Equatable {
+    /// This installation has it on and this person may ask.
+    let available: Bool
+    /// What is sent, shown before anything is sent.
+    let notice: String?
+    let latest: DamageAnalysis?
+}
+
+struct DamageAnalysisResult: Codable, Equatable {
+    let analysis: DamageAnalysis
+}
+
+struct DamageNextStepSaveResult: Codable, Equatable {
+    struct Saved: Codable, Equatable {
+        let version: Int
+        let text: String?
+    }
+    let nextStep: Saved
 }
 
 struct DamageStoryDetails: Codable, Equatable {
@@ -418,6 +515,9 @@ struct DamageStoryDetails: Codable, Equatable {
     let offSite: DamageOffSite?
     let release: DamageRelease?
     let actions: [String]
+    /// 1.0.35; absent from older servers.
+    let nextStep: DamageNextStep?
+    let analysis: DamageAnalysisBlock?
 }
 
 struct DamageChange: Codable, Equatable {
@@ -805,7 +905,8 @@ struct EquipmentListFilters: Equatable {
         if category(for: mode) != nil || product(for: mode) != nil { return true }
         switch mode {
         case .rentalReady: return (!storeId.isEmpty && storeId != "0") || (status != "All" && !status.isEmpty)
-        case .damages: return damageLocation != nil || damageStatus != nil || paymentOutstanding
+        // 1.0.35: in Damages the ID / name search sits in the Filters panel, so it counts as a filter there.
+        case .damages: return damageLocation != nil || damageStatus != nil || paymentOutstanding || !search.trimmingCharacters(in: .whitespaces).isEmpty
         }
     }
 
@@ -817,6 +918,8 @@ struct EquipmentListFilters: Equatable {
             if !storeId.isEmpty, storeId != "0", !storeName.isEmpty { parts.append(storeName) }
             if status != "All", !status.isEmpty { parts.append(status) }
         case .damages:
+            let words = search.trimmingCharacters(in: .whitespaces)
+            if !words.isEmpty { parts.insert("“\(words)”", at: 0) }
             parts += [damageLocation?.label, damageStatus?.label].compactMap { $0 }
             if paymentOutstanding { parts.append("Payment outstanding") }
         }
@@ -856,6 +959,9 @@ enum DamagePaths {
     }
     static func finding(_ id: String, _ finding: Int, _ action: DamageAction) -> String { unit(id) + "/findings/\(finding)/\(action.rawValue)" }
     static func command(_ id: String, _ name: String) -> String { unit(id) + "/" + name }
+    static func nextStep(_ id: String) -> String { command(id, "next-step") }
+    static func analyze(_ id: String) -> String { command(id, "analyze") }
+    static func location(_ id: String) -> String { command(id, "location") }
 
     private static func string(_ query: [(String, String)]) -> String {
         query.isEmpty ? "" : "?" + query.map { "\($0.0)=\(escape($0.1))" }.joined(separator: "&")
@@ -875,6 +981,33 @@ enum DamageWords {
     static func count(_ n: Int, _ one: String, _ many: String? = nil) -> String { "\(n) \(n == 1 ? one : (many ?? one + "s"))" }
 
     static func mediaSummary(photos: Int, videos: Int) -> String { count(photos, "photo") + " · " + count(videos, "video") }
+
+    /// What an AI draft was based on, in one line: "2 photos reviewed; 1 video: 1 still frame only."
+    static func coverage(_ c: DamageAnalysisCoverage) -> String {
+        var parts: [String] = []
+        if c.photosTotal == 0 {
+            parts.append("No photos")
+        } else {
+            parts.append(c.photosSent == c.photosTotal ? count(c.photosSent, "photo") + " reviewed" : "\(c.photosSent) of \(count(c.photosTotal, "photo")) reviewed")
+        }
+        if c.videosTotal > 0 {
+            parts.append(c.videoFramesSent == 0 ? count(c.videosTotal, "video") + " not analyzed"
+                                                : count(c.videosTotal, "video") + ": " + count(c.videoFramesSent, "still frame") + " only")
+        }
+        return parts.joined(separator: "; ") + "."
+    }
+
+    /// Everything the draft is based on, and every file that was not used and why. Shown in full, never shortened.
+    static func coverageDetails(_ c: DamageAnalysisCoverage) -> [String] {
+        var lines: [String] = []
+        if !c.text.isEmpty { lines.append("From the record: " + c.text.joined(separator: ", ") + ".") }
+        if c.brainBoxItems > 0 { lines.append("Brain Box: " + count(c.brainBoxItems, "approved note") + " for this product.") }
+        for item in c.media {
+            guard let note = item.note?.trimmingCharacters(in: .whitespacesAndNewlines), !note.isEmpty else { continue }
+            lines.append("\(item.kind == "video" ? "Video" : "Photo") \(item.id): \(note)")
+        }
+        return lines + c.notes.filter { !$0.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
+    }
 
     /// "Damages (2)": the open count on the pill of a machine.
     static func damagesTab(open: Int?) -> String {
@@ -930,6 +1063,9 @@ enum DamageWords {
         case "DAMAGE_MANAGEMENT_OFF": return "Damages is switched off for your company."
         case "STALE_RECORD": return "Somebody changed this first. The newest version is shown now. Check it and try again."
         case "FINDING_CLOSED": return "This damage is already closed. Report it as new damage instead."
+        // Analyze Damage: Kabba's own sentence says what to do.
+        case "ANALYSIS_OFF", "ANALYSIS_RUNNING", "ANALYSIS_UNAVAILABLE", "NOTHING_TO_ANALYZE":
+            if !error.message.isEmpty { return error.message }
         default: break
         }
         if error.statusCode == 403 { return error.message.isEmpty ? "Your account may not do this." : error.message }
@@ -980,5 +1116,77 @@ enum DamageDates {
     static func date(ymd: String?, timeZone: TimeZone = .current) -> Date? {
         guard let ymd else { return nil }
         return formatter("yyyy-MM-dd", timeZone).date(from: String(ymd.prefix(10)))
+    }
+}
+
+
+// MARK: - Equipment history on the page (1.0.35)
+
+/// 1.0.35: Equipment history comes last on the page and shows the three latest events in full. Show more opens
+/// the rest in place, Show less closes it again, and Show older (the server's next page) is offered once it is open.
+struct DamageHistoryShown: Equatable {
+    static let collapsed = 3
+    let count: Int
+    let showMore: Bool
+    let showLess: Bool
+    let showOlder: Bool
+
+    init(events: Int, expanded: Bool, hasMore: Bool) {
+        let foldable = events > Self.collapsed || hasMore
+        let open = expanded || !foldable
+        count = open ? events : min(events, Self.collapsed)
+        showMore = !open
+        showLess = open && foldable
+        showOlder = open && hasMore
+    }
+}
+
+
+// MARK: - Next Step Needed: what the panel shows (1.0.35)
+
+/// Saved words first; then a current AI draft's step, marked as not accepted; then Kabba's rules.
+struct DamageNextStepPanel: Equatable {
+    enum Source: Equatable { case saved, analysis, rules }
+
+    let source: Source
+    let headline: String
+    let detail: String?
+    /// Who saved it and when, or that an AI suggestion is not accepted yet.
+    let footer: String?
+    /// The rules' step, when saved words are shown and it says something else.
+    let suggestedNow: String?
+    /// What the editor starts with.
+    let editText: String
+    let suggestionCode: String?
+
+    init?(_ step: DamageNextStep?, analysis: DamageAnalysis?, now: Date = Date()) {
+        guard let step else { return nil }
+        if let saved = step.saved, !saved.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+            let lines = saved.text.split(separator: "\n", maxSplits: 1, omittingEmptySubsequences: false).map(String.init)
+            source = .saved
+            headline = lines[0]
+            detail = lines.count > 1 ? lines[1].trimmingCharacters(in: .whitespacesAndNewlines) : nil
+            footer = ["Saved by \(saved.byName ?? "an employee")", DamageDates.moment(saved.at, now: now), saved.cameFromAnalysis ? "from an AI draft" : nil]
+                .compactMap { $0 }.joined(separator: " · ")
+            suggestedNow = saved.text.localizedCaseInsensitiveContains(step.suggested.title) ? nil : step.suggested.title
+            editText = saved.text
+            suggestionCode = step.suggested.code
+        } else if let analysis, !analysis.isStale, !analysis.draft.nextStep.isEmpty {
+            source = .analysis
+            headline = analysis.draft.nextStep
+            detail = nil
+            footer = "AI suggestion · not yet accepted"
+            suggestedNow = nil
+            editText = analysis.draft.nextStep
+            suggestionCode = step.suggested.code
+        } else {
+            source = .rules
+            headline = step.suggested.title
+            detail = step.suggested.detail
+            footer = nil
+            suggestedNow = nil
+            editText = step.suggested.title + ". " + step.suggested.detail
+            suggestionCode = step.suggested.code
+        }
     }
 }
